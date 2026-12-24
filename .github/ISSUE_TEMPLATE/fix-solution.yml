@@ -1,0 +1,33 @@
+name: Report a wrong solution or explanation
+description: A solution fails, or something in the write-up is wrong or unclear.
+title: "Fix: "
+labels: ["bug"]
+body:
+  - type: input
+    id: problem
+    attributes:
+      label: Which problem?
+      description: The title, or a link to its folder or page.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What needs fixing?
+      multiple: true
+      options: [Python solution, JavaScript (Node) solution, Java solution, C++ solution, Summary or approach, Complexity, Difficulty or topics, Problem link]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What's wrong?
+      description: For a failing solution, include an input, the output you got and the output you expected.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I'd like to open a pull request for this.
