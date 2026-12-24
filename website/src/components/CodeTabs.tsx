@@ -1,0 +1,34 @@
+import { useMemo, useState } from 'react';
+import hljs from 'highlight.js/lib/core';
+import cpp from 'highlight.js/lib/languages/cpp';
+import python from 'highlight.js/lib/languages/python';
+import javascript from 'highlight.js/lib/languages/javascript';
+import java from 'highlight.js/lib/languages/java';
+import { TAB_LABELS } from '../data/site';
+import type { Lang } from '../data/types';
+import { copyText } from '../lib/hooks';
+
+hljs.registerLanguage('cpp', cpp);
+hljs.registerLanguage('python', python);
+hljs.registerLanguage('javascript', javascript);
+hljs.registerLanguage('java', java);
+const HL: Record<Lang, string> = { cpp: 'cpp', py: 'python', js: 'javascript', java: 'java' };
+
+export default function CodeTabs({ code }: { code: Partial<Record<Lang, string>> }) {
+  const langs = Object.keys(code) as Lang[];
+  const [lang, setLang] = useState<Lang>(langs[0]);
+  const [copied, setCopied] = useState(false);
+  // The code is the project's own static text, so highlighting it into HTML is safe.
+  const html = useMemo(() => hljs.highlight(code[lang]!, { language: HL[lang] }).value, [code, lang]);
+  return (
+    <div className="code">
+      <div className="tabs" role="tablist" aria-label="Solution language">
+        {langs.map(l => (
+          <button type="button" role="tab" key={l} aria-selected={l === lang} onClick={() => { setLang(l); setCopied(false); }}>{TAB_LABELS[l]}</button>
+        ))}
+        <button type="button" className="copy" onClick={() => copyText(code[lang]!, () => setCopied(true))}>{copied ? 'Copied' : 'Copy'}</button>
+      </div>
+      <pre role="tabpanel"><code className="hljs" dangerouslySetInnerHTML={{ __html: html }} /></pre>
+    </div>
+  );
+}
