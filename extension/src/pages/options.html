@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>study-ops sync settings</title><link rel="stylesheet" href="page.css"></head>
+<body>
+<main>
+  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
+
+  <section id="access" hidden>
+    <h2>Allow access to LeetCode</h2>
+    <p>The browser is blocking study-ops on leetcode.com, so it can't see your accepted submissions.</p>
+    <button id="allow" type="button">Allow access</button>
+  </section>
+
+  <section>
+    <h2>1. Connect GitHub</h2>
+    <div id="connected" hidden>
+      <p>Connected as <b id="login"></b>.</p>
+      <button id="disconnect" class="quiet" type="button">Disconnect</button>
+    </div>
+    <div id="signin">
+      <div id="device" hidden>
+        <p><button id="device-start" type="button">Connect with GitHub</button></p>
+        <p id="device-code" hidden>Enter <code id="user-code"></code> at <a id="verify" target="_blank" rel="noopener"></a>. This page continues by itself once you approve.</p>
+        <p class="mute">Or use an access token:</p>
+      </div>
+      <form id="token-form">
+        <label for="token">Fine-grained access token</label>
+        <div class="row"><input id="token" type="password" autocomplete="off" spellcheck="false" required><button>Connect</button></div>
+        <p class="mute"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a>. Choose only your solutions repository, and give it the Contents permission with read and write access. The token stays in this browser.</p>
+      </form>
+    </div>
+    <p id="auth-status" role="status"></p>
+  </section>
+
+  <section>
+    <h2>2. Choose a repository</h2>
+    <form id="repo-form">
+      <label for="repo">LeetCode solutions</label>
+      <div class="row"><input id="repo" placeholder="owner/repository" autocomplete="off" spellcheck="false" required><button>Save</button></div>
+      <p class="mute">Each problem gets its own folder, such as Solutions/0001-two-sum. Files already in the repository are never changed.</p>
+    </form>
+    <p id="repo-status" role="status"></p>
+  </section>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

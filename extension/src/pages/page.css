@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7fb, #0d1020); --surface: light-dark(#fff, #151a2e); --line: light-dark(#cfd3e6, #343c5e);
+  --ink: light-dark(#151833, #e9eaf6); --mute: light-dark(#5a6080, #9aa1bf);
+  --primary: light-dark(#5b4be0, #8b7bff); --button: #5b4be0;
+  --ok: light-dark(#047857, #34d399); --warn: light-dark(#a35400, #fbbf24);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
+body.popup main { width: 340px; padding: 16px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+header img { width: 28px; height: 28px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.popup h1 { font-size: 16px; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.popup section { padding: 12px; margin-bottom: 12px; }
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+.mute { color: var(--mute); }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; }
+input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--button); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button.quiet { background: none; border: 1px solid var(--line); color: inherit; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+a { color: var(--primary); }
+code { font: 600 20px ui-monospace, monospace; letter-spacing: .08em; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+li:first-child { border-top: 0; }
+li small { display: block; }
+[hidden] { display: none !important; }
