@@ -9,13 +9,36 @@ export type Route =
   | { view: (typeof VIEWS)[number] }
   | { view: 'problem'; problem: Problem | null };
 
+const isPage = (h: string) => !h || h.startsWith('p-') || (VIEWS as readonly string[]).includes(h);
+
 export function useRoute(): Route {
   const [h, setH] = useState(() => location.hash.slice(1));
+  // The browser looks for #solutions before React has drawn it, so go to the spot once the page has
+  // loaded and its fonts have settled the layout. On a refresh or Back, a restored position wins.
+  useEffect(() => {
+    const first = location.hash.slice(1);
+    const spot = isPage(first) ? null : document.getElementById(first);
+    if (!spot) return;
+    const go = () => spot.scrollIntoView({ behavior: 'instant' });
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const fresh = !nav || nav.type === 'navigate';
+    if (fresh) go();
+    let live = true;
+    const stop = () => { live = false; };
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    moves.forEach(m => addEventListener(m, stop, { once: true, passive: true }));
+    const loaded = new Promise<void>(r => (document.readyState === 'complete' ? r() : addEventListener('load', () => r(), { once: true })));
+    Promise.all([loaded, document.fonts.ready]).then(() => setTimeout(() => {
+      if (live && (fresh || scrollY === 0)) go();
+      stop();
+    }, 50));
+    return () => { stop(); moves.forEach(m => removeEventListener(m, stop)); };
+  }, []);
   useEffect(() => {
     const on = () => {
       const n = location.hash.slice(1);
       setH(n);
-      if (!n || n.startsWith('p-') || (VIEWS as readonly string[]).includes(n)) window.scrollTo(0, 0);
+      if (isPage(n)) window.scrollTo(0, 0);
       else setTimeout(() => document.getElementById(n)?.scrollIntoView(), 0);
     };
     addEventListener('hashchange', on);

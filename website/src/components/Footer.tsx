@@ -63,7 +63,7 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
         </section>
         <div className="foot-top">
           <div className="foot-brand">
-            <a className="logo" href="#"><Logo /><span>study-ops</span></a>
+            <a className="logo" href="#" aria-label="study-ops home"><Logo /><span>study-ops</span></a>
             <p>Open-source solutions for LeetCode, GeeksforGeeks, HackerRank, Codeforces and CodeChef. Find it, learn it, keep it.</p>
             <div className="foot-social">
               <a className="icon-btn" href={REPO} aria-label="study-ops on GitHub" title="study-ops on GitHub">{GH}</a>
@@ -72,7 +72,7 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
           <nav className="foot-cols" aria-label="Footer">
             {cols.map(c => (
               <div key={c.title}>
-                <h4>{c.title}</h4>
+                <h3>{c.title}</h3>
                 <ul>{c.links.map(l => (
                   <li key={l.label}><a href={l.href} onClick={l.onClick}>{l.label}</a>{l.soon && <span className="soon-tag">Soon</span>}</li>
                 ))}</ul>
