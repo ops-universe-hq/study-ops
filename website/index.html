@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>study-ops: solutions by platform</title>
+    <meta name="description" content="Open-source worked solutions for LeetCode, GeeksforGeeks, HackerRank, Codeforces and CodeChef problems, with filters, problem pages and code in C++, Python, JavaScript and Java." />
+    <meta name="claude:search" content="The study-ops marketing website: an open-source library of coding problem solutions. Visitors pick a platform, filter by difficulty, topic, pattern, language and complexity, and open solution pages with code tabs. Has Downloads, Pricing and Contact pages and a light, dark and system theme switch. Violet and cyan on slate." />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Apply the saved theme before first paint so the page never flashes the wrong colours.
+      try { var m = localStorage.getItem('so-theme') || 'system';
+        var dark = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.mode = dark ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.mode = 'dark'; }
+    </script>
+  </head>
+  <body>
+    <div id="root"><p style="padding:40px 5vw;font-family:system-ui">study-ops: solutions for LeetCode, GeeksforGeeks, HackerRank, Codeforces and CodeChef. Loading…</p></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
