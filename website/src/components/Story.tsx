@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { PLATFORMS, REPO, TOTAL } from '../data/site';
 import PlatformIcon from './PlatformIcon';
 import CountUp from './CountUp';
+import { to } from '../lib/url';
 
 const I = {
   search: <path d="M10.5 4a6.5 6.5 0 1 0 4.03 11.6l4.43 4.43 1.41-1.41-4.43-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z" />,
@@ -150,7 +151,7 @@ export default function Story() {
             <figcaption><span className="sig">Ankit Parekh</span><span>creator of study-ops</span></figcaption>
             <div className="cta-row">
               <a className="btn primary" href={REPO}>Star on GitHub</a>
-              <a className="btn ghost" href="#solutions">Browse solutions</a>
+              <a className="btn ghost" href={to('#solutions')}>Browse solutions</a>
             </div>
           </figure>
         </section>
@@ -158,8 +159,8 @@ export default function Story() {
         <div className="cta reveal">
           <h2>Start with the problem you're stuck on.</h2>
           <div className="cta-row">
-            <a className="btn primary" href="#solutions">Browse solutions</a>
-            <a className="btn ghost" href="#downloads">Get the extensions</a>
+            <a className="btn primary" href={to('#solutions')}>Browse solutions</a>
+            <a className="btn ghost" href={to('downloads/')}>Get the extensions</a>
           </div>
         </div>
       </div>

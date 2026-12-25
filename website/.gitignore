@@ -3,3 +3,5 @@
 src/data/generated/
 public/code/
 public/api/
+# the app built to run in Node, used once per build by scripts/prerender.mjs
+.ssr/

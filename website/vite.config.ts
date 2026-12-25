@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import live from './src/data/live.json';
 
 // A stylesheet in <head> keeps the page blank until it has downloaded. After the splash screen it doesn't,
 // and the app still waits for it before starting.
@@ -12,11 +13,12 @@ const splashFirst: Plugin = {
   } },
 };
 
-// The site is served from https://ops-universe-hq.github.io/study-ops/ on GitHub Pages.
-export default defineConfig({
+// The address comes from src/data/live.json.
+export default defineConfig(({ isSsrBuild, isPreview }) => ({
   plugins: [react(), splashFirst],
-  base: '/study-ops/',
+  base: new URL(live.url).pathname,
+  appType: isPreview ? 'mpa' : 'spa', // the preview serves only the pages that were built, as GitHub Pages does
   json: { stringify: true }, // faster to load than a big object literal
   // The problem list gets its own file, so a design change doesn't make visitors download it again.
-  build: { rollupOptions: { output: { manualChunks: id => (id.includes('/generated/problems.json') ? 'problems' : undefined) } } },
-});
+  build: isSsrBuild ? { copyPublicDir: false } : { rollupOptions: { output: { manualChunks: id => (id.includes('/generated/problems.json') ? 'problems' : undefined) } } },
+}));

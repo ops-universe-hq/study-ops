@@ -4,7 +4,11 @@
 use std::{collections::HashMap, fs, path::Path, time::Duration};
 
 use reqwest::{Client, Response};
-use serde::{Deserialize, Serialize};
+use serde::{
+    de::{DeserializeOwned, Error},
+    Deserialize, Deserializer, Serialize,
+};
+use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::saved;
@@ -55,10 +59,32 @@ fn version(text: &str) -> Option<[u32; 3]> {
     parts?.try_into().ok()
 }
 
-/// Same order as `Row` in `website/src/data/problems.ts`.
-#[derive(Deserialize)]
+/// The start of `Row` in `website/src/data/problems.ts`. The website may add parts at the end, which are ignored.
 #[allow(dead_code)] // read only to check that every part is there
 struct Row(String, Option<u32>, String, i8, Vec<String>, String, Vec<String>, String, String, Link, String);
+
+impl<'de> Deserialize<'de> for Row {
+    fn deserialize<D: Deserializer<'de>>(from: D) -> Result<Self, D::Error> {
+        let mut parts = Vec::<Value>::deserialize(from)?.into_iter();
+        let mut next = || parts.next().ok_or_else(|| D::Error::custom("a problem has parts missing"));
+        fn read<T: DeserializeOwned, E: Error>(value: Value) -> Result<T, E> {
+            serde_json::from_value(value).map_err(E::custom)
+        }
+        Ok(Row(
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+            read(next()?)?,
+        ))
+    }
+}
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -323,6 +349,26 @@ mod tests {
             assert_ne!(changed, library(1, "a"), "{from}");
             assert!(check(&changed).is_err(), "{to}");
         }
+    }
+
+    #[test]
+    fn accepts_parts_added_later_but_not_missing_ones() {
+        let end = r#""0001-two-sum"]"#;
+        assert!(check(&library(1, "a").replace(end, r#""0001-two-sum",1,{"new":true}]"#)).is_ok());
+        assert!(check(&library(1, "a").replace(&format!(",{end}"), "]")).is_err());
+    }
+
+    /// Fails when the website changes its data in a way installed apps could not read. Needs `npm run data`.
+    #[test]
+    fn can_read_what_the_website_publishes_now() {
+        let site = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../website");
+        let read = |path: PathBuf| fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        let problems = read(site.join("src/data/generated/problems.json"));
+        let rows: Vec<Value> = serde_json::from_str(&problems).unwrap();
+        let ids = rows.iter().map(|row| row[0].as_str().unwrap());
+        let pages: Vec<String> = ids.map(|id| format!("\"{id}\":{}", read(site.join(format!("public/code/{id}.json"))))).collect();
+        let text = format!(r#"{{"format":1,"made":1,"hash":"a","problems":{problems},"pages":{{{}}}}}"#, pages.join(","));
+        assert_eq!(check(&text).map(|(_, count)| count), Ok(rows.len()));
     }
 
     #[test]

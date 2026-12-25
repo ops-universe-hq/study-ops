@@ -2,9 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Pages used to be spots on one address: /study-ops/#pricing, /study-ops/#p-leetcode-two-sum. Send those on.
+      (function () {
+        var base = '%BASE_URL%', h = location.hash.slice(1), p = /^p-([a-z]+)-([a-z0-9-]+)$/.exec(h);
+        if (location.pathname !== base && location.pathname !== base + 'index.html') return;
+        var at = p ? 'problems/' + (p[1] === 'gfg' ? 'geeksforgeeks' : p[1]) + '/' + p[2] + '/'
+          : /^(downloads|pricing|contact|submit)$/.test(h) ? h + '/' : h === 'faq' ? 'pricing/#faq' : '';
+        if (at) location.replace(base + at);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>study-ops: solutions by platform</title>
-    <meta name="description" content="Open-source worked solutions for LeetCode, GeeksforGeeks, HackerRank, Codeforces and CodeChef problems, with filters, problem pages and code in C++, Python, JavaScript and Java." />
+    <!--head--><title>study-ops</title><!--/head-->
     <meta name="claude:search" content="The study-ops marketing website: an open-source library of coding problem solutions. Visitors pick a platform, filter by difficulty, topic, pattern, language and complexity, and open solution pages with code tabs. Has Downloads, Pricing and Contact pages and a light, dark and system theme switch. Violet and cyan on slate." />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -16,10 +25,10 @@
         document.documentElement.dataset.mode = dark ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.mode = 'dark'; }
     </script>
     <style>
-      /* The splash screen. Its styles are here so it shows before anything else has downloaded. */
+      /* The splash screen. It covers the page until the stylesheet, which hides it, has arrived. No script needed. */
       html { background: #0d1020; } html[data-mode='light'] { background: #f7f7fb; }
-      .splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #e9eaf6; font: 700 24px system-ui, sans-serif; letter-spacing: -.02em; }
-      [data-mode='light'] .splash { color: #151833; }
+      .splash { position: fixed; inset: 0; z-index: 1000; background: #0d1020; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #e9eaf6; font: 700 24px system-ui, sans-serif; letter-spacing: -.02em; }
+      [data-mode='light'] .splash { color: #151833; background: #f7f7fb; }
       .splash p { margin: -8px 0 6px; font-size: 17px; font-weight: 500; letter-spacing: 0; color: #9aa1bf; }
       [data-mode='light'] .splash p { color: #5a6080; }
       .splash svg { width: 88px; height: 88px; animation: splash-in .5s cubic-bezier(.2, .8, .2, 1); }
@@ -33,19 +42,16 @@
     </style>
   </head>
   <body>
-    <!-- React replaces the splash screen when the site is ready. -->
-    <div id="root">
-      <div class="splash" role="status" aria-label="Loading study-ops">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a68ff" /><stop offset=".6" stop-color="#5558ea" /><stop offset="1" stop-color="#22b4cd" /></linearGradient></defs>
-          <rect width="32" height="32" rx="8" fill="url(#sg)" /><path d="M15 11 6 7.5v14L15 25z" fill="#fff" /><path d="m17 11 9-3.5v14L17 25z" fill="#fff" opacity=".68" />
-        </svg>
-        <span>study-ops</span>
-        <p>Every solve, in one place.</p>
-        <i></i>
-        <noscript>Turn on JavaScript to use this site.</noscript>
-      </div>
+    <div class="splash" role="status" aria-label="Loading study-ops">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a68ff" /><stop offset=".6" stop-color="#5558ea" /><stop offset="1" stop-color="#22b4cd" /></linearGradient></defs>
+        <rect width="32" height="32" rx="8" fill="url(#sg)" /><path d="M15 11 6 7.5v14L15 25z" fill="#fff" /><path d="m17 11 9-3.5v14L17 25z" fill="#fff" opacity=".68" />
+      </svg>
+      <span>study-ops</span>
+      <p>Every solve, in one place.</p>
+      <i></i>
     </div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PLATFORMS, TAB_LABELS } from '../data/site';
 import type { Lang, PlatformId } from '../data/types';
 import { clearPrefill, getPrefill, submitProblem } from '../lib/submit';
+import { to } from '../lib/url';
 
 const LIVE = PLATFORMS;
 const LANG_KEYS = Object.keys(TAB_LABELS) as Lang[];
@@ -50,7 +51,7 @@ export default function Submit() {
           <li><b>It goes live</b><span>{v.withSolution ? 'Once merged, your solution appears on the site.' : 'Once merged, it is listed as Wanted so someone can solve it.'}</span></li>
         </ol>
         <p className="notice">This is a preview: submissions are not connected yet, so nothing was sent.</p>
-        <div className="cta-row"><a className="btn primary" href="#solutions">Back to solutions</a>
+        <div className="cta-row"><a className="btn primary" href={to('#solutions')}>Back to solutions</a>
           <button type="button" className="btn ghost" onClick={() => { setDone(false); setV({ ...v, title: '', url: '', number: '', summary: '', code: '' }); }}>Submit another</button></div>
       </div></section>
     </main>

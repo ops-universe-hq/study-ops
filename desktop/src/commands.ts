@@ -3,8 +3,10 @@ import type { Problem } from '@site/data/types';
 import { DIFFS, EMPTY, PATTERNS, TOPICS, toggle, type Filters, type ListKey } from '@site/lib/filters';
 import type { ThemeMode } from '@site/lib/hooks';
 import { findProblems, nameMatches } from '@site/lib/search';
+import { to } from '@site/lib/url';
 import { shortcut } from './platform';
 import { filterName } from './Sidebar';
+import { go } from './website';
 
 export interface Command { id: string; label: string; note?: string; keys?: string; on?: boolean; run: () => void }
 export interface Group { name: string; items: Command[] }
@@ -56,7 +58,7 @@ function actions(c: Context): Command[] {
     !!c.current?.url && { id: 'web', label: `Open this problem on ${platformName(c.current.platform)}`, note: 'Browser', run: () => location.assign(c.current!.url!) },
     { id: 'connections', label: 'Manage AI connections', run: c.showConnections },
     { id: 'refresh', label: 'Check for new solutions and updates', note: 'Online', run: c.refresh },
-    { id: 'submit', label: 'Submit a problem', note: 'Browser', run: () => { location.hash = 'submit'; } },
+    { id: 'submit', label: 'Submit a problem', note: 'Browser', run: () => go(to('submit/')) },
     { id: 'help', label: 'Keyboard shortcuts', keys: '?', run: c.showHelp },
   ];
   return list.filter((x): x is Command => !!x);

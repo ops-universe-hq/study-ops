@@ -3,6 +3,7 @@ import GlobalSearch from './GlobalSearch';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import { REPO } from '../data/site';
+import { to } from '../lib/url';
 import type { Filters } from '../lib/filters';
 import type { ThemeMode } from '../lib/hooks';
 
@@ -15,10 +16,10 @@ interface Props {
 }
 
 const LINKS = [
-  { href: '#solutions', label: 'Solutions', view: 'home' },
-  { href: '#downloads', label: 'Downloads', view: 'downloads' },
-  { href: '#pricing', label: 'Pricing', view: 'pricing' },
-  { href: '#contact', label: 'Contact', view: 'contact' },
+  { href: to('#solutions'), label: 'Solutions', view: 'home' },
+  { href: to('downloads/'), label: 'Downloads', view: 'downloads' },
+  { href: to('pricing/'), label: 'Pricing', view: 'pricing' },
+  { href: to('contact/'), label: 'Contact', view: 'contact' },
 ];
 
 // A floating, translucent header that stays pinned, tightens once the page scrolls,
@@ -44,7 +45,7 @@ export default function Header({ view, theme, setTheme, filters, setFilters }: P
   return (
     <header className={'site-header' + (scrolled ? ' scrolled' : '')}>
       <div className="bar">
-        <a className="logo" href="#" aria-label="study-ops home"><Logo /><span>study-ops</span></a>
+        <a className="logo" href={to()} aria-label="study-ops home"><Logo /><span>study-ops</span></a>
         <nav className="nav-links" aria-label="Main">{links}</nav>
         <div className="actions">
           <GlobalSearch filters={filters} setFilters={setFilters} />

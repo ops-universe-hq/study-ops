@@ -1,8 +1,10 @@
 import type { ProblemFile } from '@site/data/types';
 import { useSolution as useBundled } from '@site/lib/solution';
+import { to } from '@site/lib/url';
 import type { Message } from './Notice';
 import bundled from './generated/library.json';
 import { downloadedLibrary, installUpdate, refreshLibrary, type Stamp } from './native';
+import { go } from './website';
 
 // The library inside the app, or the newer one the user downloaded.
 interface Library extends Stamp { problems: unknown[]; pages: Record<string, ProblemFile> }
@@ -29,7 +31,7 @@ async function update(version: string, show: (m: Message) => void) {
   try {
     await installUpdate(progress);
   } catch (e) {
-    show({ text: String(e), acts: [{ label: 'Open the website', run: () => { location.hash = 'downloads'; } }] }); // opens the browser; see website.ts
+    show({ text: String(e), acts: [{ label: 'Open the website', run: () => go(to('downloads/')) }] });
   }
   updating = false;
 }

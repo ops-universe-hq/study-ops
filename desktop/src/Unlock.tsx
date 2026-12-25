@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type RefObject } from 'react';
+import { LIVE } from '@site/lib/url';
 import { addLicence } from './native';
 import type { AssistantState } from './useAssistant';
 
@@ -36,7 +37,7 @@ export default function Unlock({ ai, inputRef }: { ai: AssistantState; inputRef:
         {error && <p id="licence-error" className="answer-note bad" role="alert">{error}</p>}
         <p className="ask-actions">
           <button type="submit" className="btn primary" disabled={!key.trim() || busy}>{busy ? 'Checking…' : 'Unlock'}</button>
-          <a className="btn ghost" href="#pricing">See plans</a>
+          <a className="btn ghost" href={`${LIVE}pricing/`}>See plans</a>
         </p>
         <p className="answer-note">No account needed. The key is checked on this computer and kept in its password store.</p>
       </form>

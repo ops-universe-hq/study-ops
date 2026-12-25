@@ -4,41 +4,40 @@ import type { Problem } from '../data/types';
 import { EMPTY, PATTERNS, TOPICS, type Filters } from '../lib/filters';
 import { findProblems, nameMatches } from '../lib/search';
 import { setPrefill } from '../lib/submit';
+import { go } from '../lib/navigate';
+import { problemPath, to } from '../lib/url';
 import PlatformIcon from './PlatformIcon';
 
 export type Hit = { key: string; kind: 'Problem' | 'Close match' | 'Topic' | 'Pattern' | 'Page' | 'Submit' | 'All'; label: string; sub: string; problem?: Problem; go: () => void };
 const PAGES = [
-  { label: 'Solutions', hash: 'solutions', sub: 'Browse and filter every solution' },
-  { label: 'Downloads', hash: 'downloads', sub: 'Desktop app, plugins and AI assistant' },
-  { label: 'Pricing', hash: 'pricing', sub: 'Free, Pro and Teams plans' },
-  { label: 'Contact', hash: 'contact', sub: 'Contact form and links' },
-  { label: 'Submit a problem', hash: 'submit', sub: 'Send in a problem that is missing' },
+  { label: 'Solutions', path: '#solutions', sub: 'Browse and filter every solution' },
+  { label: 'Downloads', path: 'downloads/', sub: 'Desktop app, plugins and AI assistant' },
+  { label: 'Pricing', path: 'pricing/', sub: 'Free, Pro and Teams plans' },
+  { label: 'Contact', path: 'contact/', sub: 'Contact form and links' },
+  { label: 'Submit a problem', path: 'submit/', sub: 'Send in a problem that is missing' },
 ];
 
 // Opens the solution browser, also when the address already points at it.
-export const showSolutions = () => {
-  if (location.hash === '#solutions') document.getElementById('solutions')?.scrollIntoView();
-  else location.hash = 'solutions';
-};
+export const showSolutions = () => go(to('#solutions'));
 
 // Turns a query into rows for the hero dropdown and the Cmd/Ctrl+K panel. `pages` adds site pages.
 export function useSearchHits(q: string, { filters, setFilters, close, pages = false }: { filters: Filters; setFilters: (f: Filters) => void; close: () => void; pages?: boolean }) {
   return useMemo(() => {
     const s = q.trim();
-    const open = (hash: string) => () => { close(); location.hash = hash; };
+    const open = (path: string) => () => { close(); go(to(path)); };
     const browse = (f: Partial<Filters>) => () => { close(); setFilters({ ...EMPTY, sort: filters.sort, ...f }); showSolutions(); };
     const { exact, close: near } = findProblems(s);
     const row = (kind: 'Problem' | 'Close match') => (p: Problem): Hit =>
-      ({ key: p.id, kind, label: p.title, problem: p, sub: `${platformName(p.platform)}${p.num ? ' · #' + p.num : ''}${p.pattern || p.topics[0] ? ' · ' + (p.pattern || p.topics[0]) : ''}`, go: open(p.id) });
-    const pageHits = pages ? PAGES.filter(p => !s || nameMatches(p.label, s)).map<Hit>(p => ({ key: p.hash, kind: 'Page', label: p.label, sub: p.sub, go: open(p.hash) })) : [];
+      ({ key: p.id, kind, label: p.title, problem: p, sub: `${platformName(p.platform)}${p.num ? ' · #' + p.num : ''}${p.pattern || p.topics[0] ? ' · ' + (p.pattern || p.topics[0]) : ''}`, go: open(problemPath(p)) });
+    const pageHits = pages ? PAGES.filter(p => !s || nameMatches(p.label, s)).map<Hit>(p => ({ key: p.path, kind: 'Page', label: p.label, sub: p.sub, go: open(p.path) })) : [];
     const hits: Hit[] = exact.slice(0, s ? 6 : 5).map(row('Problem'));
     if (!exact.length) hits.push(...pageHits);
-    if (s && !exact.length) hits.push({ key: 'submit', kind: 'Submit', label: `Submit “${s}”`, sub: 'Not in the library yet. Send it in for review', go: () => { setPrefill({ title: s, platform: 'all' }); open('submit')(); } });
+    if (s && !exact.length) hits.push({ key: 'submit', kind: 'Submit', label: `Submit “${s}”`, sub: 'Not in the library yet. Send it in for review', go: () => { setPrefill({ title: s, platform: 'all' }); open('submit/')(); } });
     hits.push(...near.slice(0, 4).map(row('Close match')));
     if (s) {
       hits.push(...TOPICS.filter(t => nameMatches(t, s)).slice(0, 3).map<Hit>(t => ({ key: 't-' + t, kind: 'Topic', label: t, sub: 'Show every problem with this topic', go: browse({ topics: [t] }) })));
       hits.push(...PATTERNS.filter(t => nameMatches(t, s) && !TOPICS.includes(t)).slice(0, 3).map<Hit>(t => ({ key: 'p-' + t, kind: 'Pattern', label: t, sub: 'Show every problem with this pattern', go: browse({ patterns: [t] }) })));
-      if (exact.length > 1) hits.push({ key: 'all', kind: 'All', label: `See all ${exact.length.toLocaleString()} results`, sub: 'Open them in the solution browser', go: browse({ q: s }) });
+      if (exact.length > 1) hits.push({ key: 'all', kind: 'All', label: `See all ${exact.length.toLocaleString('en-US')} results`, sub: 'Open them in the solution browser', go: browse({ q: s }) });
     }
     if (exact.length) hits.push(...pageHits);
     return { hits, count: exact.length };

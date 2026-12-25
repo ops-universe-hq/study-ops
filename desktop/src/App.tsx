@@ -16,7 +16,6 @@ import Sidebar from './Sidebar';
 import { useAssistant } from './useAssistant';
 import { useSaved } from './useSaved';
 import { useMedia } from './useMedia';
-import { useWebsiteLinks } from './website';
 
 type Sheet = 'palette' | 'help' | 'connections' | null;
 
@@ -29,7 +28,6 @@ export default function App() {
   const narrow = useMedia('(max-width: 1000px)'); // same width as desktop.css: the sidebar floats over the list
   const [sidebar, setSidebar] = useState(!narrow);
   useEffect(() => setSidebar(!narrow), [narrow]);
-  useWebsiteLinks();
 
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);

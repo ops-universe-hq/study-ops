@@ -4,9 +4,12 @@ import PlatformIcon from '../components/PlatformIcon';
 import ProblemCard from '../components/ProblemCard';
 import { FEATURE } from '../data/problems';
 import { PLATFORMS, REPO } from '../data/site';
+import { topicPage } from '../data/topics';
 import type { Lang, Problem, Solution } from '../data/types';
 import { EMPTY, applyFilters, related, type Filters } from '../lib/filters';
+import { go } from '../lib/navigate';
 import { useSolution } from '../lib/solution';
+import { platformPath, problemPath, to as link, topicPath } from '../lib/url';
 
 // Window positions for the walkthrough example, computed rather than typed.
 function steps(s: string) {
@@ -26,18 +29,18 @@ const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isCo
 
 // The problems on either side, in the order the visitor was browsing: their filters and sorting if this
 // problem is in that list, otherwise the whole library. J and K go to them.
-function useNeighbours(p: Problem | null, filters: Filters) {
+function useNeighbours(p: Problem, filters: Filters) {
   const list = useMemo(() => {
     const mine = applyFilters(filters);
-    return p && !mine.includes(p) ? applyFilters(EMPTY) : mine;
+    return !mine.includes(p) ? applyFilters(EMPTY) : mine;
   }, [p, filters]);
-  const at = p ? list.indexOf(p) : -1;
+  const at = list.indexOf(p);
   const prev = at > 0 ? list[at - 1] : undefined, next = at >= 0 ? list[at + 1] : undefined;
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target) || document.querySelector('[aria-modal="true"]')) return;
       const k = e.key.toLowerCase(), to = k === 'j' ? next : k === 'k' ? prev : undefined;
-      if (to) location.hash = to.id;
+      if (to) go(link(problemPath(to)));
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
@@ -50,9 +53,12 @@ const ARROW = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5
 function Step({ to, label, k }: { to?: Problem; label: string; k: string }) {
   const body = <>{label}<kbd>{k}</kbd></>;
   return to
-    ? <a className="btn ghost" href={'#' + to.id} title={to.title} aria-label={`${label} problem: ${to.title}`} aria-keyshortcuts={k}>{body}</a>
+    ? <a className="btn ghost" href={link(problemPath(to))} title={to.title} aria-label={`${label} problem: ${to.title}`} aria-keyshortcuts={k}>{body}</a>
     : <span className="btn ghost off">{body}</span>;
 }
+
+// A link when the topic is big enough to have its own page.
+const Tag = ({ name }: { name: string }) => (topicPage(name) ? <a href={link(topicPath(name))}>{name}</a> : <>{name}</>);
 
 // Sets the O(...) part in the code font and leaves any words after it plain.
 function BigO({ value }: { value?: string }) {
@@ -72,12 +78,11 @@ function Complexity({ time, space, several, source }: { time?: string; space?: s
   );
 }
 
-export default function ProblemPage({ problem: p, filters }: { problem: Problem | null; filters: Filters }) {
-  const feat = p?.id === FEATURE.id;
-  const { file, failed, retry } = useSolution(p?.id);
+export default function ProblemPage({ problem: p, filters }: { problem: Problem; filters: Filters }) {
+  const feat = p.id === FEATURE.id;
+  const { file, failed, retry } = useSolution(p.id);
   const { prev, next } = useNeighbours(p, filters);
-  const back = <a className="btn ghost back" href="#solutions">{ARROW}Back to solutions</a>;
-  if (!p) return <main className="band wrap problem-page"><h1>Problem not found</h1>{back}</main>;
+  const back = <a className="btn ghost back" href={link('#solutions')}>{ARROW}Back to solutions</a>;
   const pf = PLATFORMS.find(x => x.id === p.platform)!;
   const source = `${REPO}/tree/main/solutions/${p.platform === 'gfg' ? 'geeksforgeeks' : p.platform}/${p.folder}`;
   const rel = related(p);
@@ -92,10 +97,10 @@ export default function ProblemPage({ problem: p, filters }: { problem: Problem 
           <Step to={next} label="Next" k="J" />
         </nav>
         <section className="prob" aria-labelledby="prob-title">
-          <p className="meta"><span className="pname"><PlatformIcon id={pf.id} />{pf.name}{p.num ? ` · #${p.num}` : ''}</span>{p.diff && <span className={'diff ' + p.diff.toLowerCase()}>{p.diff}</span>}</p>
+          <p className="meta"><span className="pname"><PlatformIcon id={pf.id} /><a href={link(platformPath(p.platform))}>{pf.name}</a>{p.num ? ` · #${p.num}` : ''}</span>{p.diff && <span className={'diff ' + p.diff.toLowerCase()}>{p.diff}</span>}</p>
           <h1 id="prob-title">{p.title}</h1>
           {p.summary && <p className="prob-text">{p.summary}</p>}
-          {(p.topics.length > 0 || p.pattern) && <ul className="tags">{p.topics.map(t => <li key={t}>{t}</li>)}{p.pattern && <li className="pat">{p.pattern}</li>}</ul>}
+          {(p.topics.length > 0 || p.pattern) && <ul className="tags">{p.topics.map(t => <li key={t}><Tag name={t} /></li>)}{p.pattern && <li className="pat"><Tag name={p.pattern} /></li>}</ul>}
           <div className="prob-read">
             {p.url
               ? <a className="btn primary" href={p.url}>Read the full problem on {pf.name}</a>

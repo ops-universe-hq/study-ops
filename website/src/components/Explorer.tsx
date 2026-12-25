@@ -3,6 +3,7 @@ import { LANGS, PLATFORMS, TIME } from '../data/site';
 import type { Lang } from '../data/types';
 import { DIFFS, EMPTY, PATTERNS, TOPICS, applyFilters, countFiltered, toggle, type Filters, type ListKey } from '../lib/filters';
 import { Chips, EmptyState, SearchBox, SortSelect } from './Filters';
+import { to } from '../lib/url';
 import PlatformIcon from './PlatformIcon';
 import ProblemCard from './ProblemCard';
 
@@ -30,7 +31,7 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
             <label key={p.id} className="fopt">
               <input type="radio" name="platform" checked={f.platform === p.id} onChange={() => set({ ...f, platform: p.id })} />
               <span className="pname"><PlatformIcon id={p.id} />{p.name}</span>
-              <em>{'soon' in p && p.soon ? 'Soon' : countFiltered({ ...f, platform: p.id }).toLocaleString()}</em>
+              <em>{'soon' in p && p.soon ? 'Soon' : countFiltered({ ...f, platform: p.id }).toLocaleString('en-US')}</em>
             </label>
           ))}
         </div>
@@ -46,7 +47,7 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
                 return (
                   <label key={v} data-filter={`${g.key}:${v}`} className={'fopt' + (!n && !on ? ' dim' : '')}>
                     <input type="checkbox" checked={on} onChange={() => set(toggle(f, g.key, v))} />
-                    <span>{g.name(v)}</span><em>{n.toLocaleString()}</em>
+                    <span>{g.name(v)}</span><em>{n.toLocaleString('en-US')}</em>
                   </label>
                 );
               })}
@@ -92,7 +93,7 @@ export default function Explorer({ f, set }: { f: Filters; set: Set }) {
           <button type="button" className="drawer-close" aria-label="Close filters" onClick={() => setDrawer(false)}>×</button>
         </div>
         <Facets f={f} set={set} />
-        <button type="button" className="btn primary drawer-done" onClick={() => setDrawer(false)}>Show {list.length.toLocaleString()} {list.length === 1 ? 'problem' : 'problems'}</button>
+        <button type="button" className="btn primary drawer-done" onClick={() => setDrawer(false)}>Show {list.length.toLocaleString('en-US')} {list.length === 1 ? 'problem' : 'problems'}</button>
       </aside>
       <div className="shop-main">
         <div className="shop-bar">
@@ -109,12 +110,12 @@ export default function Explorer({ f, set }: { f: Filters; set: Set }) {
               {list.length > n && (
                 <p className="show-more">
                   <button type="button" className="btn ghost" onClick={showMore}>Show {Math.min(PAGE, list.length - n)} more</button>
-                  <span className="fine">Showing {n.toLocaleString()} of {list.length.toLocaleString()}</span>
+                  <span className="fine">Showing {n.toLocaleString('en-US')} of {list.length.toLocaleString('en-US')}</span>
                 </p>
               )}
             </>
           : <EmptyState f={f} set={set} />}
-        <p className="fine shop-note">Some problems have no difficulty or topic yet, so filters can leave them out. Missing a problem? <a href="#submit">Submit it</a>.</p>
+        <p className="fine shop-note">Some problems have no difficulty or topic yet, so filters can leave them out. Missing a problem? <a href={to('submit/')}>Submit it</a>.</p>
       </div>
     </div>
   );
