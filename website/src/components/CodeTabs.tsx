@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import python from 'highlight.js/lib/languages/python';
@@ -27,6 +27,11 @@ const tabNames = (solutions: Solution[]) => solutions.map((s, i) => {
 export default function CodeTabs({ solutions }: { solutions: Solution[] }) {
   const [i, setI] = useState(0);
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
   const { code, lang, origin } = solutions[i];
   const names = tabNames(solutions);
   // highlight.js escapes the code, so putting its HTML on the page is safe.
@@ -39,7 +44,10 @@ export default function CodeTabs({ solutions }: { solutions: Solution[] }) {
           <button type="button" role="tab" key={name} aria-selected={n === i} onClick={() => { setI(n); setCopied(false); }}>{name}</button>
         ))}
         </div>
-        <button type="button" className="copy" onClick={() => copyText(code, () => setCopied(true))}>{copied ? 'Copied' : 'Copy'}</button>
+        <button type="button" className="copy" onClick={() => copyText(code, () => setCopied(true))}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">{copied ? <path d="m3 8.5 3.5 3.5L13 4.5" /> : <path d="M6 5.5h7.5v8H6zM10.5 5.5V2.5H2.5v8H6" />}</svg>
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+        </button>
       </div>
       <pre role="tabpanel" tabIndex={0} aria-label={`${names[i]} solution`}><code className="hljs" dangerouslySetInnerHTML={{ __html: html }} /></pre>
       {origin && <p className="code-foot">{ORIGINS[origin]}</p>}

@@ -2,6 +2,7 @@
 // build and typecheck, and on pull requests that change solutions/.
 //   src/data/generated/problems.json   one compact row per problem, for the browser and search
 //   public/code/<id>.json              every solution and any write-up, loaded when a problem is opened
+//   public/api/v1/                     the public JSON API, described in docs/API.md
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,8 @@ const FIELDS = ['title', 'platform', 'number', 'difficulty', 'topics', 'pattern'
 const ORIGINS = ['manual', 'automation', 'contributor', 'generated', 'unknown'];
 // Text that only appears in a pasted problem statement.
 const STATEMENT = /<\/?(p|pre|strong|code|ul|li)\b|&nbsp;|\bExample \d+:|\bConstraints:|Problem Description/i;
+const API_LANGS = { cpp: 'cpp', py: 'python', js: 'javascript', java: 'java', sql: 'sql', sh: 'bash' };
+const LIVE = 'https://ops-universe-hq.github.io/study-ops', REPO = 'https://github.com/ops-universe-hq/study-ops';
 const list = dir => readdirSync(dir).filter(f => f !== '.DS_Store').sort();
 const errors = [], urls = new Map();
 
@@ -59,7 +62,7 @@ function solutions(at, listed = [], where) {
       .map(f => ({ lang, code: readFileSync(join(at, f), 'utf8').trimEnd(), origin: origin.get(f) })));
 }
 
-const rows = [], pages = new Map();
+const rows = [], pages = new Map(), api = [];
 for (const [dir, platform] of Object.entries(PLATFORM)) {
   if (!existsSync(join(FROM, dir))) continue;
   for (const slug of readdirSync(join(FROM, dir), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort()) {
@@ -80,6 +83,17 @@ for (const [dir, platform] of Object.entries(PLATFORM)) {
     // Same order as Row in src/data/problems.ts. A LeetCode link follows from the id.
     const url = r.url === `https://leetcode.com/problems/${id.slice(11)}/` ? 1 : r.url ?? 0;
     rows.push([id, r.number ? +r.number : null, r.title, 'EMH'.indexOf((r.difficulty ?? '-')[0]), r.topics ?? [], r.pattern ?? '', langs, r.time ?? '', r.summary ?? '', url, slug]);
+    // Every field is always there: null when not known, so the two kinds of API file never differ in shape.
+    api.push({
+      about: {
+        id: `${dir}-${id.slice(platform.length + 3)}`, platform: dir, number: r.number ? +r.number : null, title: r.title,
+        difficulty: r.difficulty ?? null, topics: r.topics ?? [], pattern: r.pattern || null, summary: r.summary || null,
+        time: r.time || null, space: r.space || null, languages: langs.map(l => API_LANGS[l]), wanted: !langs.length,
+        problemUrl: r.url || null, pageUrl: `${LIVE}/#${id}`, sourceUrl: `${REPO}/tree/main/${where}`,
+      },
+      approach: r.approach ?? null,
+      solutions: solved.map(s => ({ language: API_LANGS[s.lang], code: s.code, origin: s.origin ?? 'unknown' })),
+    });
   }
 }
 if (errors.length) { console.error(`Problems in solutions/:\n  ${errors.slice(0, 30).join('\n  ')}`); process.exit(1); }
@@ -88,5 +102,18 @@ const out = join(SITE, 'src/data/generated'), code = join(SITE, 'public/code');
 for (const d of [out, code]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }); }
 writeFileSync(join(out, 'problems.json'), JSON.stringify(rows));
 for (const [id, p] of pages) writeFileSync(join(code, `${id}.json`), JSON.stringify(p));
+
+const v1 = join(SITE, 'public/api/v1'), json = (file, data) => writeFileSync(join(v1, file), JSON.stringify(data));
+rmSync(join(SITE, 'public/api'), { recursive: true, force: true });
+mkdirSync(join(v1, 'problems'), { recursive: true });
+const tally = values => values.reduce((n, v) => ({ ...n, [v]: (n[v] ?? 0) + 1 }), {});
+json('index.json', {
+  name: 'study-ops library', version: 1, license: 'MIT', docs: `${REPO}/blob/main/docs/API.md`,
+  endpoints: { problems: 'problems.json', problem: 'problems/{id}.json' },
+  problems: api.length, platforms: tally(api.map(p => p.about.platform)), languages: tally(api.flatMap(p => p.about.languages)),
+});
+json('problems.json', { count: api.length, problems: api.map(p => p.about) });
+for (const { about, approach, solutions } of api) json(`problems/${about.id}.json`, { ...about, approach, solutions });
+
 const wanted = rows.filter(r => !r[6].length).length;
 console.log(`${rows.length} problems from solutions/: ${rows.length - wanted} solved, ${wanted} wanted`);

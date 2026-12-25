@@ -20,7 +20,7 @@ export default function App() {
   return (
     <>
       <Header view={route.view} theme={theme} setTheme={setTheme} filters={filters} setFilters={setFilters} />
-      {route.view === 'problem' ? <ProblemPage problem={route.problem} />
+      {route.view === 'problem' ? <ProblemPage problem={route.problem} filters={filters} />
         : route.view === 'downloads' ? <Downloads />
         : route.view === 'pricing' ? <Pricing />
         : route.view === 'contact' ? <Contact />

@@ -15,9 +15,37 @@
         var dark = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.mode = dark ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.mode = 'dark'; }
     </script>
+    <style>
+      /* The splash screen. Its styles are here so it shows before anything else has downloaded. */
+      html { background: #0d1020; } html[data-mode='light'] { background: #f7f7fb; }
+      .splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #e9eaf6; font: 700 24px system-ui, sans-serif; letter-spacing: -.02em; }
+      [data-mode='light'] .splash { color: #151833; }
+      .splash p { margin: -8px 0 6px; font-size: 17px; font-weight: 500; letter-spacing: 0; color: #9aa1bf; }
+      [data-mode='light'] .splash p { color: #5a6080; }
+      .splash svg { width: 88px; height: 88px; animation: splash-in .5s cubic-bezier(.2, .8, .2, 1); }
+      .splash path { transform-origin: 16px 16px; animation: splash-page 1.8s ease-in-out infinite; } /* the book opens from its spine */
+      .splash i { width: 140px; height: 4px; border-radius: 4px; overflow: hidden; background: rgba(139, 123, 255, .25); }
+      .splash i::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #7a68ff, #22b4cd); animation: splash-run 1.1s ease-in-out infinite; }
+      @keyframes splash-in { from { transform: scale(.8); } }
+      @keyframes splash-page { from, to { transform: scaleX(.12) skewY(0); } 35%, 80% { transform: none; } }
+      @keyframes splash-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) { .splash svg, .splash path, .splash i::after { animation: none; } .splash i::after { width: 100%; } }
+    </style>
   </head>
   <body>
-    <div id="root"><p style="padding:40px 5vw;font-family:system-ui">study-ops: solutions for LeetCode, GeeksforGeeks, HackerRank, Codeforces and CodeChef. Loading…</p></div>
+    <!-- React replaces the splash screen when the site is ready. -->
+    <div id="root">
+      <div class="splash" role="status" aria-label="Loading study-ops">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a68ff" /><stop offset=".6" stop-color="#5558ea" /><stop offset="1" stop-color="#22b4cd" /></linearGradient></defs>
+          <rect width="32" height="32" rx="8" fill="url(#sg)" /><path d="M15 11 6 7.5v14L15 25z" fill="#fff" /><path d="m17 11 9-3.5v14L17 25z" fill="#fff" opacity=".68" />
+        </svg>
+        <span>study-ops</span>
+        <p>Every solve, in one place.</p>
+        <i></i>
+        <noscript>Turn on JavaScript to use this site.</noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
