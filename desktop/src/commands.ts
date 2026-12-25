@@ -18,6 +18,9 @@ export interface Context {
   savedCount: number;
   isSaved: boolean;
   toggleSaved: () => void;
+  assistant: boolean;
+  toggleAssistant: () => void;
+  showConnections: () => void;
   current: Problem | undefined;
   canCopy: boolean;
   theme: ThemeMode;
@@ -39,6 +42,7 @@ const MAX_FILTERS = 6;
 function actions(c: Context): Command[] {
   const themes: [ThemeMode, string][] = [['light', 'Use light theme'], ['dark', 'Use dark theme'], ['system', 'Match system theme']];
   const list: (Command | false | undefined)[] = [
+    c.current && { id: 'assistant', label: c.assistant ? 'Show the solution' : 'Ask the assistant about this problem', keys: 'A', run: c.toggleAssistant },
     c.current && { id: 'save', label: c.isSaved ? 'Remove this problem from saved' : 'Save this problem', keys: 'S', run: c.toggleSaved },
     c.savedOnly
       ? { id: 'saved', label: 'Show all problems', run: () => c.setSavedOnly(false) }
@@ -49,6 +53,7 @@ function actions(c: Context): Command[] {
     { id: 'sidebar', label: 'Show or hide the sidebar', keys: shortcut('B'), run: c.toggleSidebar },
     ...themes.map(([mode, label]) => ({ id: `theme-${mode}`, label, on: c.theme === mode, run: () => c.setTheme(mode) })),
     c.current && { id: 'web', label: `Open this problem on ${platformName(c.current.platform)}`, note: 'Browser', run: () => location.assign(c.current!.url) },
+    { id: 'connections', label: 'Manage AI connections', run: c.showConnections },
     { id: 'submit', label: 'Submit a problem', note: 'Browser', run: () => { location.hash = 'submit'; } },
     { id: 'help', label: 'Keyboard shortcuts', keys: '?', run: c.showHelp },
   ];

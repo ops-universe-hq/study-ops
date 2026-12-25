@@ -10,6 +10,7 @@ const KEYS: [string, string[]][] = [
   ['Filter the list', ['/', shortcut('F')]],
   ['Switch solution language', ['1', '2', '3', '4']],
   ['Copy the code', ['C']],
+  ['Ask the assistant, or go back to the solution', ['A']],
   ['Save or unsave the problem', ['S']],
   ['Undo removing a saved problem', [shortcut('Z')]],
   ['Show or hide the sidebar', [shortcut('B')]],

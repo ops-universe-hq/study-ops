@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { Channel, invoke } from '@tauri-apps/api/core';
 
 // Mirrors AppInfo in src-tauri/src/lib.rs. All calls into Rust go through this file.
 export interface AppInfo { version: string; os: string; arch: string }
@@ -12,6 +12,36 @@ export function useAppInfo() {
 
 export const loadSaved = () => invoke<string[]>('saved_problems');
 export const setSaved = (id: string, saved: boolean) => invoke<void>('set_saved', { id, saved });
+
+// The assistant. Mirrors src-tauri/src/assistant. Keys go in and never come back out.
+export interface Provider {
+  id: string;
+  name: string;
+  /** `app` can only be handed a question; the others answer here. */
+  group: 'tool' | 'local' | 'key' | 'app';
+  ready: boolean;
+  problem: string | null;
+  get: string;
+}
+export interface Model { id: string; name: string }
+export interface Question {
+  id: string;
+  provider: string;
+  model: string | null;
+  problem: string;
+  turns: { role: 'user' | 'assistant'; text: string }[];
+}
+export const listProviders = () => invoke<Provider[]>('providers');
+export const listModels = (provider: string) => invoke<Model[]>('models', { provider });
+export const connect = (provider: string, key: string, url: string | null) => invoke<void>('connect', { provider, key, url });
+export const disconnect = (provider: string) => invoke<void>('disconnect', { provider });
+export function ask(question: Question, onText: (text: string) => void) {
+  const channel = new Channel<string>();
+  channel.onmessage = onText;
+  return invoke<{ note: string | null }>('ask', { ...question, onText: channel });
+}
+export const stop = (id: string) => invoke<void>('stop', { id });
+export const openInClaude = (problem: string, question: string) => invoke<void>('open_in_claude', { problem, question });
 
 export function describe({ version, os, arch }: AppInfo) {
   const system = os === 'macos' ? `macOS, ${arch === 'aarch64' ? 'Apple silicon' : 'Intel'}` : os === 'windows' ? 'Windows' : os;

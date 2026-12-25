@@ -5,7 +5,9 @@ import { FEATURE } from '@site/data/problems';
 import { LANGS, platformName } from '@site/data/site';
 import type { Problem } from '@site/data/types';
 import { related } from '@site/lib/filters';
+import Assistant from './Assistant';
 import Icon from './Icon';
+import type { AssistantState } from './useAssistant';
 import { windowSteps } from './walkthrough';
 
 export const hasSolution = (p: Problem | undefined) => p?.id === FEATURE.id;
@@ -34,23 +36,34 @@ interface Props {
   onPick: (p: Problem) => void;
   onBack: () => void;
   readerRef: RefObject<HTMLElement>;
+  assistant: boolean;
+  onAssistant: () => void;
+  onConnect: () => void;
+  ai: AssistantState;
+  askRef: RefObject<HTMLTextAreaElement>;
 }
 
-export default function Reader({ problem: p, animate, saved, onSave, onPick, onBack, readerRef }: Props) {
+export default function Reader({ problem: p, animate, saved, onSave, onPick, onBack, readerRef, assistant, onAssistant, onConnect, ai, askRef }: Props) {
   const full = hasSolution(p);
   return (
-    <section className="reader" aria-label="Solution">
+    <section className="reader" aria-label={assistant ? 'Assistant' : 'Solution'}>
       <div className="pane-head" data-tauri-drag-region>
         <button type="button" className="tool-btn reader-back" onClick={onBack} aria-label="Back to the list"><Icon name="back" /></button>
         {p && <span className="crumb"><PlatformIcon id={p.platform} />{platformName(p.platform)}{p.num ? ` #${p.num}` : ''}</span>}
+        {p && (
+          <button type="button" className="head-btn ask" onClick={onAssistant} title={assistant ? 'Back to the solution (A)' : 'Ask the assistant (A)'}>
+            {!assistant && <Icon name="spark" />}{assistant ? 'Solution' : 'Ask'}
+          </button>
+        )}
         {p && (
           <button type="button" className="head-btn save" aria-pressed={saved} onClick={onSave} title={saved ? 'Remove from saved (S)' : 'Save this problem (S)'}>
             <Icon name="bookmark" />{saved ? 'Saved' : 'Save'}
           </button>
         )}
-        {p && <a className="head-btn" href={p.url}>Open on {platformName(p.platform)}<Icon name="out" /></a>}
+        {p && <a className="head-btn" href={p.url} aria-label={`Open on ${platformName(p.platform)}`}><span>Open<span className="platform-name"> on {platformName(p.platform)}</span></span><Icon name="out" /></a>}
       </div>
-      {/* Keyed by problem so each one starts at the top with the first language selected. */}
+      {assistant && p ? <Assistant problem={p} ai={ai} onConnect={onConnect} inputRef={askRef} /> : (
+      /* Keyed by problem so each one starts at the top with the first language selected. */
       <main key={p?.id} ref={readerRef} className="reader-scroll" tabIndex={0} aria-label={p?.title ?? 'No problem selected'}>
         {!p ? <p className="reader-none">No problem selected.</p> : (
           <article className={'reader-body' + (animate ? ' fade' : '')}>
@@ -91,6 +104,7 @@ export default function Reader({ problem: p, animate, saved, onSave, onPick, onB
           </article>
         )}
       </main>
+      )}
     </section>
   );
 }

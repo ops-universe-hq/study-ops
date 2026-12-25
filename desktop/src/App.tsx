@@ -4,6 +4,7 @@ import type { Problem } from '@site/data/types';
 import { EMPTY, applyFilters, type Filters } from '@site/lib/filters';
 import { useTheme } from '@site/lib/hooks';
 import type { Context } from './commands';
+import Connections from './Connections';
 import Notice, { type Message } from './Notice';
 import Palette from './Palette';
 import { hasMod, isMac, shortcut } from './platform';
@@ -11,11 +12,12 @@ import ProblemList from './ProblemList';
 import Reader, { hasSolution } from './Reader';
 import Shortcuts from './Shortcuts';
 import Sidebar from './Sidebar';
+import { useAssistant } from './useAssistant';
 import { useSaved } from './useSaved';
 import { useMedia } from './useMedia';
 import { useWebsiteLinks } from './website';
 
-type Sheet = 'palette' | 'help' | null;
+type Sheet = 'palette' | 'help' | 'connections' | null;
 
 export default function App() {
   const [theme, setTheme] = useTheme();
@@ -31,6 +33,10 @@ export default function App() {
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const reader = useRef<HTMLElement>(null);
+  const askInput = useRef<HTMLTextAreaElement>(null);
+
+  const [assistant, setAssistant] = useState(false);
+  const ai = useAssistant(assistant || sheet === 'connections');
 
   const [savedOnly, setSavedOnly] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
@@ -41,7 +47,7 @@ export default function App() {
   const problems = useMemo(() => find(filters), [filters, savedOnly, savedIds]);
   const current = problems.find(p => p.id === picked?.id) ?? problems[0];
 
-  const showReader = () => { flushSync(() => setPane('reader')); reader.current?.focus(); };
+  const showReader = () => { flushSync(() => setPane('reader')); (askInput.current ?? reader.current)?.focus(); };
   const showList = () => { flushSync(() => setPane('list')); (list.current ?? search.current)?.focus(); };
   const focusSearch = () => { flushSync(() => setPane('list')); search.current?.focus(); search.current?.select(); };
   const toggleSidebar = () => setSidebar(s => !s);
@@ -74,6 +80,14 @@ export default function App() {
       setMessage(null);
     }
   };
+  const toggleAssistant = () => {
+    if (!current && !assistant) return;
+    flushSync(() => setAssistant(a => !a));
+    showReader();
+  };
+  // The first look for an AI takes a moment, and the box to type in appears after it.
+  const canType = assistant && !!ai.provider;
+  useEffect(() => { if (canType && !document.activeElement?.closest('input, dialog')) askInput.current?.focus(); }, [canType]);
   // The code block is the website's own component, so the keys press its buttons.
   const pressCode = (selector: string, i = 0) => reader.current?.querySelectorAll<HTMLButtonElement>(`.code ${selector}`)[i]?.click();
   const copy = () => pressCode('.copy');
@@ -107,6 +121,7 @@ export default function App() {
       else if (key === 'Escape') handle(() => (filters.q ? setFilters({ ...filters, q: '' }) : showList()));
       return;
     }
+    if (target === askInput.current && key === 'Escape') { handle(showList); return; }
     if (target.closest('input, textarea, select')) return;
 
     const inReader = !!reader.current?.contains(target);
@@ -119,6 +134,7 @@ export default function App() {
     else if (key === 'k') handle(() => moveTo(at - 1));
     else if (key === '/') handle(focusSearch);
     else if (key === '?') handle(() => setSheet('help'));
+    else if (key === 'a' && !e.repeat) handle(toggleAssistant);
     else if (key === 'c') copy();
     else if (key === 's' && !e.repeat) handle(toggleSaved);
     else if (/^[1-4]$/.test(key)) pressCode('[role="tab"]', Number(key) - 1);
@@ -140,30 +156,35 @@ export default function App() {
 
   const context: Context = {
     filters, setFilters, count, savedOnly, setSavedOnly, savedCount, toggleSaved, current,
+    assistant, toggleAssistant, showConnections: () => setSheet('connections'),
+   
     isSaved: !!current && savedIds.has(current.id),
     theme, setTheme, open, copy, focusSearch, toggleSidebar,
-    canCopy: hasSolution(current), showHelp: () => setSheet('help'),
+    canCopy: !assistant && hasSolution(current), showHelp: () => setSheet('help'),
   };
 
   return (
     <div className="app" data-os={isMac ? 'mac' : 'windows'} data-sidebar={sidebar ? 'open' : 'closed'} data-pane={pane}>
       <Sidebar filters={filters} setFilters={setFilters} count={count} savedOnly={savedOnly} setSavedOnly={setSavedOnly} savedCount={savedCount}
-        theme={theme} setTheme={setTheme} onHelp={() => setSheet('help')} />
+        assistant={assistant} onAssistant={toggleAssistant} theme={theme} setTheme={setTheme} onHelp={() => setSheet('help')} />
       {narrow && sidebar && <div className="side-scrim" onClick={() => setSidebar(false)} />}
       <ProblemList problems={problems} current={current} filters={filters} setFilters={setFilters}
         savedIds={savedIds} savedOnly={savedOnly} onShowAll={() => setSavedOnly(false)} onPick={pick}
         onPalette={() => setSheet('palette')} onSidebar={toggleSidebar} sidebarOpen={sidebar} listRef={list} searchRef={search} />
-      <Reader problem={current} animate={picked?.animate ?? false} saved={!!current && savedIds.has(current.id)} onSave={toggleSaved} onPick={open} onBack={showList} readerRef={reader} />
+      <Reader problem={current} animate={picked?.animate ?? false} saved={!!current && savedIds.has(current.id)} onSave={toggleSaved} onPick={open} onBack={showList} readerRef={reader}
+        assistant={assistant} onAssistant={toggleAssistant} onConnect={() => setSheet('connections')} ai={ai} askRef={askInput} />
       <footer className="hints" aria-hidden="true">
         <span><kbd>↑</kbd><kbd>↓</kbd> Move</span>
         <span><kbd>↵</kbd> Read</span>
         <span><kbd>Esc</kbd> Back to list</span>
         <span><kbd>S</kbd> Save</span>
-        {hasSolution(current) && <><span><kbd>1</kbd>–<kbd>4</kbd> Language</span><span><kbd>C</kbd> Copy code</span></>}
+        <span><kbd>A</kbd> {assistant ? 'Solution' : 'Ask'}</span>
+        {!assistant && hasSolution(current) && <><span><kbd>1</kbd>–<kbd>4</kbd> Language</span><span><kbd>C</kbd> Copy code</span></>}
         <span className="hints-end"><kbd>{shortcut('K')}</kbd> Everything else</span>
       </footer>
       <Notice message={message} onDone={() => setMessage(null)} />
       <Palette open={sheet === 'palette'} onClose={() => setSheet(s => (s === 'palette' ? null : s))} context={context} />
+      <Connections open={sheet === 'connections'} onClose={() => setSheet(s => (s === 'connections' ? null : s))} ai={ai} />
       <Shortcuts open={sheet === 'help'} onClose={() => setSheet(s => (s === 'help' ? null : s))} />
     </div>
   );

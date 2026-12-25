@@ -18,7 +18,7 @@ We use the stable 2.x line. Tauri 3 is still in alpha.
 | --- | --- |
 | **1. Library (built)** | Browse, search, filter, save and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
 | 2. Full library | Load the write-ups the importer produces, and refresh them without an app update |
-| 3. AI assistant (paid) | Bring your own key and pick a model. The key lives in macOS Keychain or Windows Credential Manager, and calls to the provider go through Rust so the key never reaches the page. It shows solutions and **never submits** |
+| 3. AI assistant (paid) | Bring your own key and pick a model. The key lives in macOS Keychain or Windows Credential Manager, and calls to the provider go through Rust so the key never reaches the page. It can also use AI tools already on the computer and local models. It shows solutions and **never submits** |
 | 4. Updates | Signed in-app updates |
 
 GitHub sync stays in the browser extensions, because that is where submissions happen.
@@ -65,4 +65,5 @@ All of these belong in GitHub Actions secrets, never in the repository.
 
 1. Who holds the Apple and Windows signing accounts: a person or an organization?
 2. How is a paid AI plan checked in the app (account sign-in or licence key)?
-3. Which AI providers come first?
+3. ~~Which AI providers come first?~~ All the major ones; see the assistant section of [README.md](README.md).
+4. Before release: do the terms of each installed tool (Claude Code, Codex, Antigravity, Grok Build) allow a paid app to run it for the user?

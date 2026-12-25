@@ -1,5 +1,6 @@
 //! The app core, shared by macOS (Apple silicon and Intel) and Windows.
 
+mod assistant;
 mod navigation;
 mod saved;
 
@@ -25,8 +26,20 @@ fn app_info(app: tauri::AppHandle) -> AppInfo {
 
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![app_info, saved::saved_problems, saved::set_saved])
+        .invoke_handler(tauri::generate_handler![
+            app_info,
+            saved::saved_problems,
+            saved::set_saved,
+            assistant::providers,
+            assistant::models,
+            assistant::connect,
+            assistant::disconnect,
+            assistant::ask,
+            assistant::stop,
+            assistant::open_in_claude,
+        ])
         .manage(saved::Lock::default())
+        .manage(assistant::Running::default())
         .setup(|app| {
             // Built here rather than from config alone so the navigation guard is attached.
             let config = app.config();

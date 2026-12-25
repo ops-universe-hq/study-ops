@@ -1,6 +1,6 @@
 # Desktop design direction
 
-**Status: approved.** Steps 1 to 3 of the build order are built: the three panes, the command palette, the shortcut sheet and saved problems. The assistant is not built yet.
+**Status: approved.** All four steps of the build order are built: the three panes, the command palette, the shortcut sheet, saved problems and the assistant.
 
 ## What the research showed
 
@@ -40,7 +40,8 @@ The solution is the brightest thing on screen. Everything else steps back.
 
 - **Hierarchy:** where am I (sidebar), what can I pick (list), what am I reading (reader). Below 1,000 px the sidebar collapses; below 800 px the list and reader take turns.
 - **List rows, not cards:** many more problems per screen than the website grid, and easy to walk with arrow keys.
-- **Filters live in the sidebar**, each with a count, and in the palette. **Saved** sits above them and combines with any filter. Assistant joins the sidebar when it exists, so nothing there leads nowhere.
+- **Filters live in the sidebar**, each with a count, and in the palette. **Saved** sits above them and combines with any filter. **Assistant** sits under it.
+- **The assistant takes the reader's place** instead of adding a fourth pane, so the list stays put and one key swaps between solution and conversation. Each problem has its own conversation, kept until the app closes. The line under the question box always says where the question goes.
 - **Reader:** approach first, then code, then the walkthrough. In a wide window the code sits beside the approach.
 
 ## Keyboard
@@ -55,6 +56,7 @@ The solution is the brightest thing on screen. Everything else steps back.
 | 1 to 4 | Switch solution language |
 | C | Copy the code |
 | S | Save or unsave the problem |
+| A | Ask the assistant, or go back to the solution |
 | ⌘Z | Undo removing a problem in the Saved view, while the message shows |
 | ⌘B | Show or hide the sidebar |
 | ? | All shortcuts |
@@ -72,7 +74,7 @@ Single-letter keys are off while typing. Everything also works with a mouse and 
 1. Three-pane layout, keyboard list and reader (done)
 2. Command palette and shortcut sheet (done)
 3. Saved problems, stored on the computer (done)
-4. Assistant screen, after the plan questions in [PLAN.md](PLAN.md) are answered
+4. Assistant screen (done; the paid plan check is still open in [PLAN.md](PLAN.md))
 
 ## Limits to design around
 

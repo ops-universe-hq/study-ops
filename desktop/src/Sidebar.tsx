@@ -25,12 +25,14 @@ interface Props {
   savedOnly: boolean;
   setSavedOnly: (on: boolean) => void;
   savedCount: number;
+  assistant: boolean;
+  onAssistant: () => void;
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
   onHelp: () => void;
 }
 
-export default function Sidebar({ filters: f, setFilters, count, savedOnly, setSavedOnly, savedCount, theme, setTheme, onHelp }: Props) {
+export default function Sidebar({ filters: f, setFilters, count, savedOnly, setSavedOnly, savedCount, assistant, onAssistant, theme, setTheme, onHelp }: Props) {
   const info = useAppInfo();
   return (
     <nav className="side" id="sidebar" aria-label="Library">
@@ -39,6 +41,9 @@ export default function Sidebar({ filters: f, setFilters, count, savedOnly, setS
       <div className="side-scroll">
         <button type="button" className="side-item" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>
           <Icon name="bookmark" /><span>Saved</span><em>{savedCount}</em>
+        </button>
+        <button type="button" className="side-item" aria-pressed={assistant} onClick={onAssistant}>
+          <Icon name="spark" /><span>Assistant</span>
         </button>
         <h2 className="side-label">Platforms</h2>
         {[{ id: 'all' as const, name: 'All platforms', soon: false }, ...PLATFORMS].map(p => (

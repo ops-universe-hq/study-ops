@@ -25,6 +25,22 @@ Saved problems stay on the computer, in `saved.json` in the app's data folder:
 
 If the file cannot be read as JSON, the app keeps it as `saved.damaged.json`, says so, and starts a new one.
 
+## Assistant
+
+The assistant explains and shows solutions. It has no tools and never submits. It can use:
+
+| Kind | Which | How |
+| --- | --- | --- |
+| Installed tools | Claude Code, Codex (also the copy inside the ChatGPT app), Antigravity CLI, Grok Build CLI | Runs the program with the user's own sign-in, which the app never reads |
+| Local models | Ollama, LM Studio, or any server that follows OpenAI's API | Talks to the server on this computer |
+| API keys | Anthropic, OpenAI, Google Gemini, xAI, Mistral, DeepSeek, OpenRouter | Calls the provider from Rust |
+
+The Claude desktop app cannot answer inside another app, so study-ops can only open it with the question filled in.
+
+Keys are kept in macOS Keychain or Windows Credential Manager. The page can save or remove a key but never read one. Conversations are kept in memory only.
+
+The code is in `src-tauri/src/assistant/`. To add a provider that follows OpenAI's API, add a row to `providers.rs`. Debug builds send every API-key provider to `STUDY_OPS_TEST_API` when it is set, for testing against a local stand-in; release builds ignore it.
+
 ## Check and build
 
 ```bash
