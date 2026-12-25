@@ -107,7 +107,7 @@ export default function Story() {
           <article className="bcard tall reveal">
             <p className="beat-k">Where it starts</p>
             <p className="big"><CountUp id="proof-total" value={TOTAL} /></p>
-            <p>solutions on day one, from three open repositories of solved problems. Codeforces and CodeChef follow.</p>
+            <p>solutions on day one, across LeetCode, GeeksforGeeks and HackerRank. Codeforces and CodeChef follow.</p>
           </article>
           <article className="bcard wide reveal" style={{ '--d': 1 } as React.CSSProperties}>
             <div className="bars">

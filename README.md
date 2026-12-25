@@ -24,7 +24,7 @@
 
 study-ops is an open-source library of worked solutions to coding problems. Pick a platform, filter to the problem you need, and read the approach, the complexity and the code in one place.
 
-It began as one developer's archive of accepted solutions, now 2,460 problems, spread across three platforms with nowhere good to keep them. The aim is one home for all of them that anyone can read and add to.
+It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. Together they now hold 2,460 problems, in one home that anyone can read and add to.
 
 ## See it
 
