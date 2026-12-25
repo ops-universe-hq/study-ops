@@ -1,5 +1,6 @@
 import AppIcon from '../components/AppIcon';
 import AppPreview from '../components/AppPreview';
+import Machine from '../components/Machine';
 import { AI_POINTS, BROWSERS, REPO, SYNC_STEPS, SYSTEMS, TOTAL } from '../data/site';
 import { browserName, useOS } from '../lib/hooks';
 
@@ -15,7 +16,7 @@ export default function Downloads() {
     <main className="dl">
       <section className="dl-hero band"><div className="wrap">
         <h1>Every solution, one keystroke away</h1>
-        <p className="lead">The study-ops desktop app for macOS and Windows. Search, read and save solutions offline.</p>
+        <p className="lead">The study-ops desktop app for macOS and Windows. Search, read and save solutions offline. It launches as a free beta.</p>
         <div className="dl-cta">
           {system && <button type="button" className="btn primary btn-lg" disabled><AppIcon id={system.id} />{system.name} app: coming soon</button>}
           <a className={'btn btn-lg ' + (system ? 'ghost' : 'primary')} href="#solutions">Browse {TOTAL.toLocaleString()} solutions on the web</a>
@@ -29,6 +30,7 @@ export default function Downloads() {
         <div className="dl-systems">
           {SYSTEMS.map(s => (
             <div className="dl-system" key={s.id}>
+              <Machine id={s.id} />
               <h3><AppIcon id={s.id} />{s.name}</h3>
               <p className="muted">{s.needs}</p>
               <ul>
@@ -85,8 +87,8 @@ export default function Downloads() {
       <section className="band"><div className="wrap dl-ai">
         <div>
           <h2>AI assistant</h2>
-          <p className="lead">A paid add-on that helps you solve problems with AI, using your own API key.</p>
-          <p className="dl-price">Pricing coming soon</p>
+          <p className="lead">Helps you solve problems with AI, using your own API key.</p>
+          <p className="dl-price">Included in Pro and Teams</p>
           <a className="btn ghost" href="#pricing">See the plans</a>
           <p className="fine">Made for practice and learning. Many platforms do not allow AI help during rated contests, so it is not meant for live contests.</p>
         </div>

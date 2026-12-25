@@ -50,17 +50,24 @@ export const AI_POINTS: [string, string][] = [
   ['Pick your model', 'Choose from the models your key gives you access to, and switch whenever you like.'],
   ['Desktop or Chrome', 'Install it as a desktop app or a Chrome extension once you have a plan.'],
 ];
-export const TIERS: { name: string; for: string; pick?: boolean; addon?: boolean; cta: { label: string; href: string }; items: string[] }[] = [
-  { name: 'Free', for: 'For everyone', cta: { label: 'Browse solutions', href: '#solutions' }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app'] },
-  { name: 'Pro', for: 'For people practising every day', pick: true, cta: { label: 'Ask about Pro', href: '#contact' }, items: ['Everything in Free', 'Progress dashboard across all five platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
-  { name: 'Teams', for: 'For colleges and bootcamps', cta: { label: 'Talk to us', href: '#contact' }, items: ['Everything in Pro for every member', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
-  { name: 'AI assistant', for: 'Add-on to any plan', addon: true, cta: { label: 'See how it works', href: '#downloads' }, items: ['Worked solutions to read and copy, never submitted for you', 'Bring your own API key', 'Choose your model', 'Desktop app or Chrome extension'] },
+// Amounts in each currency. Visitors in India see rupees and everyone else sees US dollars.
+// `year` is the total for a year. Teams is per person and has no yearly price.
+export type Currency = 'USD' | 'INR';
+export type Price = { month: number; year?: number };
+export type Tier = { name: string; for: string; pick?: boolean; perPerson?: boolean; prices: Record<Currency, Price>; cta: { label: string; href: string }; items: string[] };
+export const TIERS: Tier[] = [
+  { name: 'Free', for: 'For everyone', prices: { USD: { month: 0 }, INR: { month: 0 } }, cta: { label: 'Browse solutions', href: '#solutions' }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app, free during the beta'] },
+  { name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 36 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: '#contact' }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across all five platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
+  { name: 'Teams', for: 'For colleges and bootcamps', perPerson: true, prices: { USD: { month: 3 }, INR: { month: 99 } }, cta: { label: 'Talk to us', href: '#contact' }, items: ['Everything in Pro for every member, including the AI assistant', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
 ];
 export const FAQ: [string, string][] = [
   ['Is the library really free?', 'Yes. Every solution, filter and problem page is free to browse, and the project is open source under the MIT license.'],
-  ['When will prices be announced?', 'Before launch. Until then, paid plans show \u201cPricing coming soon\u201d.'],
+  ['Can I buy Pro or Teams today?', 'Not yet. These are the launch prices. Until then you can ask us about either plan from the Contact page.'],
+  ['Is the desktop app free?', 'Yes. It will launch as a free beta for macOS and Windows.'],
+  ['What does the AI assistant cost?', 'It is included in Pro and Teams. You use your own API key, so your AI provider bills you separately for what you use.'],
+  ['Does the AI assistant submit answers for me?', 'No. It gives you a worked solution to read and learn from. It never submits anything for you.'],
+  ['Why do I see prices in rupees or dollars?', 'Visitors in India see rupee prices and everyone else sees US dollars. The page works it out from the time zone set on your device, and nothing is sent anywhere.'],
   ['Which platforms are covered?', 'LeetCode, GeeksforGeeks and HackerRank today. Codeforces and CodeChef are coming.'],
-  ['Does the AI assistant submit answers for me?', 'No. It gives you a worked solution to read and learn from, using your own API key. It never submits anything for you.'],
   ['Can I add a problem or a solution?', 'Yes. Use Submit a problem, with or without a solution. Each one is reviewed before it goes on the site.'],
 ];
 // Email and social links are still to be added by the project owner.
