@@ -45,7 +45,7 @@ export default function App() {
   const refresh = async () => {
     if (refreshing) return;
     setRefreshing(true);
-    setMessage({ text: 'Checking for new solutions…' });
+    setMessage({ text: 'Checking for new solutions and updates…' });
     setMessage(await checkForNew());
     setRefreshing(false);
   };

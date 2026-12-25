@@ -20,9 +20,11 @@ try {
   made = Number(execFileSync('git', ['log', '-1', '--format=%ct', '--', 'solutions', 'website/scripts/build-data.mjs'], { cwd: join(APP, '..'), encoding: 'utf8' }));
 } catch { console.warn('No git history, so any published library counts as newer than this one.'); }
 const stamp = { format: FORMAT, made, hash };
+// The newest desktop release, so the app can say when a new version is out. Set by .github/workflows/pages.yml.
+const app = process.env.VITE_DESKTOP_RELEASE?.replace('desktop-v', '') || undefined;
 
 const publish = process.argv[2];
 const out = publish ? resolve(publish) : join(APP, 'src/generated');
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, publish ? 'version.json' : 'library.json'), JSON.stringify(stamp));
+writeFileSync(join(out, publish ? 'version.json' : 'library.json'), JSON.stringify(publish ? { ...stamp, app } : stamp));
 if (publish) writeFileSync(join(out, 'library.json'), JSON.stringify({ ...stamp, problems, pages }));

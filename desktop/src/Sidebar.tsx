@@ -73,7 +73,7 @@ export default function Sidebar({ filters: f, setFilters, count, savedOnly, setS
       </div>
       <div className="side-foot">
         <ThemeToggle theme={theme} setTheme={setTheme} />
-        <button type="button" className="tool-btn side-refresh" onClick={onRefresh} aria-disabled={refreshing} title="Check for new solutions" aria-label="Check for new solutions"><Icon name="refresh" /></button>
+        <button type="button" className="tool-btn side-refresh" onClick={onRefresh} aria-disabled={refreshing} title="Check for new solutions and updates" aria-label="Check for new solutions and updates"><Icon name="refresh" /></button>
         <button type="button" className="tool-btn" onClick={onHelp} title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><Icon name="keyboard" /></button>
         {info && <small>{describe(info)}</small>}
       </div>

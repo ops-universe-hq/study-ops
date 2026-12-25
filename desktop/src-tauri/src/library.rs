@@ -32,6 +32,29 @@ impl Stamp {
     }
 }
 
+/// What the website publishes in version.json.
+#[derive(Deserialize)]
+struct Published {
+    #[serde(flatten)]
+    library: Stamp,
+    /// The newest released version of the app, once there is one.
+    app: Option<String>,
+}
+
+/// Mirrored by `News` in `desktop/src/native.ts`.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct News {
+    /// How many problems the library has, if a newer one was downloaded.
+    problems: Option<usize>,
+    /// The app version to update to, if there is a newer one.
+    app: Option<String>,
+}
+
+fn version(text: &str) -> Option<[u32; 3]> {
+    let parts: Option<Vec<u32>> = text.split('.').map(|part| part.parse().ok()).collect();
+    parts?.try_into().ok()
+}
+
 /// Same order as `Row` in `website/src/data/problems.ts`.
 #[derive(Deserialize)]
 #[allow(dead_code)] // read only to check that every part is there
@@ -120,8 +143,8 @@ async fn get(client: &Client, url: String) -> Result<String, String> {
     String::from_utf8(body).map_err(|_| DAMAGED.into())
 }
 
-/// Downloads the published library if it is newer than `current`. Returns its number of problems.
-async fn refresh(site: &str, path: &Path, current: &Stamp) -> Result<Option<usize>, String> {
+/// Looks for a newer app, and downloads the published library if it is newer than `current`.
+async fn refresh(site: &str, path: &Path, current: &Stamp, running: &str) -> Result<News, String> {
     let client = Client::builder()
         .https_only(!cfg!(debug_assertions)) // tests and development use a local server
         .connect_timeout(Duration::from_secs(15))
@@ -129,18 +152,22 @@ async fn refresh(site: &str, path: &Path, current: &Stamp) -> Result<Option<usiz
         .build()
         .map_err(|error| error.to_string())?;
     // A small file first, so checking costs next to nothing when there is nothing new.
-    let published: Stamp = serde_json::from_str(&get(&client, format!("{site}/version.json")).await?).map_err(|_| DAMAGED.to_string())?;
-    if !published.newer_than(current) {
-        return Ok(None);
+    let published: Published = serde_json::from_str(&get(&client, format!("{site}/version.json")).await?).map_err(|_| DAMAGED.to_string())?;
+    let app = published.app.filter(|app| version(app) > version(running)); // text that is not a version counts as oldest
+    if !published.library.newer_than(current) {
+        return Ok(News { problems: None, app });
     }
-    readable(&published)?;
+    if app.is_some() && readable(&published.library).is_err() {
+        return Ok(News { problems: None, app }); // the update brings them
+    }
+    readable(&published.library)?;
     let text = get(&client, format!("{site}/library.json")).await?;
     let (stamp, problems) = check(&text)?;
     if !stamp.newer_than(current) {
-        return Ok(None); // the website was being updated between the two downloads
+        return Ok(News { problems: None, app }); // the website was being updated between the two downloads
     }
     saved::write(path, text.as_bytes()).map_err(|error| format!("The new solutions could not be kept: {error}"))?;
-    Ok(Some(problems))
+    Ok(News { problems: Some(problems), app })
 }
 
 fn path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
@@ -155,10 +182,10 @@ pub async fn downloaded_library(app: AppHandle, bundled: Stamp) -> Result<Option
 }
 
 #[tauri::command]
-pub async fn refresh_library(app: AppHandle, current: Stamp) -> Result<Option<usize>, String> {
+pub async fn refresh_library(app: AppHandle, current: Stamp) -> Result<News, String> {
     // Development builds can try a copy that is not published yet.
     let local = if cfg!(debug_assertions) { std::env::var("STUDY_OPS_LIBRARY").ok() } else { None };
-    refresh(local.as_deref().unwrap_or(SITE), &path(&app)?, &current).await
+    refresh(local.as_deref().unwrap_or(SITE), &path(&app)?, &current, &app.package_info().version.to_string()).await
 }
 
 #[cfg(test)]
@@ -217,19 +244,19 @@ mod tests {
         (site, done)
     }
 
-    fn run(site: &str, path: &Path, current: &Stamp) -> Result<Option<usize>, String> {
-        tauri::async_runtime::block_on(refresh(site, path, current))
+    fn run(site: &str, path: &Path, current: &Stamp) -> Result<News, String> {
+        tauri::async_runtime::block_on(refresh(site, path, current, "0.9.0"))
     }
 
-    fn version(made: u64, hash: &str) -> String {
+    fn published(made: u64, hash: &str) -> String {
         serde_json::to_string(&stamp(made, hash)).unwrap()
     }
 
     #[test]
     fn downloads_a_newer_library_and_opens_it() {
         let temp = Temp::new("newer");
-        let (site, done) = serve(vec![("/version.json", 200, version(20, "b")), ("/library.json", 200, library(20, "b"))]);
-        assert_eq!(run(&site, &temp.file(), &stamp(10, "a")), Ok(Some(1)));
+        let (site, done) = serve(vec![("/version.json", 200, published(20, "b")), ("/library.json", 200, library(20, "b"))]);
+        assert_eq!(run(&site, &temp.file(), &stamp(10, "a")), Ok(News { problems: Some(1), app: None }));
         done.join().unwrap();
         assert_eq!(open(&temp.file(), &stamp(10, "a")), Some(library(20, "b")));
     }
@@ -237,12 +264,32 @@ mod tests {
     #[test]
     fn downloads_nothing_when_there_is_nothing_new() {
         let temp = Temp::new("same");
-        for published in [version(20, "a"), version(5, "b")] {
-            let (site, done) = serve(vec![("/version.json", 200, published)]);
-            assert_eq!(run(&site, &temp.file(), &stamp(10, "a")), Ok(None));
+        for body in [published(20, "a"), published(5, "b")] {
+            let (site, done) = serve(vec![("/version.json", 200, body)]);
+            assert_eq!(run(&site, &temp.file(), &stamp(10, "a")), Ok(News::default()));
             done.join().unwrap();
         }
         assert!(!temp.file().exists());
+    }
+
+    #[test]
+    fn says_when_a_newer_app_is_out() {
+        let temp = Temp::new("app");
+        let with_app = |made, format: u32, app: &str| format!(r#"{{"format":{format},"made":{made},"hash":"b","app":"{app}"}}"#);
+        for (body, app) in [
+            (with_app(5, 1, "0.10.0"), Some("0.10.0")),
+            (with_app(5, 1, "0.9.0"), None),
+            (with_app(5, 1, "0.8.9"), None),
+            (with_app(5, 1, "soon"), None),
+            (with_app(20, 2, "1.0.0"), Some("1.0.0")), // solutions this version cannot read
+        ] {
+            let (site, done) = serve(vec![("/version.json", 200, body)]);
+            assert_eq!(run(&site, &temp.file(), &stamp(10, "a")), Ok(News { problems: None, app: app.map(Into::into) }));
+            done.join().unwrap();
+        }
+        let (site, done) = serve(vec![("/version.json", 200, with_app(20, 2, "0.9.0"))]);
+        assert!(run(&site, &temp.file(), &stamp(10, "a")).unwrap_err().contains("newer version"));
+        done.join().unwrap();
     }
 
     #[test]
@@ -251,7 +298,7 @@ mod tests {
         fs::write(temp.file(), library(10, "a")).unwrap();
         let cut = library(20, "b")[..200].to_string();
         for (status, body) in [(200, cut), (404, String::new())] {
-            let (site, done) = serve(vec![("/version.json", 200, version(20, "b")), ("/library.json", status, body)]);
+            let (site, done) = serve(vec![("/version.json", 200, published(20, "b")), ("/library.json", status, body)]);
             assert!(run(&site, &temp.file(), &stamp(10, "a")).is_err());
             done.join().unwrap();
         }

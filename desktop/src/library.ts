@@ -23,11 +23,18 @@ export function useSolution(id: string | undefined): ReturnType<typeof useBundle
 export async function checkForNew(): Promise<Message> {
   try {
     const { format, made, hash } = downloaded ?? bundled;
-    const problems = await refreshLibrary({ format, made, hash });
-    if (problems === null) return { text: 'You already have the latest solutions.', brief: true };
+    const { problems, app } = await refreshLibrary({ format, made, hash });
+    if (problems === null && !app) return { text: 'You have the latest solutions and app.', brief: true };
+    const news = [
+      problems !== null && `New solutions are ready. The library now has ${problems.toLocaleString('en')} problems.`,
+      app && `Version ${app} of the app is out.`,
+    ];
     return {
-      text: `New solutions are ready. The library now has ${problems.toLocaleString('en')} problems.`,
-      act: { label: 'Show them', run: () => location.reload() },
+      text: news.filter(Boolean).join(' '),
+      acts: [
+        ...(problems !== null ? [{ label: 'Show solutions', run: () => location.reload() }] : []),
+        ...(app ? [{ label: 'Get the app', run: () => { location.hash = 'downloads'; } }] : []), // opens the browser; see website.ts
+      ],
     };
   } catch (e) {
     return { text: String(e) };

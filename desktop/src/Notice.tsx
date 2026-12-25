@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { shortcut } from './platform';
 
-export interface Message { text: string; undo?: () => void; act?: { label: string; run: () => void }; brief?: boolean }
+export interface Message { text: string; undo?: () => void; acts?: { label: string; run: () => void }[]; brief?: boolean }
 
 export default function Notice({ message, onDone }: { message: Message | null; onDone: () => void }) {
   useEffect(() => {
@@ -14,8 +14,8 @@ export default function Notice({ message, onDone }: { message: Message | null; o
       {message && (
         <div className="notice">
           <span>{message.text}</span>
-          {message.act && <button type="button" onClick={message.act.run}>{message.act.label}</button>}
-          <button type="button" onClick={() => { message.undo?.(); onDone(); }}>{message.undo ? <>Undo <kbd>{shortcut('Z')}</kbd></> : message.act ? 'Later' : 'Dismiss'}</button>
+          {message.acts?.map(a => <button key={a.label} type="button" onClick={a.run}>{a.label}</button>)}
+          <button type="button" onClick={() => { message.undo?.(); onDone(); }}>{message.undo ? <>Undo <kbd>{shortcut('Z')}</kbd></> : message.acts ? 'Later' : 'Dismiss'}</button>
         </div>
       )}
     </div>

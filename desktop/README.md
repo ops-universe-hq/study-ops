@@ -27,9 +27,10 @@ If the file cannot be read as JSON, the app keeps it as `saved.damaged.json`, sa
 
 ## New solutions
 
-The whole library is inside the app and works offline. **Check for new solutions**, in the sidebar and the command palette, looks for a newer copy on the website. The app never checks by itself.
+The whole library is inside the app and works offline. **Check for new solutions and updates**, in the sidebar and the command palette, looks for a newer copy on the website. The app never checks by itself.
 
 - Every website deploy publishes `library/version.json` and `library/library.json`, made by `scripts/library.mjs`. The first is tiny, so a check with nothing new costs almost nothing.
+- `version.json` also names the newest desktop release. If it is newer than the app, the app says so and links to the Downloads page. It does not install anything itself.
 - Rust downloads the library, checks that the app can show all of it, and keeps it as `library.json` next to `saved.json`. A bad download never replaces a good copy.
 - An app update that brings newer solutions removes the downloaded copy.
 - If the file's shape changes so that older apps could not read it, raise `FORMAT` in both `scripts/library.mjs` and `src-tauri/src/library.rs`. Older apps then ask for an app update.

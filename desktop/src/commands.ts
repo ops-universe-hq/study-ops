@@ -55,7 +55,7 @@ function actions(c: Context): Command[] {
     ...themes.map(([mode, label]) => ({ id: `theme-${mode}`, label, on: c.theme === mode, run: () => c.setTheme(mode) })),
     !!c.current?.url && { id: 'web', label: `Open this problem on ${platformName(c.current.platform)}`, note: 'Browser', run: () => location.assign(c.current!.url!) },
     { id: 'connections', label: 'Manage AI connections', run: c.showConnections },
-    { id: 'refresh', label: 'Check for new solutions', note: 'Online', run: c.refresh },
+    { id: 'refresh', label: 'Check for new solutions and updates', note: 'Online', run: c.refresh },
     { id: 'submit', label: 'Submit a problem', note: 'Browser', run: () => { location.hash = 'submit'; } },
     { id: 'help', label: 'Keyboard shortcuts', keys: '?', run: c.showHelp },
   ];

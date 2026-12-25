@@ -19,7 +19,7 @@ We use the stable 2.x line. Tauri 3 is still in alpha.
 | **1. Library (built)** | Browse, search, filter, save and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
 | **2. Full library (built)** | Every solution and write-up from `solutions/`, and a button that fetches newer ones without an app update |
 | **3. AI assistant (built, paid)** | Bring your own key and pick a model. The key lives in macOS Keychain or Windows Credential Manager, and calls to the provider go through Rust so the key never reaches the page. It can also use AI tools already on the computer and local models. It shows solutions and **never submits** |
-| 4. Updates | Signed in-app updates |
+| 4. Updates | The app says when a new version is out **(built)**. Installing it from inside the app comes later and needs its own signing key |
 
 GitHub sync stays in the browser extensions, because that is where submissions happen.
 
