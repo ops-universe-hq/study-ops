@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>study-ops sync</title><link rel="stylesheet" href="page.css"></head>
+<body class="popup">
+<main>
+  <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
+  <p id="state"></p>
+  <section id="waiting" hidden>
+    <h2>Waiting for GitHub</h2>
+    <ul id="queue"></ul>
+    <p><button id="retry" type="button">Try again</button></p>
+  </section>
+  <section id="recent" hidden><h2>Recently solved</h2><ul id="history"></ul></section>
+  <button id="settings" class="quiet" type="button">Settings</button>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
