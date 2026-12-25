@@ -16,6 +16,15 @@ npm run app        # opens the app window with live reload
 
 Test interface changes in the app window, not only a browser: macOS uses WebKit and Windows uses WebView2, and they lay some things out differently.
 
+## Saved problems
+
+Saved problems stay on the computer, in `saved.json` in the app's data folder:
+
+- **macOS:** `~/Library/Application Support/io.github.ops-universe-hq.study-ops/`
+- **Windows:** `%APPDATA%\io.github.ops-universe-hq.study-ops\`
+
+If the file cannot be read as JSON, the app keeps it as `saved.damaged.json`, says so, and starts a new one.
+
 ## Check and build
 
 ```bash

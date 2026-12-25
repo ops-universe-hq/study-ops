@@ -10,6 +10,9 @@ export function useAppInfo() {
   return info;
 }
 
+export const loadSaved = () => invoke<string[]>('saved_problems');
+export const setSaved = (id: string, saved: boolean) => invoke<void>('set_saved', { id, saved });
+
 export function describe({ version, os, arch }: AppInfo) {
   const system = os === 'macos' ? `macOS, ${arch === 'aarch64' ? 'Apple silicon' : 'Intel'}` : os === 'windows' ? 'Windows' : os;
   return `Version ${version} for ${system}`;

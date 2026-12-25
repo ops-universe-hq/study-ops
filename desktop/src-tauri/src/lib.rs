@@ -1,6 +1,7 @@
 //! The app core, shared by macOS (Apple silicon and Intel) and Windows.
 
 mod navigation;
+mod saved;
 
 use serde::Serialize;
 use tauri::WebviewWindowBuilder;
@@ -24,7 +25,8 @@ fn app_info(app: tauri::AppHandle) -> AppInfo {
 
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![app_info])
+        .invoke_handler(tauri::generate_handler![app_info, saved::saved_problems, saved::set_saved])
+        .manage(saved::Lock::default())
         .setup(|app| {
             // Built here rather than from config alone so the navigation guard is attached.
             let config = app.config();

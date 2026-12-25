@@ -16,7 +16,7 @@ We use the stable 2.x line. Tauri 3 is still in alpha.
 
 | Stage | Scope |
 | --- | --- |
-| **1. Library (built)** | Browse, search, filter and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
+| **1. Library (built)** | Browse, search, filter, save and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
 | 2. Full library | Load the write-ups the importer produces, and refresh them without an app update |
 | 3. AI assistant (paid) | Bring your own key and pick a model. The key lives in macOS Keychain or Windows Credential Manager, and calls to the provider go through Rust so the key never reaches the page. It shows solutions and **never submits** |
 | 4. Updates | Signed in-app updates |

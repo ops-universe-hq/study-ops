@@ -29,23 +29,30 @@ interface Props {
   problem: Problem | undefined;
   /** Fade the content in. Off for keyboard moves, which should feel instant. */
   animate: boolean;
+  saved: boolean;
+  onSave: () => void;
   onPick: (p: Problem) => void;
   onBack: () => void;
   readerRef: RefObject<HTMLElement>;
 }
 
-export default function Reader({ problem: p, animate, onPick, onBack, readerRef }: Props) {
+export default function Reader({ problem: p, animate, saved, onSave, onPick, onBack, readerRef }: Props) {
   const full = hasSolution(p);
   return (
     <section className="reader" aria-label="Solution">
       <div className="pane-head" data-tauri-drag-region>
         <button type="button" className="tool-btn reader-back" onClick={onBack} aria-label="Back to the list"><Icon name="back" /></button>
         {p && <span className="crumb"><PlatformIcon id={p.platform} />{platformName(p.platform)}{p.num ? ` #${p.num}` : ''}</span>}
-        {p && <a className="open-out" href={p.url}>Open on {platformName(p.platform)}<Icon name="out" /></a>}
+        {p && (
+          <button type="button" className="head-btn save" aria-pressed={saved} onClick={onSave} title={saved ? 'Remove from saved (S)' : 'Save this problem (S)'}>
+            <Icon name="bookmark" />{saved ? 'Saved' : 'Save'}
+          </button>
+        )}
+        {p && <a className="head-btn" href={p.url}>Open on {platformName(p.platform)}<Icon name="out" /></a>}
       </div>
       {/* Keyed by problem so each one starts at the top with the first language selected. */}
       <main key={p?.id} ref={readerRef} className="reader-scroll" tabIndex={0} aria-label={p?.title ?? 'No problem selected'}>
-        {!p ? <p className="reader-none">Nothing matches these filters.</p> : (
+        {!p ? <p className="reader-none">No problem selected.</p> : (
           <article className={'reader-body' + (animate ? ' fade' : '')}>
             <h1>{p.title}</h1>
             <p className="facts">

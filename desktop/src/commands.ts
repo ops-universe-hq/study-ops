@@ -1,6 +1,6 @@
 import { LANGS, PLATFORMS, TIME, platformName } from '@site/data/site';
 import type { Problem } from '@site/data/types';
-import { DIFFS, EMPTY, PATTERNS, TOPICS, applyFilters, toggle, type Filters, type ListKey } from '@site/lib/filters';
+import { DIFFS, EMPTY, PATTERNS, TOPICS, toggle, type Filters, type ListKey } from '@site/lib/filters';
 import type { ThemeMode } from '@site/lib/hooks';
 import { findProblems, nameMatches } from '@site/lib/search';
 import { shortcut } from './platform';
@@ -12,6 +12,12 @@ export interface Group { name: string; items: Command[] }
 export interface Context {
   filters: Filters;
   setFilters: (f: Filters) => void;
+  count: (f: Filters) => number;
+  savedOnly: boolean;
+  setSavedOnly: (on: boolean) => void;
+  savedCount: number;
+  isSaved: boolean;
+  toggleSaved: () => void;
   current: Problem | undefined;
   canCopy: boolean;
   theme: ThemeMode;
@@ -33,9 +39,13 @@ const MAX_FILTERS = 6;
 function actions(c: Context): Command[] {
   const themes: [ThemeMode, string][] = [['light', 'Use light theme'], ['dark', 'Use dark theme'], ['system', 'Match system theme']];
   const list: (Command | false | undefined)[] = [
+    c.current && { id: 'save', label: c.isSaved ? 'Remove this problem from saved' : 'Save this problem', keys: 'S', run: c.toggleSaved },
+    c.savedOnly
+      ? { id: 'saved', label: 'Show all problems', run: () => c.setSavedOnly(false) }
+      : { id: 'saved', label: 'Show saved problems', note: `${c.savedCount} saved`, run: () => c.setSavedOnly(true) },
     c.canCopy && { id: 'copy', label: 'Copy solution code', keys: 'C', run: c.copy },
     { id: 'search', label: 'Filter the list', keys: '/', run: c.focusSearch },
-    c.filters !== EMPTY && { id: 'clear', label: 'Clear all filters', run: () => c.setFilters(EMPTY) },
+    (c.filters !== EMPTY || c.savedOnly) && { id: 'clear', label: 'Clear all filters', run: () => { c.setFilters(EMPTY); c.setSavedOnly(false); } },
     { id: 'sidebar', label: 'Show or hide the sidebar', keys: shortcut('B'), run: c.toggleSidebar },
     ...themes.map(([mode, label]) => ({ id: `theme-${mode}`, label, on: c.theme === mode, run: () => c.setTheme(mode) })),
     c.current && { id: 'web', label: `Open this problem on ${platformName(c.current.platform)}`, note: 'Browser', run: () => location.assign(c.current!.url) },
@@ -47,7 +57,7 @@ function actions(c: Context): Command[] {
 
 function filters(c: Context): Command[] {
   const f = c.filters;
-  const count = (next: Filters) => `${applyFilters(next).length} problems`;
+  const count = (next: Filters) => `${c.count(next)} problems`;
   return [
     ...PLATFORMS.filter(p => !p.soon).map(p => {
       const on = f.platform === p.id;
@@ -70,7 +80,7 @@ export function search(query: string, c: Context): Group[] {
   const found = exact.length ? exact : close;
   const problems = found.slice(0, MAX_PROBLEMS).map(problem);
   if (exact.length > MAX_PROBLEMS)
-    problems.push({ id: 'all-results', label: `Show all ${exact.length} in the list`, run: () => c.setFilters({ ...EMPTY, q }) });
+    problems.push({ id: 'all-results', label: `Show all ${exact.length} in the list`, run: () => { c.setFilters({ ...EMPTY, q }); c.setSavedOnly(false); } });
   return [
     { name: exact.length || !close.length ? 'Problems' : 'Close matches', items: problems },
     { name: 'Actions', items: actions(c).filter(a => nameMatches(a.label, q)) },

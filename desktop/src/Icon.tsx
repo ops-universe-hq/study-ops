@@ -4,6 +4,7 @@ const PATHS = {
   back: 'M12 4.5 6.5 10l5.5 5.5',
   out: 'M8 5H5v10h10v-3M11 4h5v5M16 4l-7 7',
   check: 'm4.5 10.5 3.5 3.5 7.5-8',
+  bookmark: 'M5.5 3.5h9v13L10 13l-4.5 3.5z',
   keyboard: 'M2.5 5.5h15v9h-15zM5.5 8.5h0M8.5 8.5h0M11.5 8.5h0M14.5 8.5h0M6.5 11.5h7',
 };
 

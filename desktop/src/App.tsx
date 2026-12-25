@@ -4,12 +4,14 @@ import type { Problem } from '@site/data/types';
 import { EMPTY, applyFilters, type Filters } from '@site/lib/filters';
 import { useTheme } from '@site/lib/hooks';
 import type { Context } from './commands';
+import Notice, { type Message } from './Notice';
 import Palette from './Palette';
 import { hasMod, isMac, shortcut } from './platform';
 import ProblemList from './ProblemList';
 import Reader, { hasSolution } from './Reader';
 import Shortcuts from './Shortcuts';
 import Sidebar from './Sidebar';
+import { useSaved } from './useSaved';
 import { useMedia } from './useMedia';
 import { useWebsiteLinks } from './website';
 
@@ -30,7 +32,13 @@ export default function App() {
   const search = useRef<HTMLInputElement>(null);
   const reader = useRef<HTMLElement>(null);
 
-  const problems = useMemo(() => applyFilters(filters), [filters]);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [savedIds, setSaved] = useSaved(text => setMessage({ text }));
+  const find = (f: Filters) => applyFilters(f).filter(p => !savedOnly || savedIds.has(p.id));
+  const count = (f: Filters) => find(f).length;
+  const savedCount = useMemo(() => applyFilters(EMPTY).filter(p => savedIds.has(p.id)).length, [savedIds]);
+  const problems = useMemo(() => find(filters), [filters, savedOnly, savedIds]);
   const current = problems.find(p => p.id === picked?.id) ?? problems[0];
 
   const showReader = () => { flushSync(() => setPane('reader')); reader.current?.focus(); };
@@ -40,7 +48,7 @@ export default function App() {
   const pick = (p: Problem) => { setPicked({ id: p.id, animate: true }); setPane('reader'); };
   const open = (p: Problem) => {
     flushSync(() => {
-      if (!problems.includes(p)) setFilters(EMPTY); // it is hidden by the current filters
+      if (!problems.includes(p)) { setFilters(EMPTY); setSavedOnly(false); } // it is hidden by the current view
       setPicked({ id: p.id, animate: true });
     });
     showReader();
@@ -48,6 +56,23 @@ export default function App() {
   const moveTo = (i: number) => {
     const p = problems[Math.max(0, Math.min(problems.length - 1, i))];
     if (p) setPicked({ id: p.id, animate: false });
+  };
+  const toggleSaved = () => {
+    if (!current) return;
+    const { id, title } = current;
+    const save = !savedIds.has(id);
+    if (!save && savedOnly) {
+      // It is about to leave this list, so move to its neighbour and offer a way back.
+      const at = problems.indexOf(current);
+      const next = problems[at + 1] ?? problems[at - 1];
+      const hadFocus = !!list.current?.contains(document.activeElement);
+      flushSync(() => { setPicked(next ? { id: next.id, animate: false } : null); setSaved(id, false); });
+      if (!next && hadFocus) search.current?.focus(); // the list itself is gone
+      setMessage({ text: `Removed “${title}” from saved.`, undo: () => { setSaved(id, true); setPicked({ id, animate: false }); } });
+    } else {
+      setSaved(id, save);
+      setMessage(null);
+    }
   };
   // The code block is the website's own component, so the keys press its buttons.
   const pressCode = (selector: string, i = 0) => reader.current?.querySelectorAll<HTMLButtonElement>(`.code ${selector}`)[i]?.click();
@@ -57,6 +82,14 @@ export default function App() {
     if (sheet || e.isComposing || e.defaultPrevented) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (hasMod(e) && !e.shiftKey && !e.altKey) {
+      if (key === 'z') {
+        // While typing, this belongs to the text field.
+        if (!message?.undo || (e.target as HTMLElement).closest('input, textarea')) return;
+        e.preventDefault();
+        message.undo();
+        setMessage(null);
+        return;
+      }
       const run = { k: () => setSheet('palette'), b: toggleSidebar, f: focusSearch }[key];
       if (run) { e.preventDefault(); run(); }
       return;
@@ -87,6 +120,7 @@ export default function App() {
     else if (key === '/') handle(focusSearch);
     else if (key === '?') handle(() => setSheet('help'));
     else if (key === 'c') copy();
+    else if (key === 's' && !e.repeat) handle(toggleSaved);
     else if (/^[1-4]$/.test(key)) pressCode('[role="tab"]', Number(key) - 1);
     else if (inReader) return; // arrows, Home and End scroll the reader
     else if (key === 'ArrowDown') handle(() => moveTo(at + 1));
@@ -105,24 +139,30 @@ export default function App() {
   }, []);
 
   const context: Context = {
-    filters, setFilters, current, theme, setTheme, open, copy, focusSearch, toggleSidebar,
+    filters, setFilters, count, savedOnly, setSavedOnly, savedCount, toggleSaved, current,
+    isSaved: !!current && savedIds.has(current.id),
+    theme, setTheme, open, copy, focusSearch, toggleSidebar,
     canCopy: hasSolution(current), showHelp: () => setSheet('help'),
   };
 
   return (
     <div className="app" data-os={isMac ? 'mac' : 'windows'} data-sidebar={sidebar ? 'open' : 'closed'} data-pane={pane}>
-      <Sidebar filters={filters} setFilters={setFilters} theme={theme} setTheme={setTheme} onHelp={() => setSheet('help')} />
+      <Sidebar filters={filters} setFilters={setFilters} count={count} savedOnly={savedOnly} setSavedOnly={setSavedOnly} savedCount={savedCount}
+        theme={theme} setTheme={setTheme} onHelp={() => setSheet('help')} />
       {narrow && sidebar && <div className="side-scrim" onClick={() => setSidebar(false)} />}
-      <ProblemList problems={problems} current={current} filters={filters} setFilters={setFilters} onPick={pick}
+      <ProblemList problems={problems} current={current} filters={filters} setFilters={setFilters}
+        savedIds={savedIds} savedOnly={savedOnly} onShowAll={() => setSavedOnly(false)} onPick={pick}
         onPalette={() => setSheet('palette')} onSidebar={toggleSidebar} sidebarOpen={sidebar} listRef={list} searchRef={search} />
-      <Reader problem={current} animate={picked?.animate ?? false} onPick={open} onBack={showList} readerRef={reader} />
+      <Reader problem={current} animate={picked?.animate ?? false} saved={!!current && savedIds.has(current.id)} onSave={toggleSaved} onPick={open} onBack={showList} readerRef={reader} />
       <footer className="hints" aria-hidden="true">
         <span><kbd>↑</kbd><kbd>↓</kbd> Move</span>
         <span><kbd>↵</kbd> Read</span>
         <span><kbd>Esc</kbd> Back to list</span>
+        <span><kbd>S</kbd> Save</span>
         {hasSolution(current) && <><span><kbd>1</kbd>–<kbd>4</kbd> Language</span><span><kbd>C</kbd> Copy code</span></>}
         <span className="hints-end"><kbd>{shortcut('K')}</kbd> Everything else</span>
       </footer>
+      <Notice message={message} onDone={() => setMessage(null)} />
       <Palette open={sheet === 'palette'} onClose={() => setSheet(s => (s === 'palette' ? null : s))} context={context} />
       <Shortcuts open={sheet === 'help'} onClose={() => setSheet(s => (s === 'help' ? null : s))} />
     </div>

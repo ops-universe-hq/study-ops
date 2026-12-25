@@ -1,6 +1,6 @@
 # Desktop design direction
 
-**Status: approved.** Steps 1 and 2 of the build order are built: the three panes, the command palette and the shortcut sheet. Saved problems and the assistant are not built yet.
+**Status: approved.** Steps 1 to 3 of the build order are built: the three panes, the command palette, the shortcut sheet and saved problems. The assistant is not built yet.
 
 ## What the research showed
 
@@ -40,7 +40,7 @@ The solution is the brightest thing on screen. Everything else steps back.
 
 - **Hierarchy:** where am I (sidebar), what can I pick (list), what am I reading (reader). Below 1,000 px the sidebar collapses; below 800 px the list and reader take turns.
 - **List rows, not cards:** many more problems per screen than the website grid, and easy to walk with arrow keys.
-- **Filters live in the sidebar**, each with a count, and in the palette. Saved and Assistant join the sidebar when they exist, so nothing there leads nowhere.
+- **Filters live in the sidebar**, each with a count, and in the palette. **Saved** sits above them and combines with any filter. Assistant joins the sidebar when it exists, so nothing there leads nowhere.
 - **Reader:** approach first, then code, then the walkthrough. In a wide window the code sits beside the approach.
 
 ## Keyboard
@@ -54,6 +54,8 @@ The solution is the brightest thing on screen. Everything else steps back.
 | / or ⌘F | Filter the list |
 | 1 to 4 | Switch solution language |
 | C | Copy the code |
+| S | Save or unsave the problem |
+| ⌘Z | Undo removing a problem in the Saved view, while the message shows |
 | ⌘B | Show or hide the sidebar |
 | ? | All shortcuts |
 
@@ -69,10 +71,10 @@ Single-letter keys are off while typing. Everything also works with a mouse and 
 
 1. Three-pane layout, keyboard list and reader (done)
 2. Command palette and shortcut sheet (done)
-3. Saved problems, stored on the computer
+3. Saved problems, stored on the computer (done)
 4. Assistant screen, after the plan questions in [PLAN.md](PLAN.md) are answered
 
 ## Limits to design around
 
-- The library holds 49 sample problems, and only one has a full write-up and code. The reader needs a good "write-up coming" state until the importer exists.
+- Only one of the sample problems has a full write-up and code. The reader needs a good "write-up coming" state until the importer exists.
 - The Pricing page puts the progress dashboard, streaks and stats in **Pro**, so they are not in this first design.
