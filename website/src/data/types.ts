@@ -28,5 +28,4 @@ export interface Feature {
   time: string;
   space: string;
   code: Record<Lang, string>;
-  source: string;
 }

@@ -11,7 +11,7 @@ npm run dev      # local dev server
 npm run build    # type-check and build to dist/
 ```
 
-The build uses relative paths, so `dist/` can be served from any static host or sub-folder.
+The site is served from `/study-ops/` (Vite's `base`), so the dev server runs at http://localhost:5173/study-ops/. Pushing to `main` deploys it to GitHub Pages.
 
 ## What's here
 

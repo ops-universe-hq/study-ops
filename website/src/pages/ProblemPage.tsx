@@ -64,7 +64,7 @@ export default function ProblemPage({ problem: p }: { problem: Problem | null })
               <>
                 <h2>Solution</h2>
                 <CodeTabs code={FEATURE.code} />
-                <p className="fine">The C++ is the accepted solution in <a href={FEATURE.source}>leetcode-ops</a>. The other languages follow the same approach.</p>
+                <p className="fine">The C++ is the accepted solution in leetcode-ops. The other languages follow the same approach.</p>
               </>
             ) : (
               <><h2>Related problems</h2><div className="grid">{rel.map(r => <ProblemCard key={r.id} p={r} />)}</div></>
