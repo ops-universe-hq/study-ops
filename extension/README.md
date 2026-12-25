@@ -16,21 +16,23 @@ npm run build
 
 ## Set it up
 
-1. Open the extension's settings and connect GitHub with a [fine-grained access token](https://github.com/settings/personal-access-tokens/new). Choose only your solutions repositories, and give them **Contents: read and write**.
-2. Enter a repository for each platform you use, as `owner/name`.
+Setup opens by itself after installing. It is also behind the extension's Settings button.
+
+1. Choose **Continue with GitHub** or **Continue with Google**, and enter the code on GitHub. Google sign-in happens on GitHub's own page. A build without a registered GitHub App asks for a [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with **Contents: read and write** instead.
+2. Pick or create a repository for each site you use.
 3. Submit on any of the four sites. When it is accepted, the solution is committed and a message appears in the corner of the page.
 
 Anything accepted before setup, or while offline, waits in the extension's popup and syncs later. Contest submissions are not synced.
 
-## Sign in with GitHub instead of a token
+## Turn on sign-in
 
-Register a GitHub App with **Contents: read and write**, turn on **Device Flow**, then build with its client ID. The client ID is public.
+Sign-in needs a GitHub App, registered once for everyone:
 
-```bash
-STUDY_OPS_GITHUB_CLIENT_ID=Iv23... npm run build
-```
+1. [Register it with the settings filled in](https://github.com/organizations/ops-universe-hq/settings/apps/new?name=study-ops-sync&url=https%3A%2F%2Fgithub.com%2Fops-universe-hq%2Fstudy-ops&public=true&webhook_active=false&contents=write&administration=write).
+2. Tick **Enable Device Flow** before creating it.
+3. Put its client ID and the name from its address (`github.com/apps/<slug>`) in `github-app.json`, then build. Both are public. Never add a client secret or private key.
 
-Each user also has to install the app on their solutions repository.
+**Contents** saves solutions. **Administration** is only used to create repositories. Without it, the Create button links to GitHub's own form instead.
 
 ## Check it
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, synced, toast, type Reply, type Site } from './harness.ts';
+import { connect, json, launch, shot, synced, toast, type Reply, type Site } from './harness.ts';
 
 const hub = new FakeGitHub({ 'Arrays/adding-one/README.md': 'https://www.geeksforgeeks.org/problems/adding-one2529/1', 'Arrays/adding-one/adding-one_1.cpp': 'old' }, 'octo/geekforgeek-ops');
 const submissions = [{ submission_id: 'a1', exec_status: '1', code: 'an older solution' }];
@@ -54,12 +54,7 @@ const open = async (path: string) => {
 
 test('an accepted GeeksforGeeks solution syncs into its existing folder', async () => {
   const settings = await browser.open(`${browser.extension}/options.html`);
-  await settings.fill('#token', hub.token);
-  await settings.click('#token-form button');
-  await settings.getByText('Connected as octo').waitFor();
-  await settings.fill('#repo-gfg input', hub.repo);
-  await settings.click('#repo-gfg button');
-  await settings.getByText('Saved. octo/geekforgeek-ops is private').waitFor();
+  await connect(settings, hub, 'gfg');
   await shot(settings, 'settings-gfg');
 
   const page = await open('/problems/adding-one2529/1');

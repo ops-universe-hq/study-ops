@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, synced, toast, type Site } from './harness.ts';
+import { connect, json, launch, shot, synced, toast, type Site } from './harness.ts';
 
 const hub = new FakeGitHub({ 'README.md': 'mine' }, 'octo/codechef-ops');
 const submissions = new Map<string, { code: string; verdict: string; polls: number }>();
@@ -44,12 +44,7 @@ const submit = (page: Page, code: string, verdict: string) => page.evaluate(b =>
 
 test('an accepted CodeChef solution syncs', async () => {
   const settings = await browser.open(`${browser.extension}/options.html`);
-  await settings.fill('#token', hub.token);
-  await settings.click('#token-form button');
-  await settings.getByText('Connected as octo').waitFor();
-  await settings.fill('#repo-codechef input', hub.repo);
-  await settings.click('#repo-codechef button');
-  await settings.getByText('Saved. octo/codechef-ops is private').waitFor();
+  await connect(settings, hub, 'codechef');
   await shot(settings, 'settings-codechef');
 
   const page = await browser.open('https://www.codechef.com/problems/FLOW001');

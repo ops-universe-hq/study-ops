@@ -19,8 +19,10 @@ function row(title: string, note: string, url?: string) {
 async function render() {
   const [auth, repos, queue, history] = await Promise.all([load('auth'), load('repos'), load('queue'), load('history')]);
   const targets = PLATFORMS.filter(p => repos[p.id]).map(p => `${p.name} syncs to ${repos[p.id]}.`);
-  $('state').textContent = !auth ? 'Connect GitHub in settings to start syncing.'
+  $('state').textContent = !auth ? 'Sign in with GitHub to start saving your accepted solutions.'
     : targets.join('\n') || 'Choose a repository in settings to start syncing.';
+  $('settings').textContent = auth ? 'Settings' : 'Get started';
+  $('settings').className = auth ? 'quiet' : '';
   $('waiting').hidden = !queue.length;
   $('queue').replaceChildren(...queue.map(job => row(job.submission.title, job.error ?? 'Syncing now')));
   $('recent').hidden = !history.length;

@@ -1,12 +1,15 @@
-import { getRepo, REPO_NAME } from '../github/api.ts';
+import { GitHubError, type Repo } from '../github/api.ts';
 import { connectWithToken, currentToken, finishDeviceFlow, startDeviceFlow } from '../github/auth.ts';
+import { createRepo, listRepos, newRepoUrl } from '../github/repos.ts';
 import { PLATFORMS } from '../platforms/index.ts';
 import { load, save } from '../storage.ts';
 import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
 
 declare const GITHUB_CLIENT_ID: string;
+declare const GITHUB_APP_SLUG: string;
 
+const CREATE = '+';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 function status(line: HTMLElement, text: string, kind: 'ok' | 'warn' | 'mute' = 'mute') {
@@ -15,15 +18,15 @@ function status(line: HTMLElement, text: string, kind: 'ok' | 'warn' | 'mute' = 
 }
 const authStatus = $('auth-status');
 
-/** Runs a button's work with the button disabled, and shows any error next to it. */
-async function busy(button: HTMLButtonElement, line: HTMLElement, work: () => Promise<void>) {
-  button.disabled = true;
+/** Runs a control's work with it disabled, and shows any error next to it. */
+async function busy(control: HTMLButtonElement | HTMLSelectElement, line: HTMLElement, work: () => Promise<void>) {
+  control.disabled = true;
   try {
     await work();
   } catch (error) {
     status(line, explain(error), 'warn');
   } finally {
-    button.disabled = false;
+    control.disabled = false;
   }
 }
 
@@ -32,22 +35,87 @@ async function blockedSites() {
   return PLATFORMS.filter((_, i) => !allowed[i]);
 }
 
-async function render() {
-  const auth = await load('auth');
-  $('connected').hidden = !auth;
-  $('signin').hidden = !!auth;
-  $('login').textContent = auth?.login ?? '';
-  $('device').hidden = !GITHUB_CLIENT_ID;
-  const blocked = await blockedSites();
-  $('access').hidden = !blocked.length;
-  $('blocked').textContent = blocked.map(p => p.name).join(' and ');
-}
-
 /** Sends anything that was solved before setup was finished. */
 async function syncWaiting() {
   const message: Message = { type: 'retry' };
   await chrome.runtime.sendMessage(message);
 }
+
+let repos: Repo[] = [];
+let installed = true;
+
+async function render() {
+  const auth = await load('auth');
+  const chosen = await load('repos');
+  const ready = !!auth && installed && Object.keys(chosen).length > 0;
+  $('signin').hidden = !!auth;
+  $('account').hidden = !auth;
+  $('login').textContent = auth?.login ?? '';
+  $('grant').hidden = !auth || installed;
+  $('choose').hidden = !auth || !installed;
+  $('ready').hidden = !ready;
+  const step = ready ? 2 : auth ? 1 : 0;
+  [...$('steps').children].forEach((item, i) => {
+    item.className = i < step ? 'done' : '';
+    if (i === step) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  rows.forEach(row => row.update(chosen[row.id]));
+  const blocked = await blockedSites();
+  $('access').hidden = !blocked.length;
+  $('blocked').textContent = blocked.map(p => p.name).join(' and ');
+}
+
+/** Reads the user's repositories again. Also runs when they come back from GitHub. */
+async function refresh() {
+  const auth = await load('auth');
+  if (auth) {
+    const line = $('repos-status');
+    try {
+      if (!repos.length) status(line, 'Loading your repositories…');
+      const access = await listRepos(auth.kind, (await currentToken(GITHUB_CLIENT_ID))!);
+      ({ repos, installed } = access);
+      $('missing').hidden = !access.manageUrl;
+      if (access.manageUrl) $<HTMLAnchorElement>('manage').href = access.manageUrl;
+      status(line, '');
+    } catch (error) {
+      status(line, explain(error), 'warn');
+    }
+  }
+  await render();
+}
+
+async function signedIn() {
+  status(authStatus, '');
+  repos = [];
+  await refresh();
+  await syncWaiting();
+}
+
+/** Google sign-in happens on GitHub's own page, so both buttons lead to the same GitHub account and permissions. */
+function signIn(button: HTMLButtonElement, google: boolean) {
+  void busy(button, authStatus, async () => {
+    status(authStatus, '');
+    const device = await startDeviceFlow(GITHUB_CLIENT_ID);
+    $('user-code').textContent = device.user_code;
+    $('open-github').onclick = () => {
+      void navigator.clipboard.writeText(device.user_code).catch(() => {});
+      window.open(device.verification_uri, '_blank', 'noopener');
+    };
+    $('google-hint').hidden = !google;
+    $('app-signin').hidden = true;
+    $('device').hidden = false;
+    try {
+      await finishDeviceFlow(GITHUB_CLIENT_ID, device);
+    } finally {
+      $('app-signin').hidden = false;
+      $('device').hidden = true;
+    }
+    await signedIn();
+  });
+}
+$('sign-in').addEventListener('click', event => signIn(event.currentTarget as HTMLButtonElement, false));
+$('sign-in-google').addEventListener('click', event => signIn(event.currentTarget as HTMLButtonElement, true));
 
 $('token-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -55,71 +123,104 @@ $('token-form').addEventListener('submit', event => {
     status(authStatus, 'Checking the token…');
     await connectWithToken($<HTMLInputElement>('token').value.trim());
     $<HTMLInputElement>('token').value = '';
-    status(authStatus, '');
-    await render();
-    await syncWaiting();
+    await signedIn();
   });
 });
 
-$('device-start').addEventListener('click', event => {
-  void busy(event.currentTarget as HTMLButtonElement, authStatus, async () => {
-    status(authStatus, '');
-    const device = await startDeviceFlow(GITHUB_CLIENT_ID);
-    $('user-code').textContent = device.user_code;
-    const link = $<HTMLAnchorElement>('verify');
-    link.href = link.textContent = device.verification_uri;
-    $('device-code').hidden = false;
-    try {
-      await finishDeviceFlow(GITHUB_CLIENT_ID, device);
-    } finally {
-      $('device-code').hidden = true;
-    }
-    await render();
-    await syncWaiting();
-  });
-});
-
-$('disconnect').addEventListener('click', () => {
+$('sign-out').addEventListener('click', () => {
+  repos = [];
   void save('auth', null).then(render);
 });
 
-function repoRow({ id, name, example }: (typeof PLATFORMS)[number], saved = '') {
-  const form = $<HTMLTemplateElement>('repo-row').content.firstElementChild!.cloneNode(true) as HTMLFormElement;
-  const input = form.querySelector('input')!;
-  const line = form.querySelector('p')!;
-  form.id = `repo-${id}`;
-  input.id = `${form.id}-name`;
-  input.value = saved;
-  Object.assign(form.querySelector('label')!, { htmlFor: input.id, textContent: name });
+function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLATFORMS)[number]) {
+  const row = $<HTMLTemplateElement>('repo-row').content.firstElementChild!.cloneNode(true) as HTMLElement;
+  const select = row.querySelector('select')!;
+  const form = row.querySelector('form')!;
+  const [input, isPrivate] = form.querySelectorAll('input') as unknown as [HTMLInputElement, HTMLInputElement];
+  const line = row.querySelector('p')!;
+  row.id = `repo-${id}`;
+  select.id = `${row.id}-select`;
+  Object.assign(row.querySelector('label')!, { htmlFor: select.id, textContent: name });
+  input.value = suggestion;
   status(line, `Folders look like ${example}.`);
+  let shown = '';
+
+  async function choose(repo: Repo | null) {
+    const { [id]: _, ...rest } = await load('repos');
+    await save('repos', repo ? { ...rest, [id]: repo.full_name } : rest);
+    form.hidden = true;
+    if (repo) status(line, `Saved. ${repo.full_name} is ${repo.private ? 'private' : 'public, so anyone can read your solutions'}.`, 'ok');
+    else status(line, `${name} won't sync.`);
+    await render();
+    if (repo) await syncWaiting();
+  }
+
+  select.addEventListener('change', () => {
+    if (select.value === CREATE) {
+      form.hidden = false;
+      input.select();
+      return;
+    }
+    void busy(select, line, () => choose(repos.find(r => r.full_name === select.value) ?? null));
+  });
 
   form.addEventListener('submit', event => {
     event.preventDefault();
     void busy(form.querySelector('button')!, line, async () => {
-      const repo = input.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, '');
-      if (!repo) {
-        const { [id]: _, ...rest } = await load('repos');
-        await save('repos', rest);
-        return status(line, `${name} won't sync.`, 'ok');
+      // GitHub turns spaces and other characters into dashes. Doing it here keeps the messages accurate.
+      const wanted = input.value.trim().replace(/[^A-Za-z0-9._-]+/g, '-');
+      status(line, 'Creating…');
+      try {
+        const made = await createRepo((await currentToken(GITHUB_CLIENT_ID))!, wanted, isPrivate.checked);
+        repos = [...repos, made];
+        await choose(made);
+      } catch (error) {
+        if (!(error instanceof GitHubError)) throw error;
+        if (error.status === 422) return status(line, `GitHub couldn't create ${wanted}. You may already have a repository with that name.`, 'warn');
+        if (error.status !== 403 && error.status !== 404) throw error;
+        const link = Object.assign(document.createElement('a'), { href: newRepoUrl(wanted, isPrivate.checked), target: '_blank', rel: 'noopener', textContent: 'Create it on GitHub' });
+        status(line, 'This sign-in can\'t create repositories. ', 'warn');
+        line.append(link, ', then come back and pick it here.');
       }
-      if (!REPO_NAME.test(repo)) return status(line, 'Write it as owner/repository.', 'warn');
-      const token = await currentToken(GITHUB_CLIENT_ID);
-      if (!token) return status(line, 'Connect GitHub first.', 'warn');
-      status(line, 'Checking the repository…');
-      const found = await getRepo(token, repo);
-      if (!found.permissions?.push) return status(line, `You can't write to ${found.full_name}.`, 'warn');
-      input.value = found.full_name;
-      await save('repos', { ...(await load('repos')), [id]: found.full_name });
-      status(line, `Saved. ${found.full_name} is ${found.private ? 'private' : 'public, so anyone can read your solutions'}.`, 'ok');
-      await syncWaiting();
     });
   });
-  return form;
+
+  function update(saved = '') {
+    const creating = select.value === CREATE && !form.hidden;
+    const names = repos.map(r => r.full_name);
+    if (saved && !names.includes(saved)) names.unshift(saved);
+    const state = JSON.stringify([names, saved]);
+    if (state === shown) return;
+    shown = state;
+    const group = (label: string, list: string[]) => {
+      const box = Object.assign(document.createElement('optgroup'), { label });
+      box.append(...list.map(n => new Option(n, n)));
+      return list.length ? [box] : [];
+    };
+    const fits = (n: string) => looksLike.test(n.split('/')[1]!);
+    select.replaceChildren(
+      new Option('Not syncing', ''),
+      ...group('Suggested', names.filter(fits)),
+      new Option('Create a new repository…', CREATE),
+      ...group('Your repositories', names.filter(n => !fits(n))),
+    );
+    select.value = creating ? CREATE : saved;
+  }
+  return { id, row, update };
 }
+const rows = PLATFORMS.map(repoRow);
+$('repos').append(...rows.map(r => r.row));
+
+$('sites').append(...PLATFORMS.map(p =>
+  Object.assign(document.createElement('a'), { href: p.start, target: '_blank', rel: 'noopener', textContent: p.name })));
 
 $('allow').addEventListener('click', () => {
   void chrome.permissions.request({ origins: PLATFORMS.map(p => p.origin) }).then(render);
 });
 
-void render();
-void load('repos').then(repos => { $('repos').replaceChildren(...PLATFORMS.map(p => repoRow(p, repos[p.id]))); });
+// Until the GitHub App is registered, a token is the only way in.
+$('app-signin').hidden = !GITHUB_CLIENT_ID;
+$<HTMLDetailsElement>('manual').open = !GITHUB_CLIENT_ID;
+$<HTMLAnchorElement>('install').href = `https://github.com/apps/${GITHUB_APP_SLUG}/installations/new`;
+window.addEventListener('focus', () => void refresh());
+void render().then(refresh);

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import type { FakeGitHub } from '../fake-github.ts';
 
-const EXTENSION = new URL('../../dist/chrome', import.meta.url).pathname;
+const EXTENSION = new URL('../../.test-build/chrome', import.meta.url).pathname;
 
 export interface Reply { status: number; type?: string; cookies?: string[]; headers?: Record<string, string>; body: string }
 export type Site = (method: string, path: string, headers: IncomingHttpHeaders, body: any) => Reply;
@@ -21,6 +21,16 @@ export async function synced(page: Page, text: string) {
   await toast(page).getByText(text).waitFor({ timeout: 90_000 });
 }
 
+/** Signs in with a token and picks the repository. The main sign-in has its own test. */
+export async function connect(settings: Page, hub: FakeGitHub, platform: string) {
+  if (!(await settings.locator('#token').isVisible())) await settings.click('#manual summary');
+  await settings.fill('#token', hub.token);
+  await settings.click('#token-form button');
+  await settings.getByText('Signed in as octo').waitFor();
+  await settings.selectOption(`#repo-${platform} select`, hub.repo);
+  await settings.getByText(`Saved. ${hub.repo} is private`).waitFor();
+}
+
 export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
   const dir = mkdtempSync(join(tmpdir(), 'study-ops-e2e-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
@@ -29,6 +39,11 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);
     const text = Buffer.concat(chunks).toString();
+    if (request.headers.host === 'github.com') {
+      if (request.method === 'POST') response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(hub.signIn(request.url!)));
+      else response.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>GitHub</title>');
+      return;
+    }
     const body = text ? JSON.parse(text) : undefined;
     if (request.headers.host === 'api.github.com') {
       const { status, json } = hub.handle(request.method!, request.url!, request.headers.authorization ?? null, body);
@@ -50,13 +65,14 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
     args: [
       `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, '--ignore-certificate-errors',
       // Nothing in these tests can reach the real sites.
-      `--host-resolver-rules=${hosts.map(h => `MAP ${h}:443 127.0.0.1:${port}`)}, MAP api.github.com:443 127.0.0.1:${port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
+      `--host-resolver-rules=${[...hosts, 'github.com', 'api.github.com'].map(h => `MAP ${h}:443 127.0.0.1:${port}`)}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
     ],
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   context.setDefaultTimeout(30_000);
   return {
     extension: `chrome-extension://${new URL(worker.url()).host}`,
+    pages: () => context.pages(),
     async open(url: string) {
       const page = await context.newPage();
       await page.goto(url);

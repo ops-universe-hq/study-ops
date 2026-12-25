@@ -11,4 +11,8 @@ chrome.runtime.onMessage.addListener((message: Message, sender, reply) => {
 // Chrome lets content scripts read local storage unless told otherwise. Firefox has no such setting.
 void chrome.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' });
 
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install') void chrome.runtime.openOptionsPage();
+});
+
 chrome.runtime.onStartup.addListener(() => { void retry(); });

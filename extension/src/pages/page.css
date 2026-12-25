@@ -19,7 +19,6 @@ section { background: var(--surface); border: 1px solid var(--line); border-radi
 p { margin: 0 0 12px; }
 p:last-child { margin-bottom: 0; }
 #state { white-space: pre-line; }
-#repos form + form { margin-top: 18px; }
 .mute { color: var(--mute); }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }
@@ -37,3 +36,19 @@ li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere;
 li:first-child { border-top: 0; }
 li small { display: block; }
 [hidden] { display: none !important; }
+.button { display: inline-block; padding: 8px 14px; border: 1px solid transparent; border-radius: 8px; background: var(--button); color: #fff; font-weight: 600; text-decoration: none; }
+.button.quiet { background: none; border-color: var(--line); color: inherit; }
+.button + p, #open-github + p { margin-top: 12px; }
+select { width: 100%; margin-bottom: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+.repo + .repo { margin-top: 18px; }
+.check { font-weight: 400; }
+.check input { flex: none; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+details { margin-top: 16px; }
+summary { cursor: pointer; color: var(--mute); margin-bottom: 10px; }
+#account .row { margin: 0; align-items: center; justify-content: space-between; }
+#steps { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; counter-reset: step; }
+#steps li { flex: 1; padding: 8px 0 0; border-top: 3px solid var(--line); color: var(--mute); font-size: 13px; counter-increment: step; }
+#steps li::before { content: counter(step) ". "; }
+#steps li.done { border-color: var(--ok); }
+#steps li[aria-current] { border-color: var(--primary); color: var(--ink); font-weight: 600; }

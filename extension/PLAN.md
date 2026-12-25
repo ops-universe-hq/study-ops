@@ -34,8 +34,11 @@ Permissions: `storage`, plus access to the platform's site and `api.github.com`.
 
 ## GitHub auth
 
-1. **Device flow with a GitHub App** is the main path. The user picks which repositories the app can reach, the only permission is Contents (read and write), and no client secret has to ship in the extension. GitHub's normal web flow needs a secret, which would mean running a server. This turns on once the app is registered and its client ID is set at build time.
-2. **Fine-grained personal access token** works today, and stays for people who prefer it.
+1. **Device flow with a GitHub App** is the main path. The user picks which repositories the app can reach, and no client secret has to ship in the extension. GitHub's normal web flow needs a secret, which would mean running a server. The app needs Contents (read and write), and Administration (write) only to create repositories. This turns on once the app is registered and `github-app.json` is filled in.
+2. **Google** works through GitHub, which accepts Google for both sign-up and sign-in. The Google button leads to the same flow. A separate Google login would need a server, and users would still have to connect GitHub.
+3. **Fine-grained personal access token** stays for people who prefer it.
+
+Setup opens after installing and has three steps: sign in, pick or create a repository for each site, start solving. The order follows Jobright's outline (install, set up, open a site, go), with our own code, wording and design.
 
 Tokens live in `storage.local`, never in synced storage. Content scripts never receive them.
 

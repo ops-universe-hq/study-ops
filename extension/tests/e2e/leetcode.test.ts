@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, synced, toast, type Site } from './harness.ts';
+import { connect, json, launch, shot, synced, toast, type Site } from './harness.ts';
 
 const CODE = 'class Solution:\n    def twoSum(self, nums, target):\n        return [0, 1]  # café';
 
@@ -61,15 +61,11 @@ test('solve before setup, connect, choose a repository, and the solution syncs',
   assert.equal(hub.log.length, 1);
 
   const settings = await open(`${browser.extension}/options.html`);
+  await settings.click('#manual summary');
   await settings.fill('#token', 'wrong');
   await settings.click('#token-form button');
   await settings.getByText('GitHub sign-in is no longer valid').waitFor();
-  await settings.fill('#token', hub.token);
-  await settings.click('#token-form button');
-  await settings.getByText('Connected as octo').waitFor();
-  await settings.fill('#repo-leetcode input', 'https://github.com/octo/leetcode-ops');
-  await settings.click('#repo-leetcode button');
-  await settings.getByText('Saved. octo/leetcode-ops is private').waitFor();
+  await connect(settings, hub, 'leetcode');
   await shot(settings, 'settings');
 
   const popup = await open(`${browser.extension}/popup.html`);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, synced, toast, type Site } from './harness.ts';
+import { connect, json, launch, shot, synced, toast, type Site } from './harness.ts';
 
 const hub = new FakeGitHub({ 'Linux_Shell/Text_Processing/text-processing-cut-1/README.md': 'mine' }, 'octo/hackerRank-ops');
 const results = new Map<string, { code: string; status: string; polls: number }>();
@@ -48,12 +48,7 @@ const submit = (page: Page, code: string, status: string, contest = base) =>
 
 test('an accepted HackerRank solution syncs into the existing folders', async () => {
   const settings = await browser.open(`${browser.extension}/options.html`);
-  await settings.fill('#token', hub.token);
-  await settings.click('#token-form button');
-  await settings.getByText('Connected as octo').waitFor();
-  await settings.fill('#repo-hackerrank input', hub.repo);
-  await settings.click('#repo-hackerrank button');
-  await settings.getByText('Saved. octo/hackerRank-ops is private').waitFor();
+  await connect(settings, hub, 'hackerrank');
   await shot(settings, 'settings-hackerrank');
 
   const page = await problem();

@@ -24,7 +24,6 @@ export async function github<T>(token: string, method: string, path: string, bod
 
 export interface Repo { full_name: string; default_branch: string; private: boolean; permissions?: { push: boolean } }
 
-export const REPO_NAME = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 export const getRepo = (token: string, repo: string) => github<Repo>(token, 'GET', `/repos/${repo}`);
 
 /** Adds an accepted submission to the repository as one commit. Safe to repeat. */
