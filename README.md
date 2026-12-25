@@ -63,7 +63,8 @@ In development for macOS and Windows.
 
 - **Filters that narrow quickly:** platform, difficulty, topic, pattern, language and time complexity.
 - **Search from anywhere:** press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>⌘</kbd> <kbd>K</kbd> to find problems, topics and pages.
-- **Problem pages:** code tabs for C++, Python, JavaScript (Node), Java, SQL and Bash, with a summary and approach where someone has written them.
+- **Problem pages:** press <kbd>J</kbd> and <kbd>K</kbd> for the next and previous problem, and copy the code in one click. There are code tabs for C++, Python, JavaScript (Node), Java, SQL and Bash, with a summary and approach where someone has written them.
+- **[JSON API](docs/API.md):** the whole library as plain JSON files, free to build on, with no key.
 - **Light, dark and system themes**, with layouts for phones, tablets and desktops.
 - **Accessible by default:** keyboard friendly, and animations respect reduced motion.
 
@@ -141,7 +142,7 @@ study-ops/
 │       ├── pages/          One file per page
 │       └── styles.css      Colours for both themes, and all styles
 ├── scripts/                Imports solutions from the original archives
-├── docs/                   Launch plan and README images
+├── docs/                   JSON API guide, launch plan and README images
 ├── .github/                Issue forms, pull request template, deploy workflow
 ├── CONTRIBUTING.md
 └── LICENSE
