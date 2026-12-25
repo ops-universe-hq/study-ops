@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, toast, type Site } from './harness.ts';
+import { json, launch, shot, synced, toast, type Site } from './harness.ts';
 
 const CODE = 'class Solution:\n    def twoSum(self, nums, target):\n        return [0, 1]  # café';
 
@@ -57,7 +57,7 @@ const submit = (page: Page, body: { code: string; accepted: boolean }, path = '/
 test('solve before setup, connect, choose a repository, and the solution syncs', async () => {
   const problem = await open('https://leetcode.com/problems/two-sum/');
   assert.equal(await submit(problem, { code: CODE, accepted: true }), 'Accepted');
-  await toast(problem).getByText('Saved. Connect GitHub').waitFor();
+  await synced(problem, 'Saved. Connect GitHub');
   assert.equal(hub.log.length, 1);
 
   const settings = await open(`${browser.extension}/options.html`);
@@ -85,18 +85,18 @@ test('an accepted submission syncs by itself, and the same code again does not',
   const problem = await open('https://leetcode.com/problems/two-sum/');
   const commits = hub.log.length;
   await submit(problem, { code: `${CODE}\n# v2`, accepted: true });
-  await toast(problem).getByText('Synced to octo/leetcode-ops').waitFor();
+  await synced(problem, 'Synced to octo/leetcode-ops');
   await shot(problem, 'toast');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_3.py'], `${CODE}\n# v2`);
   await submit(problem, { code: CODE, accepted: true });
-  await toast(problem).getByText('Already in octo/leetcode-ops').waitFor();
+  await synced(problem, 'Already in octo/leetcode-ops');
   assert.equal(hub.log.length, commits + 1);
 });
 
 test('syncs submissions judged through the newer address', async () => {
   const problem = await open('https://leetcode.com/problems/two-sum/');
   await submit(problem, { code: `${CODE}\n# judged by v2`, accepted: true }, undefined, true);
-  await toast(problem).getByText('Synced to octo/leetcode-ops').waitFor();
+  await synced(problem, 'Synced to octo/leetcode-ops');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_4.py'], `${CODE}\n# judged by v2`);
 });
 

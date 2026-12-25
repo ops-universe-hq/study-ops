@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, toast, type Site } from './harness.ts';
+import { json, launch, shot, synced, toast, type Site } from './harness.ts';
 
 const hub = new FakeGitHub({ 'Linux_Shell/Text_Processing/text-processing-cut-1/README.md': 'mine' }, 'octo/hackerRank-ops');
 const results = new Map<string, { code: string; status: string; polls: number }>();
@@ -58,7 +58,7 @@ test('an accepted HackerRank solution syncs into the existing folders', async ()
 
   const page = await problem();
   assert.equal(await submit(page, 'tr -s " "', 'Accepted'), 'Accepted');
-  await toast(page).getByText('Synced to octo/hackerRank-ops').waitFor();
+  await synced(page, 'Synced to octo/hackerRank-ops');
   const folder = 'Linux_Shell/Text_Processing/text-processing-tr-3';
   assert.equal(hub.files[`${folder}/text-processing-tr-3_1.sh`], 'tr -s " "');
   assert.equal(hub.files[`${folder}/README.md`], "## ['Tr' Command #3](https://www.hackerrank.com/challenges/text-processing-tr-3/problem)\n\n" +

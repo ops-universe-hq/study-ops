@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, toast, type Site } from './harness.ts';
+import { json, launch, shot, synced, toast, type Site } from './harness.ts';
 
 const hub = new FakeGitHub({ 'README.md': 'mine' }, 'octo/codechef-ops');
 const submissions = new Map<string, { code: string; verdict: string; polls: number }>();
@@ -54,7 +54,7 @@ test('an accepted CodeChef solution syncs', async () => {
 
   const page = await browser.open('https://www.codechef.com/problems/FLOW001');
   assert.equal(await submit(page, 'print(3)', 'accepted'), 'accepted');
-  await toast(page).getByText('Synced to octo/codechef-ops').waitFor();
+  await synced(page, 'Synced to octo/codechef-ops');
   const folder = 'Solutions/FLOW001-add-two-numbers';
   assert.equal(hub.files[`${folder}/FLOW001-add-two-numbers_1.py`], 'print(3)');
   assert.equal(hub.files[`${folder}/README.md`], '## [Add Two Numbers](https://www.codechef.com/problems/FLOW001)\n\n**Difficulty:** 400  \n**Topics:** Implementation\n');

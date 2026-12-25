@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot, toast, type Reply, type Site } from './harness.ts';
+import { json, launch, shot, synced, toast, type Reply, type Site } from './harness.ts';
 
 const hub = new FakeGitHub({ 'Arrays/adding-one/README.md': 'https://www.geeksforgeeks.org/problems/adding-one2529/1', 'Arrays/adding-one/adding-one_1.cpp': 'old' }, 'octo/geekforgeek-ops');
 const submissions = [{ submission_id: 'a1', exec_status: '1', code: 'an older solution' }];
@@ -64,7 +64,7 @@ test('an accepted GeeksforGeeks solution syncs into its existing folder', async 
 
   const page = await open('/problems/adding-one2529/1');
   await submit(page, 'class Solution: pass', true);
-  await toast(page).getByText('Synced to octo/geekforgeek-ops').waitFor({ timeout: 15000 });
+  await synced(page, 'Synced to octo/geekforgeek-ops');
   assert.equal(hub.files['Arrays/adding-one/adding-one_2.py'], 'class Solution: pass');
   assert.equal(Object.keys(hub.files).length, 3);
   assert.equal(hub.log.length, 2);

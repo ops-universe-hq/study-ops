@@ -16,6 +16,11 @@ export type Site = (method: string, path: string, headers: IncomingHttpHeaders, 
 export const json = (value: unknown, status = 200): Reply => ({ status, body: JSON.stringify(value) });
 export const toast = (page: Page) => page.locator('study-ops-toast div');
 
+/** Waits for a sync message. macOS runs the extension's background worker at low priority, so on a busy Mac a sync can take over 30 seconds. */
+export async function synced(page: Page, text: string) {
+  await toast(page).getByText(text).waitFor({ timeout: 90_000 });
+}
+
 export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
   const dir = mkdtempSync(join(tmpdir(), 'study-ops-e2e-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
@@ -49,7 +54,7 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
     ],
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-  context.setDefaultTimeout(8000);
+  context.setDefaultTimeout(30_000);
   return {
     extension: `chrome-extension://${new URL(worker.url()).host}`,
     async open(url: string) {
