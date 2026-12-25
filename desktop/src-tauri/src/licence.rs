@@ -10,7 +10,7 @@ use crate::{blocking, keys};
 
 /// Made with `cargo run --example licence -- new-keys <file>`. Its private half signs licences and
 /// must never be in this repository.
-const PUBLIC_KEY: Option<&str> = None;
+const PUBLIC_KEY: Option<&str> = Some("HyHX1FiACX5l_qQXjVS0WgkHpZo8NzCjJxeUpVBgIeQ");
 
 #[cfg(not(debug_assertions))]
 const _: () = assert!(PUBLIC_KEY.is_some(), "Set PUBLIC_KEY in src/licence.rs first, or nobody could unlock the assistant. See README.md.");
@@ -205,5 +205,12 @@ mod tests {
             assert!(BASE64.decode(key).is_ok_and(|bytes| bytes.len() == 32));
             assert_ne!(key, public_key(&TEST_PRIVATE_KEY));
         }
+    }
+
+    /// Signed by the real private key, and long over. If this fails, PUBLIC_KEY changed and every licence sold stops working.
+    #[test]
+    fn still_accepts_licences_from_the_real_key() {
+        let old = "SO1-AAAAAAExLWX80pypy3T9goGL-Pa6UZo8a40zDkv3Wp-1wSda5cfpk0opZIlaBS8XU2iDA_Fy4LRORc2FJj1zHW13OKpGJvsJ";
+        assert_eq!(status(Some(old), 20270101), Status::Ended { number: 0, until: "2000-01-01".into() });
     }
 }
