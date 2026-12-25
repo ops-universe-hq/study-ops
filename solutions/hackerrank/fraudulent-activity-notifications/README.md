@@ -6,6 +6,8 @@ topics: [Sorting]
 pattern: Counting sort
 time: O(n)
 url: https://www.hackerrank.com/challenges/fraudulent-activity-notifications/problem
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

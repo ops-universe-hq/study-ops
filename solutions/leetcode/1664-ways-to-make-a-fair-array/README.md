@@ -6,6 +6,8 @@ difficulty: Medium
 topics: [Arrays]
 pattern: Prefix sum
 url: https://leetcode.com/problems/ways-to-make-a-fair-array/
+solutions:
+  - { file: solution.py, origin: automation }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

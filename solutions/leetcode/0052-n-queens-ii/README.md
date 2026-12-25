@@ -7,6 +7,8 @@ topics: [Backtracking]
 pattern: Backtracking
 time: O(n²) or more
 url: https://leetcode.com/problems/n-queens-ii/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

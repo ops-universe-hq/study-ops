@@ -6,6 +6,8 @@ topics: [Strings, Dynamic programming]
 pattern: Dynamic programming
 time: O(n²) or more
 url: https://www.geeksforgeeks.org/problems/word-break1352/1
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

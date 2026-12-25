@@ -6,6 +6,8 @@ topics: [Graph, Strings]
 pattern: BFS
 time: O(n²) or more
 url: https://www.geeksforgeeks.org/problems/word-ladder/1
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

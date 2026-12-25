@@ -3,6 +3,8 @@ title: No Prefix Set
 platform: hackerrank
 difficulty: Hard
 url: https://www.hackerrank.com/challenges/no-prefix-set/problem
+solutions:
+  - { file: solution.py, origin: automation }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

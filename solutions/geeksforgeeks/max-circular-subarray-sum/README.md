@@ -6,6 +6,8 @@ topics: [Arrays, Dynamic programming]
 pattern: Kadane's algorithm
 time: O(n)
 url: https://www.geeksforgeeks.org/problems/max-circular-subarray-sum-1587115620/1
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

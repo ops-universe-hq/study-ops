@@ -7,6 +7,9 @@ topics: [Linked list]
 pattern: Two pointers
 time: O(n)
 url: https://leetcode.com/problems/reverse-nodes-in-k-group/
+solutions:
+  - { file: solution.py, origin: unknown }
+  - { file: alternates/solution_2.py, origin: unknown }
 ---
 
 ## Summary

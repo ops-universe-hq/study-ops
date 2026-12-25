@@ -6,6 +6,8 @@ topics: [Arrays]
 pattern: Prefix sum
 time: O(n)
 url: https://www.hackerrank.com/challenges/array-manipulation/problem
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

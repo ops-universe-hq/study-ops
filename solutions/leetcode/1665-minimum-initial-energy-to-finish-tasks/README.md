@@ -6,6 +6,8 @@ difficulty: Hard
 topics: [Arrays, Greedy, Sorting]
 pattern: Greedy
 url: https://leetcode.com/problems/minimum-initial-energy-to-finish-tasks/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

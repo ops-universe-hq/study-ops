@@ -5,6 +5,8 @@ difficulty: Hard
 topics: [Graph]
 pattern: Topological sort
 time: O(n)
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

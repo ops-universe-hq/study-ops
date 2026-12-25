@@ -7,6 +7,8 @@ topics: [Strings, Hash]
 pattern: Sliding window
 time: O(n)
 url: https://leetcode.com/problems/permutation-in-string/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

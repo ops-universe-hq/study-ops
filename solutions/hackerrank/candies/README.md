@@ -6,6 +6,8 @@ topics: [Greedy, Arrays]
 pattern: Two passes
 time: O(n)
 url: https://www.hackerrank.com/challenges/candies/problem
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

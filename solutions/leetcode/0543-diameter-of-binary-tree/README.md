@@ -7,6 +7,8 @@ topics: [Trees]
 pattern: DFS
 time: O(n)
 url: https://leetcode.com/problems/diameter-of-binary-tree/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

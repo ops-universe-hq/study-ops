@@ -1,5 +1,8 @@
 export type PlatformId = 'leetcode' | 'gfg' | 'hackerrank' | 'codeforces' | 'codechef';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
+/** Where a solution came from. */
+export type Origin = 'manual' | 'automation' | 'contributor' | 'generated' | 'unknown';
+export interface Solution { lang: Lang; code: string; origin?: Origin }
 export type Lang = 'cpp' | 'py' | 'js' | 'java' | 'sql' | 'sh';
 
 export interface Platform { id: PlatformId; name: string; count: number; home: string; src?: string; soon?: boolean }
@@ -25,7 +28,7 @@ export interface Problem {
 }
 
 /** What public/code/<id>.json holds. */
-export interface ProblemFile { code: Partial<Record<Lang, string>>; approach?: string; complexity?: string; space?: string }
+export interface ProblemFile { solutions: Solution[]; approach?: string; complexity?: string; space?: string }
 
 export interface Feature {
   id: string;

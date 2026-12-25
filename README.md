@@ -24,7 +24,7 @@
 
 study-ops is an open-source library of worked solutions to coding problems. Pick a platform, filter to the problem you need, and read the approach, the complexity and the code in one place.
 
-It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. Together they now hold 2,460 problems, in one home that anyone can read and add to.
+It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. Together they now hold 2,491 problems, in one home that anyone can read and add to.
 
 ## See it
 
@@ -52,7 +52,7 @@ In development for macOS and Windows.
 | --- | ---: | --- |
 | [LeetCode](https://leetcode.com/) | 1,406 | On the site |
 | [GeeksforGeeks](https://www.geeksforgeeks.org/) | 615 | On the site |
-| [HackerRank](https://www.hackerrank.com/) | 439 | On the site |
+| [HackerRank](https://www.hackerrank.com/) | 470 | On the site |
 | [Codeforces](https://codeforces.com/) | – | Coming soon |
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 

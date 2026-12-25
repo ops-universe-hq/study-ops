@@ -680,6 +680,7 @@ body.no-scroll { overflow: hidden; }
 /* solution browser paging, and the space held while a problem's code loads */
 .show-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 26px 0 0; }
 .show-more .fine { margin: 0; }
+.code-foot { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
 .code-wait { min-height: 320px; }
 
 /* downloads */

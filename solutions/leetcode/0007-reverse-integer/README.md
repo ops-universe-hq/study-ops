@@ -7,6 +7,9 @@ topics: [Math]
 pattern: Digit math
 time: O(log n)
 url: https://leetcode.com/problems/reverse-integer/
+solutions:
+  - { file: solution.py, origin: unknown }
+  - { file: alternates/solution_2.py, origin: unknown }
 ---
 
 ## Summary

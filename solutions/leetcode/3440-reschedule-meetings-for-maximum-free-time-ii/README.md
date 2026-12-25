@@ -6,6 +6,8 @@ difficulty: Medium
 topics: [Arrays, Greedy]
 pattern: Greedy
 url: https://leetcode.com/problems/reschedule-meetings-for-maximum-free-time-ii/
+solutions:
+  - { file: solution.py, origin: automation }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

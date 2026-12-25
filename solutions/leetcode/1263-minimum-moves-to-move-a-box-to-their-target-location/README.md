@@ -6,6 +6,8 @@ difficulty: Hard
 topics: [Arrays, Heap, Matrix]
 pattern: BFS
 url: https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->
