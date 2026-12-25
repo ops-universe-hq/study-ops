@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7fb, #0d1020); --surface: light-dark(#fff, #151a2e); --line: light-dark(#cfd3e6, #343c5e);
+  --ink: light-dark(#151833, #e9eaf6); --mute: light-dark(#5a6080, #9aa1bf);
+  --primary: light-dark(#5b4be0, #8b7bff); --button: #5b4be0;
+  --ok: light-dark(#047857, #34d399); --warn: light-dark(#a35400, #fbbf24);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
+body.popup main { width: 340px; padding: 16px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+header img { width: 28px; height: 28px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.popup h1 { font-size: 16px; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.popup section { padding: 12px; margin-bottom: 12px; }
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+#state { white-space: pre-line; }
+.mute { color: var(--mute); }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; }
+input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--button); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button.quiet { background: none; border: 1px solid var(--line); color: inherit; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+a { color: var(--primary); }
+code { font: 600 20px ui-monospace, monospace; letter-spacing: .08em; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+li:first-child { border-top: 0; }
+li small { display: block; }
+[hidden] { display: none !important; }
+.button { display: inline-block; padding: 8px 14px; border: 1px solid transparent; border-radius: 8px; background: var(--button); color: #fff; font-weight: 600; text-decoration: none; }
+.button.quiet { background: none; border-color: var(--line); color: inherit; }
+.button + p, #open-github + p { margin-top: 12px; }
+select { width: 100%; margin-bottom: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+.repo + .repo { margin-top: 18px; }
+.check { font-weight: 400; }
+.check input { flex: none; }
+details { margin-top: 16px; }
+summary { cursor: pointer; color: var(--mute); margin-bottom: 10px; }
+h2:focus { outline: none; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+body:not(.popup) section { padding: 28px; }
+body:not(.popup) h2 { font-size: 21px; line-height: 1.3; }
+#steps { display: flex; gap: 8px; margin: 0 0 16px; counter-reset: step; list-style: none; padding: 0; }
+#steps li { flex: 1; padding: 8px 0 0; border-top: 3px solid var(--line); color: var(--mute); font-size: 13px; counter-increment: step; }
+#steps button { padding: 0; background: none; color: inherit; font-weight: inherit; }
+#steps button::before { content: counter(step) ". "; }
+#steps button:disabled { opacity: 1; }
+#steps button:enabled { color: var(--primary); text-decoration: underline; }
+#steps li.done { border-color: var(--ok); }
+#steps li[aria-current] { border-color: var(--primary); color: var(--ink); font-weight: 600; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .options { grid-template-columns: 1fr; } }
+.option { position: relative; padding: 18px; margin: 0; border: 1px solid var(--line); border-radius: 12px; font-weight: 400; cursor: pointer; }
+.option:hover { border-color: var(--primary); }
+.icons { display: flex; align-items: center; gap: 8px; height: 40px; margin-bottom: 12px; }
+.icons svg { width: 40px; height: 40px; }
+.icons svg:last-child:not(:first-child) { width: 34px; height: 34px; }
+.icons i { color: var(--mute); font: 600 18px system-ui, sans-serif; }
+.option:has(:checked) .icons { color: var(--primary); }
+.option:has(:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.option input { position: absolute; top: 18px; right: 18px; margin: 0; accent-color: var(--primary); }
+.option small { display: block; margin-top: 4px; font-size: 14px; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+button.link { padding: 0; background: none; color: var(--primary); font-weight: 400; text-decoration: underline; }
+dl { margin: 20px 0 0; }
+dl div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+dl div:last-child { padding-bottom: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--mute); overflow-wrap: anywhere; }
+#account { margin: 16px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tiles > * { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; border: 0; border-radius: 10px; background: var(--bg); font-size: 13px; font-weight: 600; }
+.tiles svg { width: 28px; height: 28px; fill: var(--brand); }
+#platforms { margin: 0 0 24px; }
+#sites { gap: 12px; margin-top: 18px; }
+#sites a { padding: 18px 4px; border: 1px solid var(--line); border-radius: 12px; background: none; color: inherit; text-decoration: none; }
+#sites a:hover, #sites a:focus-visible { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+#sites svg { width: 36px; height: 36px; }
+[data-platform=leetcode] { --brand: light-dark(#c77400, #ffa116); }
+[data-platform=hackerrank] { --brand: light-dark(#00994a, #00ea64); }
+[data-platform=gfg] { --brand: light-dark(#2f8d46, #45b862); }
+[data-platform=codechef] { --brand: light-dark(#5b4638, #b99378); }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr 1fr; } }
