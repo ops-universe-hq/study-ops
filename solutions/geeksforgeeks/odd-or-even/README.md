@@ -1,0 +1,9 @@
+---
+title: Odd or Even
+platform: geeksforgeeks
+difficulty: Easy
+topics: [Math, Bit manipulation]
+url: https://www.geeksforgeeks.org/problems/odd-or-even3618/1
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

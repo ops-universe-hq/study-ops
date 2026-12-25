@@ -1,0 +1,1028 @@
+{
+ "sameProblem": {
+  "leetcode": {
+   "4177": "3794"
+  },
+  "geeksforgeeks": {
+   "1s-complement": "ones-complement",
+   "can-make-triangle": "adjacent-3-and-triangle",
+   "array-subset-of-another-array": "array-subset",
+   "atleast-two-greater-elements": "at-least-two-greater",
+   "the-or-gate": "bitwise-or-of-a-binary-array",
+   "change-bits": "replace-0-with-1-in-binary",
+   "check-for-binary": "check-for-binary-string",
+   "convert-a-list-of-characters-into-a-string": "concatenate-a-list-of-characters",
+   "java-strings-set-1": "concatenate-and-reverse",
+   "convert-string-to-lowercase": "convert-string-to-lower-case",
+   "count-odd-even": "count-odd-and-even",
+   "count-odd-even-java": "count-odd-and-even",
+   "count-of-smaller-elements": "count-smaller-in-array",
+   "number-of-1-bits": "count-set-bits",
+   "count-the-zeros": "count-zeros-in-sorted",
+   "count-type-of-characters": "count-types-of-characters",
+   "cpp-arrays-print-an-element-set-2": "find-element-at-a-given-index",
+   "cube-root-of-a-number": "cube-root",
+   "cyclically-rotate-an-array-by-one": "rotate-array-by-one",
+   "diagonal-sum": "diagonal-sum-in-matrix",
+   "exceptionally-odd": "one-odd-occuring",
+   "find-minimum-and-maximum-element-in-an-array": "min-and-max-in-array",
+   "find-missing-in-second-array": "missing-in-second-array",
+   "find-the-smallest-and-second-smallest-element-in-an-array": "first-and-second-smallests",
+   "index-of-first-1-in-a-sorted-array-of-0s-and-1s": "first-1-in-a-sorted-binary-array",
+   "print-first-letter-of-every-word-in-the-string": "first-letter-of-every-word",
+   "largest-element-in-array": "largest-in-array",
+   "minimum-distance-between-two-numbers": "minimum-distance-in-array",
+   "move-all-negative-elements-to-end": "move-all-negatives-to-end",
+   "move-all-zeroes-to-end-of-array": "move-all-zeroes-to-end",
+   "multiply-left-and-right-array-sum": "multiply-left-and-right-array-sums",
+   "need-some-change": "swap-adjacent-in-array",
+   "number-of-open-doors": "number-of-open-doors-after-n-toggles",
+   "the-dice-problem": "opposite-side-of-dice",
+   "perfect-arrays": "palindrome-array",
+   "print-the-pattern-set-1": "print-number-pattern",
+   "sum-of-digit-is-pallindrome-or-not": "palindrome-digit-sum",
+   "remove-common-characters-and-concatenate": "remove-common-and-concat",
+   "remove-vowels-from-string": "remove-vowels",
+   "smaller-and-larger": "smaller-and-larger-in-sorted",
+   "smallest-number-repeating-k-times": "smallest-repeating-k-times",
+   "sort-the-array": "sort-array",
+   "sum-of-an-ap": "sum-of-ap-series",
+   "sum-of-elements-in-a-matrix": "sum-of-matrix",
+   "third-largest-element": "third-largest"
+  },
+  "hackerrank": {
+   "nested-lists": "nested-list"
+  }
+ },
+ "titles": {
+  "hackerrank/revising-the-select-query-ll": "Revising the Select Query II",
+  "hackerrank/revising-the-select-query-i": "Revising the Select Query I"
+ },
+ "leetcode": {
+  "2": {
+   "diff": "Medium"
+  },
+  "4": {
+   "diff": "Hard"
+  },
+  "6": {
+   "diff": "Medium"
+  },
+  "10": {
+   "diff": "Hard"
+  },
+  "12": {
+   "diff": "Medium"
+  },
+  "16": {
+   "diff": "Medium"
+  },
+  "21": {
+   "diff": "Easy"
+  },
+  "23": {
+   "diff": "Hard"
+  },
+  "25": {
+   "diff": "Hard"
+  },
+  "27": {
+   "diff": "Easy"
+  },
+  "28": {
+   "diff": "Easy"
+  },
+  "29": {
+   "diff": "Medium"
+  },
+  "30": {
+   "diff": "Hard"
+  },
+  "36": {
+   "diff": "Medium"
+  },
+  "37": {
+   "diff": "Hard"
+  },
+  "38": {
+   "diff": "Medium"
+  },
+  "39": {
+   "diff": "Medium"
+  },
+  "40": {
+   "diff": "Medium"
+  },
+  "41": {
+   "diff": "Hard"
+  },
+  "42": {
+   "diff": "Hard"
+  },
+  "43": {
+   "diff": "Medium"
+  },
+  "44": {
+   "diff": "Hard"
+  },
+  "45": {
+   "diff": "Medium"
+  },
+  "48": {
+   "diff": "Medium"
+  },
+  "49": {
+   "diff": "Medium"
+  },
+  "50": {
+   "diff": "Medium"
+  },
+  "51": {
+   "diff": "Hard"
+  },
+  "52": {
+   "diff": "Hard"
+  },
+  "54": {
+   "diff": "Medium"
+  },
+  "55": {
+   "diff": "Medium"
+  },
+  "56": {
+   "diff": "Medium"
+  },
+  "57": {
+   "diff": "Medium"
+  },
+  "58": {
+   "diff": "Easy"
+  },
+  "59": {
+   "diff": "Medium"
+  },
+  "60": {
+   "diff": "Hard"
+  },
+  "62": {
+   "diff": "Medium"
+  },
+  "65": {
+   "diff": "Hard"
+  },
+  "66": {
+   "diff": "Easy"
+  },
+  "68": {
+   "diff": "Hard"
+  },
+  "76": {
+   "diff": "Hard"
+  },
+  "84": {
+   "diff": "Hard"
+  },
+  "87": {
+   "diff": "Hard"
+  },
+  "115": {
+   "diff": "Hard"
+  },
+  "124": {
+   "diff": "Hard"
+  },
+  "132": {
+   "diff": "Hard"
+  },
+  "140": {
+   "diff": "Hard"
+  },
+  "174": {
+   "diff": "Hard"
+  },
+  "188": {
+   "diff": "Hard"
+  },
+  "209": {
+   "diff": "Medium"
+  },
+  "212": {
+   "diff": "Hard"
+  },
+  "239": {
+   "diff": "Hard"
+  },
+  "300": {
+   "diff": "Medium"
+  },
+  "312": {
+   "diff": "Hard"
+  },
+  "315": {
+   "diff": "Hard"
+  },
+  "329": {
+   "diff": "Hard"
+  },
+  "560": {
+   "diff": "Medium"
+  },
+  "832": {
+   "title": "Flipping an Image",
+   "diff": "Easy",
+   "topics": [
+    "Matrix",
+    "Bit manipulation"
+   ]
+  },
+  "844": {
+   "title": "Backspace String Compare",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Stack"
+   ]
+  },
+  "905": {
+   "title": "Sort Array By Parity",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Sorting"
+   ]
+  },
+  "918": {
+   "diff": "Medium"
+  },
+  "976": {
+   "title": "Largest Perimeter Triangle",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Math",
+    "Sorting",
+    "Greedy"
+   ]
+  },
+  "989": {
+   "title": "Add to Array-Form of Integer",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Math"
+   ]
+  },
+  "1071": {
+   "title": "Greatest Common Divisor of Strings",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Math"
+   ]
+  },
+  "1143": {
+   "diff": "Medium"
+  },
+  "1295": {
+   "title": "Find Numbers with Even Number of Digits",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Math"
+   ]
+  },
+  "1394": {
+   "title": "Find Lucky Integer in an Array",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Hash"
+   ]
+  },
+  "1460": {
+   "title": "Make Two Arrays Equal by Reversing Subarrays",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Hash",
+    "Sorting"
+   ]
+  },
+  "1528": {
+   "title": "Shuffle String",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Strings"
+   ]
+  },
+  "1534": {
+   "title": "Count Good Triplets",
+   "diff": "Easy",
+   "topics": [
+    "Arrays"
+   ]
+  },
+  "1572": {
+   "title": "Matrix Diagonal Sum",
+   "diff": "Easy",
+   "topics": [
+    "Matrix"
+   ]
+  },
+  "1704": {
+   "title": "Determine if String Halves Are Alike",
+   "diff": "Easy",
+   "topics": [
+    "Strings"
+   ]
+  },
+  "1748": {
+   "title": "Sum of Unique Elements",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Hash"
+   ]
+  },
+  "1768": {
+   "title": "Merge Strings Alternately",
+   "diff": "Easy",
+   "topics": [
+    "Strings"
+   ]
+  },
+  "1805": {
+   "title": "Number of Different Integers in a String",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Hash"
+   ]
+  },
+  "1832": {
+   "diff": "Easy"
+  },
+  "1859": {
+   "title": "Sorting the Sentence",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Sorting"
+   ]
+  },
+  "1913": {
+   "title": "Maximum Product Difference Between Two Pairs",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Sorting"
+   ]
+  },
+  "1925": {
+   "title": "Count Square Sum Triples",
+   "diff": "Easy",
+   "topics": [
+    "Math"
+   ]
+  },
+  "1935": {
+   "title": "Maximum Number of Words You Can Type",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Hash"
+   ]
+  },
+  "1941": {
+   "title": "Check if All Characters Have Equal Number of Occurrences",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Hash"
+   ]
+  },
+  "1952": {
+   "title": "Three Divisors",
+   "diff": "Easy",
+   "topics": [
+    "Math"
+   ]
+  },
+  "2057": {
+   "title": "Smallest Index With Equal Value",
+   "diff": "Easy",
+   "topics": [
+    "Arrays"
+   ]
+  },
+  "2085": {
+   "title": "Count Common Words With One Occurrence",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Strings",
+    "Hash"
+   ]
+  },
+  "2108": {
+   "title": "Find First Palindromic String in the Array",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Strings"
+   ]
+  },
+  "2129": {
+   "title": "Capitalize the Title",
+   "diff": "Easy",
+   "topics": [
+    "Strings"
+   ]
+  }
+ },
+ "problems": {
+  "p-leetcode-two-sum": {
+   "title": "Two Sum",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Hash"
+   ],
+   "pattern": "Hashing",
+   "time": "O(n log n)",
+   "summary": "Find the two numbers in an array that add up to a target, and return their positions.",
+   "url": "https://leetcode.com/problems/two-sum/"
+  },
+  "p-leetcode-longest-substring-without-repeating-characters": {
+   "title": "Longest Substring Without Repeating Characters",
+   "diff": "Medium",
+   "topics": [
+    "Strings",
+    "Hash"
+   ],
+   "pattern": "Sliding window",
+   "time": "O(n)",
+   "summary": "Find the length of the longest stretch of a string in which no character appears twice.",
+   "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+  },
+  "p-leetcode-reverse-integer": {
+   "title": "Reverse Integer",
+   "diff": "Medium",
+   "topics": [
+    "Math"
+   ],
+   "pattern": "Digit math",
+   "time": "O(log n)",
+   "summary": "Reverse the digits of a signed 32-bit number, returning 0 if the result would overflow.",
+   "url": "https://leetcode.com/problems/reverse-integer/"
+  },
+  "p-leetcode-palindrome-number": {
+   "title": "Palindrome Number",
+   "diff": "Easy",
+   "topics": [
+    "Math"
+   ],
+   "pattern": "Digit math",
+   "time": "O(log n)",
+   "summary": "Decide whether a number reads the same forwards and backwards without turning it into a string.",
+   "url": "https://leetcode.com/problems/palindrome-number/"
+  },
+  "p-leetcode-roman-to-integer": {
+   "title": "Roman to Integer",
+   "diff": "Easy",
+   "topics": [
+    "Strings",
+    "Hash"
+   ],
+   "pattern": "Hashing",
+   "time": "O(n)",
+   "summary": "Convert a Roman numeral into an integer, handling the subtractive pairs like IV and CM.",
+   "url": "https://leetcode.com/problems/roman-to-integer/"
+  },
+  "p-leetcode-reverse-nodes-in-k-group": {
+   "title": "Reverse Nodes in k-Group",
+   "diff": "Hard",
+   "topics": [
+    "Linked list"
+   ],
+   "pattern": "Two pointers",
+   "time": "O(n)",
+   "summary": "Reverse a linked list k nodes at a time, leaving any short tail as it is.",
+   "url": "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+  },
+  "p-leetcode-search-in-rotated-sorted-array": {
+   "title": "Search in Rotated Sorted Array",
+   "diff": "Medium",
+   "topics": [
+    "Arrays",
+    "Binary search"
+   ],
+   "pattern": "Binary search",
+   "time": "O(log n)",
+   "summary": "Find a target in a sorted array that has been rotated at an unknown pivot.",
+   "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+  },
+  "p-leetcode-trapping-rain-water": {
+   "title": "Trapping Rain Water",
+   "diff": "Hard",
+   "topics": [
+    "Arrays"
+   ],
+   "pattern": "Two pointers",
+   "time": "O(n)",
+   "summary": "Work out how much water is held between bars of different heights after rain.",
+   "url": "https://leetcode.com/problems/trapping-rain-water/"
+  },
+  "p-leetcode-group-anagrams": {
+   "title": "Group Anagrams",
+   "diff": "Medium",
+   "topics": [
+    "Strings",
+    "Hash"
+   ],
+   "pattern": "Hashing",
+   "time": "O(n log n)",
+   "summary": "Group words that are rearrangements of each other.",
+   "url": "https://leetcode.com/problems/group-anagrams/"
+  },
+  "p-leetcode-n-queens-ii": {
+   "title": "N-Queens II",
+   "diff": "Hard",
+   "topics": [
+    "Backtracking"
+   ],
+   "pattern": "Backtracking",
+   "time": "O(n²) or more",
+   "summary": "Count the ways to place n queens on an n by n board so that none attack each other.",
+   "url": "https://leetcode.com/problems/n-queens-ii/"
+  },
+  "p-leetcode-scramble-string": {
+   "title": "Scramble String",
+   "diff": "Hard",
+   "topics": [
+    "Strings",
+    "Dynamic programming"
+   ],
+   "pattern": "Interval DP",
+   "time": "O(n²) or more",
+   "summary": "Decide whether one string can be produced from another by recursively swapping split halves.",
+   "url": "https://leetcode.com/problems/scramble-string/"
+  },
+  "p-leetcode-binary-tree-level-order-traversal": {
+   "title": "Binary Tree Level Order Traversal",
+   "diff": "Medium",
+   "topics": [
+    "Trees"
+   ],
+   "pattern": "BFS",
+   "time": "O(n)",
+   "summary": "List the values of a binary tree level by level, from the root down.",
+   "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+  },
+  "p-leetcode-linked-list-cycle": {
+   "title": "Linked List Cycle",
+   "diff": "Easy",
+   "topics": [
+    "Linked list"
+   ],
+   "pattern": "Two pointers",
+   "time": "O(n)",
+   "summary": "Detect whether a linked list loops back on itself.",
+   "url": "https://leetcode.com/problems/linked-list-cycle/"
+  },
+  "p-leetcode-lru-cache": {
+   "title": "LRU Cache",
+   "diff": "Medium",
+   "topics": [
+    "Design",
+    "Hash",
+    "Linked list"
+   ],
+   "pattern": "Hashing",
+   "time": "O(1)",
+   "summary": "Build a fixed-size cache that evicts the least recently used key, with constant-time get and put.",
+   "url": "https://leetcode.com/problems/lru-cache/"
+  },
+  "p-leetcode-reverse-linked-list": {
+   "title": "Reverse Linked List",
+   "diff": "Easy",
+   "topics": [
+    "Linked list"
+   ],
+   "pattern": "Two pointers",
+   "time": "O(n)",
+   "summary": "Reverse a singly linked list in place.",
+   "url": "https://leetcode.com/problems/reverse-linked-list/"
+  },
+  "p-leetcode-lowest-common-ancestor-of-a-binary-tree": {
+   "title": "Lowest Common Ancestor of a Binary Tree",
+   "diff": "Medium",
+   "topics": [
+    "Trees"
+   ],
+   "pattern": "DFS",
+   "time": "O(n)",
+   "summary": "Find the deepest node that has both given nodes in its subtree.",
+   "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+  },
+  "p-leetcode-ipo": {
+   "title": "IPO",
+   "diff": "Hard",
+   "topics": [
+    "Heap",
+    "Greedy"
+   ],
+   "pattern": "Greedy",
+   "time": "O(n log n)",
+   "summary": "Pick at most k projects to maximise final capital when each needs a minimum capital to start.",
+   "url": "https://leetcode.com/problems/ipo/"
+  },
+  "p-leetcode-diameter-of-binary-tree": {
+   "title": "Diameter of Binary Tree",
+   "diff": "Easy",
+   "topics": [
+    "Trees"
+   ],
+   "pattern": "DFS",
+   "time": "O(n)",
+   "summary": "Find the longest path between any two nodes of a binary tree.",
+   "url": "https://leetcode.com/problems/diameter-of-binary-tree/"
+  },
+  "p-leetcode-permutation-in-string": {
+   "title": "Permutation in String",
+   "diff": "Medium",
+   "topics": [
+    "Strings",
+    "Hash"
+   ],
+   "pattern": "Sliding window",
+   "time": "O(n)",
+   "summary": "Check whether any rearrangement of one string appears as a block inside another.",
+   "url": "https://leetcode.com/problems/permutation-in-string/"
+  },
+  "p-leetcode-binary-search": {
+   "title": "Binary Search",
+   "diff": "Easy",
+   "topics": [
+    "Arrays",
+    "Binary search"
+   ],
+   "pattern": "Binary search",
+   "time": "O(log n)",
+   "summary": "Return the index of a target in a sorted array, or -1 if it is missing.",
+   "url": "https://leetcode.com/problems/binary-search/"
+  },
+  "p-gfg-height-of-heap": {
+   "title": "Height of Heap",
+   "diff": "Easy",
+   "topics": [
+    "Heap"
+   ],
+   "pattern": "Heap",
+   "time": "O(1)",
+   "summary": "Work out the height of a complete binary heap from its number of nodes.",
+   "url": "https://www.geeksforgeeks.org/problems/height-of-heap5025/1"
+  },
+  "p-gfg-word-ladder": {
+   "title": "Word Ladder",
+   "diff": "Hard",
+   "topics": [
+    "Graph",
+    "Strings"
+   ],
+   "pattern": "BFS",
+   "time": "O(n²) or more",
+   "summary": "Find the fewest one-letter changes that turn a start word into a target word using a word list.",
+   "url": "https://www.geeksforgeeks.org/problems/word-ladder/1"
+  },
+  "p-gfg-alien-dictionary": {
+   "title": "Alien Dictionary",
+   "diff": "Hard",
+   "topics": [
+    "Graph"
+   ],
+   "pattern": "Topological sort",
+   "time": "O(n)",
+   "summary": "Recover the letter order of an unknown alphabet from a sorted list of its words."
+  },
+  "p-gfg-articulation-point": {
+   "title": "Articulation Point",
+   "diff": "Hard",
+   "topics": [
+    "Graph"
+   ],
+   "pattern": "DFS",
+   "time": "O(n)",
+   "summary": "Find the vertices whose removal splits a graph into more pieces.",
+   "url": "https://www.geeksforgeeks.org/problems/articulation-point2616/1"
+  },
+  "p-gfg-minimum-platforms": {
+   "title": "Minimum Platforms",
+   "diff": "Medium",
+   "topics": [
+    "Greedy",
+    "Sorting"
+   ],
+   "pattern": "Two pointers",
+   "time": "O(n log n)",
+   "summary": "Find how many station platforms are needed so that no train ever waits.",
+   "url": "https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1"
+  },
+  "p-gfg-longest-consecutive-subsequence": {
+   "title": "Longest Consecutive Subsequence",
+   "diff": "Medium",
+   "topics": [
+    "Hash",
+    "Arrays"
+   ],
+   "pattern": "Hashing",
+   "time": "O(n)",
+   "summary": "Find the longest run of consecutive integers hidden in an unsorted array.",
+   "url": "https://www.geeksforgeeks.org/problems/longest-consecutive-subsequence2449/1"
+  },
+  "p-gfg-subarrays-with-sum-k": {
+   "title": "Subarrays with Sum K",
+   "diff": "Medium",
+   "topics": [
+    "Hash",
+    "Arrays"
+   ],
+   "pattern": "Prefix sum",
+   "time": "O(n)",
+   "summary": "Count the contiguous subarrays that add up to exactly k.",
+   "url": "https://www.geeksforgeeks.org/problems/subarrays-with-sum-k/1"
+  },
+  "p-gfg-overlapping-intervals": {
+   "title": "Overlapping Intervals",
+   "diff": "Medium",
+   "topics": [
+    "Arrays",
+    "Sorting"
+   ],
+   "pattern": "Merge intervals",
+   "time": "O(n log n)",
+   "summary": "Merge every set of intervals that overlap.",
+   "url": "https://www.geeksforgeeks.org/problems/overlapping-intervals--170633/1"
+  },
+  "p-gfg-leaders-in-an-array": {
+   "title": "Leaders in an Array",
+   "diff": "Easy",
+   "topics": [
+    "Arrays"
+   ],
+   "pattern": "Suffix scan",
+   "time": "O(n)",
+   "summary": "List every element that is at least as large as everything to its right.",
+   "url": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1"
+  },
+  "p-gfg-max-circular-subarray-sum": {
+   "title": "Max Circular Subarray Sum",
+   "diff": "Hard",
+   "topics": [
+    "Arrays",
+    "Dynamic programming"
+   ],
+   "pattern": "Kadane's algorithm",
+   "time": "O(n)",
+   "summary": "Find the largest subarray sum when the array wraps around at its end.",
+   "url": "https://www.geeksforgeeks.org/problems/max-circular-subarray-sum-1587115620/1"
+  },
+  "p-gfg-0-1-knapsack-problem": {
+   "title": "0-1 Knapsack Problem",
+   "diff": "Medium",
+   "topics": [
+    "Dynamic programming"
+   ],
+   "pattern": "Knapsack",
+   "time": "O(n²) or more",
+   "summary": "Choose items to fit a weight limit for the greatest total value, each item used once at most.",
+   "url": "https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1"
+  },
+  "p-gfg-boolean-parenthesization": {
+   "title": "Boolean Parenthesization",
+   "diff": "Hard",
+   "topics": [
+    "Dynamic programming"
+   ],
+   "pattern": "Interval DP",
+   "time": "O(n²) or more",
+   "summary": "Count the ways to bracket a true and false expression so that it evaluates to true.",
+   "url": "https://www.geeksforgeeks.org/problems/boolean-parenthesization5610/1"
+  },
+  "p-gfg-maximum-rectangular-area-in-a-histogram": {
+   "title": "Maximum Rectangular Area in a Histogram",
+   "diff": "Hard",
+   "topics": [
+    "Stack"
+   ],
+   "pattern": "Monotonic stack",
+   "time": "O(n)",
+   "summary": "Find the largest rectangle that fits under a histogram."
+  },
+  "p-gfg-smallest-window-with-all-characters": {
+   "title": "Smallest Window with All Characters",
+   "diff": "Hard",
+   "topics": [
+    "Strings",
+    "Hash"
+   ],
+   "pattern": "Sliding window",
+   "time": "O(n)",
+   "summary": "Find the shortest part of a string that contains every character of a second string.",
+   "url": "https://www.geeksforgeeks.org/problems/smallest-window-in-a-string-containing-all-the-characters-of-another-string-1587115621/1"
+  },
+  "p-gfg-largest-bst-subtree": {
+   "title": "Largest BST Subtree",
+   "diff": "Medium",
+   "topics": [
+    "Trees"
+   ],
+   "pattern": "DFS",
+   "time": "O(n)",
+   "summary": "Find the size of the largest subtree that is also a valid binary search tree.",
+   "url": "https://www.geeksforgeeks.org/problems/largest-bst/1"
+  },
+  "p-gfg-find-missing-and-repeating": {
+   "title": "Find Missing and Repeating",
+   "diff": "Medium",
+   "topics": [
+    "Bit manipulation",
+    "Arrays"
+   ],
+   "pattern": "XOR trick",
+   "time": "O(n)",
+   "summary": "In an array of 1 to n, find the number that appears twice and the one that is missing.",
+   "url": "https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1"
+  },
+  "p-gfg-word-break-check": {
+   "title": "Word Break Check",
+   "diff": "Medium",
+   "topics": [
+    "Strings",
+    "Dynamic programming"
+   ],
+   "pattern": "Dynamic programming",
+   "time": "O(n²) or more",
+   "summary": "Decide whether a string can be split into words from a dictionary.",
+   "url": "https://www.geeksforgeeks.org/problems/word-break1352/1"
+  },
+  "p-hackerrank-array-manipulation": {
+   "title": "Array Manipulation",
+   "diff": "Hard",
+   "topics": [
+    "Arrays"
+   ],
+   "pattern": "Prefix sum",
+   "time": "O(n)",
+   "summary": "Apply many range additions to an array and report the largest value at the end.",
+   "url": "https://www.hackerrank.com/challenges/array-manipulation/problem"
+  },
+  "p-hackerrank-poisonous-plants": {
+   "title": "Poisonous Plants",
+   "diff": "Hard",
+   "topics": [
+    "Stack"
+   ],
+   "pattern": "Monotonic stack",
+   "time": "O(n)",
+   "summary": "Count the days until no plant has more pesticide than the plant to its left.",
+   "url": "https://www.hackerrank.com/challenges/poisonous-plants/problem"
+  },
+  "p-hackerrank-min-max-riddle": {
+   "title": "Min Max Riddle",
+   "diff": "Medium",
+   "topics": [
+    "Stack"
+   ],
+   "pattern": "Monotonic stack",
+   "time": "O(n)",
+   "summary": "For every window size, find the largest of the window minimums.",
+   "url": "https://www.hackerrank.com/challenges/min-max-riddle/problem"
+  },
+  "p-hackerrank-diagonal-difference": {
+   "title": "Diagonal Difference",
+   "diff": "Easy",
+   "topics": [
+    "Matrix"
+   ],
+   "pattern": "Single pass",
+   "time": "O(n)",
+   "summary": "Return the absolute difference between the sums of a square matrix’s two diagonals.",
+   "url": "https://www.hackerrank.com/challenges/diagonal-difference/problem"
+  },
+  "p-hackerrank-mini-max-sum": {
+   "title": "Mini-Max Sum",
+   "diff": "Easy",
+   "topics": [
+    "Arrays"
+   ],
+   "pattern": "Single pass",
+   "time": "O(n)",
+   "summary": "Find the smallest and largest sums of four out of five numbers.",
+   "url": "https://www.hackerrank.com/challenges/mini-max-sum/problem"
+  },
+  "p-hackerrank-max-array-sum": {
+   "title": "Max Array Sum",
+   "diff": "Medium",
+   "topics": [
+    "Dynamic programming"
+   ],
+   "pattern": "Dynamic programming",
+   "time": "O(n)",
+   "summary": "Find the largest sum of a subset with no two neighbouring elements.",
+   "url": "https://www.hackerrank.com/challenges/max-array-sum/problem"
+  },
+  "p-hackerrank-abbreviation": {
+   "title": "Abbreviation",
+   "diff": "Medium",
+   "topics": [
+    "Strings",
+    "Dynamic programming"
+   ],
+   "pattern": "Dynamic programming",
+   "time": "O(n²) or more",
+   "summary": "Decide whether one string can become another by capitalising some letters and deleting the remaining lowercase ones.",
+   "url": "https://www.hackerrank.com/challenges/abbr/problem"
+  },
+  "p-hackerrank-candies": {
+   "title": "Candies",
+   "diff": "Medium",
+   "topics": [
+    "Greedy",
+    "Arrays"
+   ],
+   "pattern": "Two passes",
+   "time": "O(n)",
+   "summary": "Hand out the fewest candies so that a higher-rated child always gets more than a lower-rated neighbour.",
+   "url": "https://www.hackerrank.com/challenges/candies/problem"
+  },
+  "p-hackerrank-climbing-the-leaderboard": {
+   "title": "Climbing the Leaderboard",
+   "diff": "Medium",
+   "topics": [
+    "Arrays",
+    "Binary search"
+   ],
+   "pattern": "Binary search",
+   "time": "O(n log n)",
+   "summary": "Report a player’s dense rank after each new score.",
+   "url": "https://www.hackerrank.com/challenges/climbing-the-leaderboard/problem"
+  },
+  "p-hackerrank-bigger-is-greater": {
+   "title": "Bigger is Greater",
+   "diff": "Medium",
+   "topics": [
+    "Strings"
+   ],
+   "pattern": "Next permutation",
+   "time": "O(n)",
+   "summary": "Find the next lexicographically greater rearrangement of a word.",
+   "url": "https://www.hackerrank.com/challenges/bigger-is-greater/problem"
+  },
+  "p-hackerrank-fraudulent-activity-notifications": {
+   "title": "Fraudulent Activity Notifications",
+   "diff": "Medium",
+   "topics": [
+    "Sorting"
+   ],
+   "pattern": "Counting sort",
+   "time": "O(n)",
+   "summary": "Count the days spending reaches twice the median of the previous days.",
+   "url": "https://www.hackerrank.com/challenges/fraudulent-activity-notifications/problem"
+  },
+  "p-hackerrank-roads-and-libraries": {
+   "title": "Roads and Libraries",
+   "diff": "Medium",
+   "topics": [
+    "Graph"
+   ],
+   "pattern": "Union find",
+   "time": "O(n)",
+   "summary": "Give every city library access for the least total cost.",
+   "url": "https://www.hackerrank.com/challenges/torque-and-development/problem"
+  },
+  "p-hackerrank-maximizing-xor": {
+   "title": "Maximizing XOR",
+   "diff": "Easy",
+   "topics": [
+    "Bit manipulation"
+   ],
+   "pattern": "Bit tricks",
+   "time": "O(n²) or more",
+   "summary": "Find the largest XOR of any two numbers in a range.",
+   "url": "https://www.hackerrank.com/challenges/maximizing-xor/problem"
+  },
+  "p-hackerrank-sales-by-match": {
+   "title": "Sales by Match",
+   "diff": "Easy",
+   "topics": [
+    "Hash"
+   ],
+   "pattern": "Hashing",
+   "time": "O(n)",
+   "summary": "Count how many matching pairs of socks can be made from a pile.",
+   "url": "https://www.hackerrank.com/challenges/sock-merchant/problem"
+  }
+ }
+}

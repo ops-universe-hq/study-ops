@@ -1,0 +1,8 @@
+---
+title: Lonely Integer
+platform: hackerrank
+difficulty: Easy
+url: https://www.hackerrank.com/challenges/lonely-integer/problem
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

@@ -1,0 +1,11 @@
+---
+title: Largest Rectangle In Histogram
+platform: leetcode
+number: 84
+difficulty: Hard
+topics: [Arrays, Stack]
+pattern: Monotonic stack
+url: https://leetcode.com/problems/largest-rectangle-in-histogram/
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

@@ -1,0 +1,9 @@
+---
+title: Modular Node in Linked List
+platform: geeksforgeeks
+difficulty: Easy
+topics: [Linked list]
+url: https://www.geeksforgeeks.org/problems/modular-node/1
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

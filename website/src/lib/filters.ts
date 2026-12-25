@@ -4,9 +4,14 @@ import type { Difficulty, Lang, Problem } from '../data/types';
 import { byRelevance, matches } from './search';
 
 export const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
-const uniq = (a: string[]) => [...new Set(a)].sort();
-export const TOPICS = uniq(PROBLEMS.flatMap(p => p.topics));
-export const PATTERNS = uniq(PROBLEMS.map(p => p.pattern));
+// Most used first, so the ones shown before "Show more" are the useful ones.
+const byUse = (a: string[]) => {
+  const n = new Map<string, number>();
+  for (const x of a) if (x) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([x]) => x);
+};
+export const TOPICS = byUse(PROBLEMS.flatMap(p => p.topics));
+export const PATTERNS = byUse(PROBLEMS.map(p => p.pattern));
 
 export interface Filters {
   q: string;
@@ -23,26 +28,31 @@ export const EMPTY: Filters = { q: '', platform: 'all', diff: [], topics: [], pa
 
 const order = new Map(PROBLEMS.map((p, i) => [p.id, i]));
 const byOrder = (a: Problem, b: Problem) => order.get(a.id)! - order.get(b.id)!;
-const rank = (d: Difficulty) => DIFFS.indexOf(d);
+// Problems without a difficulty go last, whichever way the list is sorted.
+const rank = (d: Difficulty | undefined, hardest = false) => (d ? (hardest ? 2 - DIFFS.indexOf(d) : DIFFS.indexOf(d)) : 9);
 export const SORTS = {
   relevance: ['Default order', byOrder],
   title: ['Title A to Z', (a: Problem, b: Problem) => a.title.localeCompare(b.title)],
   easy: ['Easiest first', (a: Problem, b: Problem) => rank(a.diff) - rank(b.diff) || byOrder(a, b)],
-  hard: ['Hardest first', (a: Problem, b: Problem) => rank(b.diff) - rank(a.diff) || byOrder(a, b)],
+  hard: ['Hardest first', (a: Problem, b: Problem) => rank(a.diff, true) - rank(b.diff, true) || byOrder(a, b)],
   number: ['Problem number', (a: Problem, b: Problem) => (a.num ?? 1e9) - (b.num ?? 1e9) || byOrder(a, b)],
 } as const;
 export type SortKey = keyof typeof SORTS;
 
-export function applyFilters(f: Filters): Problem[] {
-  return PROBLEMS.filter(p =>
+const filtered = (f: Filters) =>
+  PROBLEMS.filter(p =>
     (f.platform === 'all' || p.platform === f.platform) &&
     (!f.q.trim() || matches(p, f.q)) &&
-    (!f.diff.length || f.diff.includes(p.diff)) &&
+    (!f.diff.length || (p.diff !== undefined && f.diff.includes(p.diff))) &&
     (!f.topics.length || f.topics.some(t => p.topics.includes(t))) &&
     (!f.patterns.length || f.patterns.includes(p.pattern)) &&
     (!f.langs.length || f.langs.some(l => p.langs.includes(l as Lang))) &&
     (!f.time.length || f.time.includes(p.time))
-  ).sort(f.sort === 'relevance' && f.q.trim() ? byRelevance(f.q) : SORTS[f.sort][1]); // a search lists its best matches first
+  );
+// How many problems a set of filters gives, without the cost of sorting them.
+export const countFiltered = (f: Filters) => filtered(f).length;
+export function applyFilters(f: Filters): Problem[] {
+  return filtered(f).sort(f.sort === 'relevance' && f.q.trim() ? byRelevance(f.q) : SORTS[f.sort][1]); // a search lists its best matches first
 }
 
 export const toggle = (f: Filters, k: ListKey, v: string): Filters =>
@@ -59,4 +69,8 @@ export function chips(f: Filters): Chip[] {
   return c;
 }
 
-export const related = (p: Problem) => PROBLEMS.filter(x => x.id !== p.id && x.topics.some(t => p.topics.includes(t))).slice(0, 3);
+// The closest three: most shared topics, then the same pattern, platform and difficulty.
+export const related = (p: Problem) => {
+  const near = (x: Problem) => x.topics.filter(t => p.topics.includes(t)).length * 4 - x.topics.length + (p.pattern && x.pattern === p.pattern ? 3 : 0) + (x.platform === p.platform ? 1 : 0) + (x.diff === p.diff ? 1 : 0);
+  return PROBLEMS.filter(x => x.id !== p.id && x.topics.some(t => p.topics.includes(t))).map(x => [near(x), x] as const).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, x]) => x);
+};

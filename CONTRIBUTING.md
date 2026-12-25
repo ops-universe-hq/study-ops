@@ -9,7 +9,7 @@ Thanks for helping. This guide covers adding problems and solutions. For site ch
 - **Report a mistake** in a solution or explanation: [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose).
 
 > [!NOTE]
-> The site currently shows a fixed 51-problem preview. Solutions merged here will appear on it once the importer is built, not straight away.
+> The site is built from the `solutions/` folder, so a merged solution shows up on it a few minutes later. Most existing problems have code but no write-up yet, and adding a summary and approach to one is a great first contribution.
 
 ## Folder layout
 
@@ -31,7 +31,7 @@ solutions/
 └── codechef/
 ```
 
-If a folder doesn't exist yet, create it.
+If a folder doesn't exist yet, create it. Check for an existing one first: about 2,460 problems are already here.
 
 **Naming:**
 
@@ -55,6 +55,8 @@ If a folder doesn't exist yet, create it.
 | `solution.js` | JavaScript (Node) | Any subset |
 | `Solution.java` | Java | Any subset |
 | `solution.cpp` | C++17 | Any subset |
+| `solution.sql` | SQL | Database problems |
+| `solution.sh` | Bash | Shell problems |
 
 One language is enough. A folder with only a `README.md` is a [Wanted](#submit-a-problem-and-wanted-problems) problem.
 
@@ -125,7 +127,7 @@ Write for someone reading the solution for the first time.
 
 ## Testing
 
-There are no automated checks for solutions yet, so please test before you open a pull request:
+Run `npm run data` in `website/` to check that the details at the top of your README can be read. Nothing runs the solutions themselves, so please test before you open a pull request:
 
 1. **Submit it on the platform** and make sure it is accepted.
 2. **Try the edge cases** that apply: empty input, one item, duplicates, negative numbers and the largest input allowed.

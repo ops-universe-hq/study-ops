@@ -7,12 +7,12 @@ export default function ProblemCard({ p }: { p: Problem }) {
     <a className="card" href={'#' + p.id}>
       <div className="card-top">
         <span className="pname"><PlatformIcon id={p.platform} />{platformName(p.platform)}{p.num ? ` · #${p.num}` : ''}</span>
-        <span className="cx-chip">{p.time}</span>
+        {p.time && <span className="cx-chip">{p.time}</span>}
       </div>
       <h3>{p.title}</h3>
-      <p>{p.summary}</p>
+      {p.summary && <p>{p.summary}</p>}
       <div className="row">
-        <span className={'diff ' + p.diff.toLowerCase()}>{p.diff}</span>
+        {p.diff && <span className={'diff ' + p.diff.toLowerCase()}>{p.diff}</span>}
         {p.wanted && <span className="wanted">Wanted</span>}
         {p.topics.map(t => <span className="tag" key={t}>{t}</span>)}
       </div>

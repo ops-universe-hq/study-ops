@@ -1,0 +1,7 @@
+---
+title: 3D Surface Area
+platform: hackerrank
+url: https://www.hackerrank.com/challenges/3d-surface-area/problem
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

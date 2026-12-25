@@ -1,0 +1,8 @@
+---
+title: Strange Counter
+platform: hackerrank
+difficulty: Easy
+url: https://www.hackerrank.com/challenges/strange-code/problem
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

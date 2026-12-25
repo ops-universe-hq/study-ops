@@ -24,34 +24,46 @@
 
 study-ops is an open-source library of worked solutions to coding problems. Pick a platform, filter to the problem you need, and read the approach, the complexity and the code in one place.
 
-It began with one developer's 1,377 solved problems, spread across three platforms with nowhere good to keep them. The aim is one home for all of them that anyone can read and add to.
+It began as one developer's archive of accepted solutions, now 2,460 problems, spread across three platforms with nowhere good to keep them. The aim is one home for all of them that anyone can read and add to.
 
 ## See it
 
-| Dark | Light |
-| --- | --- |
-| ![Home page in the dark theme](docs/images/home-dark.png) | ![Home page in the light theme](docs/images/home-light.png) |
-| ![Solution browser in the dark theme](docs/images/browse-dark.png) | ![Solution browser in the light theme](docs/images/browse-light.png) |
-| ![Problem page in the dark theme](docs/images/problem-dark.png) | ![Problem page in the light theme](docs/images/problem-light.png) |
+### The website
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/still-website-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/still-website-light.webp">
+  <img src="docs/images/tour-website.webp" width="100%" alt="Animated tour of the website in the light and dark themes: the home page, the solution browser, a problem with its code, and the Downloads page">
+</picture>
+
+### The desktop app
+
+In development for macOS and Windows.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/still-desktop-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/still-desktop-light.webp">
+  <img src="docs/images/tour-desktop.webp" width="100%" alt="Animated tour of the desktop app in the light and dark themes: a problem open beside the list, and the command palette">
+</picture>
 
 ## Platforms
 
 | Platform | Solutions collected | Status |
 | --- | ---: | --- |
-| [LeetCode](https://leetcode.com/) | 641 | Preview on the site |
-| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 395 | Preview on the site |
-| [HackerRank](https://www.hackerrank.com/) | 341 | Preview on the site |
+| [LeetCode](https://leetcode.com/) | 1,406 | On the site |
+| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 615 | On the site |
+| [HackerRank](https://www.hackerrank.com/) | 439 | On the site |
 | [Codeforces](https://codeforces.com/) | – | Coming soon |
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 
 > [!NOTE]
-> The site is an early preview. It shows 51 of the 1,377 solutions, and [one problem](https://ops-universe-hq.github.io/study-ops/#p-leetcode-longest-substring-without-repeating-characters) has its full walkthrough and code. The rest will follow once the importer is built.
+> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://ops-universe-hq.github.io/study-ops/#p-leetcode-longest-substring-without-repeating-characters) has a full walkthrough. Adding one is a great first contribution.
 
 ## Features
 
 - **Filters that narrow quickly:** platform, difficulty, topic, pattern, language and time complexity.
 - **Search from anywhere:** press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>⌘</kbd> <kbd>K</kbd> to find problems, topics and pages.
-- **Problem pages:** a short summary, the approach, a walkthrough, and code tabs for C++, Python, JavaScript (Node) and Java.
+- **Problem pages:** code tabs for C++, Python, JavaScript (Node), Java, SQL and Bash, with a summary and approach where someone has written them.
 - **Light, dark and system themes**, with layouts for phones, tablets and desktops.
 - **Accessible by default:** keyboard friendly, and animations respect reduced motion.
 
@@ -60,7 +72,7 @@ It began with one developer's 1,377 solved problems, spread across three platfor
 | | What | Status |
 | --- | --- | --- |
 | 🌐 | **Website:** browse, filter and read solutions | [Live](https://ops-universe-hq.github.io/study-ops/) |
-| 🔄 | **Chrome and Firefox sync plugin:** commits your accepted submissions to your own GitHub repository | Planned |
+| 🔄 | **Sync extension for Chrome, Firefox, Edge and Safari:** commits your accepted submissions to your own GitHub repository | Planned |
 | 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | Planned |
 | 🤖 | **AI assistant:** worked solutions to learn from, using your own API key (BYOK) and choice of model. It never submits answers for you | Planned |
 
@@ -68,34 +80,84 @@ Have an idea? [Open an issue](https://github.com/ops-universe-hq/study-ops/issue
 
 ## Run the website locally
 
-You need [Node.js](https://nodejs.org/) (deploys use version 24).
+**You need** [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 20 or later. Deploys use version 24. There are no accounts, keys or databases to set up.
+
+**1. Get the code and install it**
 
 ```bash
 git clone https://github.com/ops-universe-hq/study-ops.git
 cd study-ops/website
 npm install
+```
+
+**2. Start the site**
+
+```bash
 npm run dev
 ```
 
-Then open <http://localhost:5173/study-ops/>. `npm run build` type-checks the site and builds it into `website/dist/`. Changes to `website/` on `main` deploy to GitHub Pages automatically.
+**3. Open <http://localhost:5173/study-ops/>.** Keep the `/study-ops/` at the end, because the live site uses the same path. Edits to the site show up as you save.
+
+### Commands
+
+Run these inside `website/`:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the site with live reload |
+| `npm run data` | Reads `solutions/` again. Run it after editing a solution while the site is running |
+| `npm run typecheck` | Checks the types without building |
+| `npm run build` | Checks the types and builds the site into `website/dist/` |
+| `npm run preview` | Serves that build, to check it before a pull request |
+
+### If something goes wrong
+
+- **The page is blank or not found:** check that the address ends in `/study-ops/`.
+- **Port 5173 is busy:** Vite picks the next free port. Use the address it prints.
+- **"Problems in solutions/" appears:** a problem's `README.md` has a mistake in its details block. The message names the folder and what to fix.
+
+Changes to `website/` or `solutions/` deploy to the [live site](https://ops-universe-hq.github.io/study-ops/) when they reach `main`.
 
 ## Repository structure
 
 ```text
 study-ops/
-├── .github/          Issue and pull request templates, Pages deploy workflow
-├── docs/             Launch and growth plan, README images
-├── solutions/        One folder per problem (created by the first contribution)
-├── website/          The site: React, TypeScript and Vite
-│   ├── public/       Icons and the 404 page
+├── solutions/              The library: one folder per problem
+│   ├── leetcode/
+│   │   └── 0001-two-sum/
+│   │       ├── README.md   Title, link, difficulty, topics and write-up
+│   │       ├── solution.cpp
+│   │       ├── solution.py
+│   │       └── Solution.java
+│   ├── geeksforgeeks/
+│   └── hackerrank/
+├── website/                The site: React, TypeScript and Vite
+│   ├── public/             Icons and the 404 page
+│   ├── scripts/            Turns solutions/ into the site's data
 │   └── src/
-│       ├── components/
-│       ├── data/     Platforms and the 51-problem preview
-│       ├── lib/      Routing, filters and search
-│       └── pages/
+│       ├── components/     Header, search, filters, cards, code tabs
+│       ├── data/           Platforms, page text and search synonyms
+│       ├── lib/            Routing, filters, search and theme
+│       ├── pages/          One file per page
+│       └── styles.css      Colours for both themes, and all styles
+├── scripts/                Imports solutions from the original archives
+├── docs/                   Launch plan and README images
+├── .github/                Issue forms, pull request template, deploy workflow
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
+
+**Where to make a change:**
+
+| To | Go to |
+| --- | --- |
+| Add or fix a solution | `solutions/<platform>/<problem>/`, using the [contributing guide](CONTRIBUTING.md#folder-layout) |
+| Write a summary or approach | That problem's `README.md` |
+| Teach search another name for a problem | `website/src/data/synonyms.ts` |
+| Change a page | `website/src/pages/` |
+| Change colours or layout | `website/src/styles.css` |
+
+The site has no copy of its own to keep in step: it is built from `solutions/` each time. [`website/README.md`](website/README.md) explains how.
 
 ## Contributing
 

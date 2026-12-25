@@ -17,7 +17,7 @@ export default function Home({ filters, setFilters }: { filters: Filters; setFil
       <section className="band" id="solutions">
         <div className="wrap">
           <h2 tabIndex={-1}>Browse the solutions</h2>
-          <p className="lead section-lead">Narrow it down by platform, difficulty, topic and language, then open any card for the full write-up.</p>
+          <p className="lead section-lead">Narrow it down by platform, difficulty, topic and language, then open any card for the code.</p>
           <Explorer f={filters} set={setFilters} />
         </div>
       </section>
@@ -27,7 +27,7 @@ export default function Home({ filters, setFilters }: { filters: Filters; setFil
           <div className="three">
             <div><b>Website</b>Search and study every solution, with the approach, complexity and code side by side.<span className="state">You're looking at it</span></div>
             <div><b>Desktop app</b>The same library offline on macOS and Windows.<span className="state">Coming soon</span></div>
-            <div><b>Sync extensions</b>Chrome and Firefox extensions that commit your accepted submissions to your own GitHub repository.<span className="state">Coming soon</span></div>
+            <div><b>Sync extensions</b>Extensions for Chrome, Firefox, Edge and Safari that commit your accepted submissions to your own GitHub repository.<span className="state">Coming soon</span></div>
           </div>
         </div>
       </section>
