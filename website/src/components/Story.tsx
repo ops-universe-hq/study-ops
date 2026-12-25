@@ -13,9 +13,13 @@ const I = {
 };
 const Icon = ({ d }: { d: JSX.Element }) => <span className="ichip" aria-hidden="true"><svg viewBox="0 0 24 24">{d}</svg></span>;
 
-// The founder note, told as chapters. Every line comes from Ankit's own note.
+// Accepted solutions shown on Ankit's public profiles on 25 December 2026, rounded: LeetCode 1,718,
+// GeeksforGeeks 776, HackerRank 286, Codeforces 117, Codewars 0.
+const SOLVED = 2900;
+
+// The founder note, told as chapters, from Ankit's own note and profiles.
 const CHAPTERS = [
-  { k: 'The practice', t: 'About 1,400 problems solved', d: 'Over 14 years of building software, I solved problems on LeetCode, GeeksforGeeks and HackerRank, one after another.', icon: I.book },
+  { k: 'The practice', t: `About ${SOLVED.toLocaleString('en-US')} solutions accepted`, d: 'That\u2019s the count across my LeetCode, GeeksforGeeks, HackerRank, Codeforces and Codewars profiles. I\u2019ve built software for over 14 years.', icon: I.book },
   { k: 'The catch', t: 'Keeping track was the hard part', d: 'The solving was never the hardest part. My solutions sat in three repos, and the patterns I learned faded.', icon: I.lost },
   { k: 'The cycle', t: 'Every interview season, starting over', d: 'Each time a new round of interviews came up, it felt like learning everything again from scratch.', icon: I.layers },
   { k: 'The fix', t: 'The place I wish I\u2019d had', d: 'One hub for every platform, where you find a problem in seconds, understand the idea behind it, and see it solved in the language you think in.', icon: I.spark },
@@ -128,7 +132,7 @@ export default function Story() {
             <h2 id="founder-h">Why I built study-ops</h2>
             <ul className="facts" aria-label="At a glance">
               <li><b><CountUp id="fact-years" value={14} suffix="+" /></b><span>years building software</span></li>
-              <li><b><CountUp id="fact-solved" value={1400} prefix="~" /></b><span>problems solved</span></li>
+              <li><b><CountUp id="fact-solved" value={SOLVED} prefix="~" /></b><span>solutions accepted</span></li>
               <li><b><CountUp id="fact-repos" value={3} /></b><span>repos of solutions</span></li>
             </ul>
           </div>
