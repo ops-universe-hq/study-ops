@@ -29,7 +29,7 @@ export function useSearchHits(q: string, { filters, setFilters, close, pages = f
     const browse = (f: Partial<Filters>) => () => { close(); setFilters({ ...EMPTY, sort: filters.sort, ...f }); showSolutions(); };
     const { exact, close: near } = findProblems(s);
     const row = (kind: 'Problem' | 'Close match') => (p: Problem): Hit =>
-      ({ key: p.id, kind, label: p.title, problem: p, sub: `${platformName(p.platform)}${p.num ? ' · #' + p.num : ''} · ${p.pattern}`, go: open(p.id) });
+      ({ key: p.id, kind, label: p.title, problem: p, sub: `${platformName(p.platform)}${p.num ? ' · #' + p.num : ''}${p.pattern || p.topics[0] ? ' · ' + (p.pattern || p.topics[0]) : ''}`, go: open(p.id) });
     const pageHits = pages ? PAGES.filter(p => !s || nameMatches(p.label, s)).map<Hit>(p => ({ key: p.hash, kind: 'Page', label: p.label, sub: p.sub, go: open(p.hash) })) : [];
     const hits: Hit[] = exact.slice(0, s ? 6 : 5).map(row('Problem'));
     if (!exact.length) hits.push(...pageHits);
@@ -38,7 +38,7 @@ export function useSearchHits(q: string, { filters, setFilters, close, pages = f
     if (s) {
       hits.push(...TOPICS.filter(t => nameMatches(t, s)).slice(0, 3).map<Hit>(t => ({ key: 't-' + t, kind: 'Topic', label: t, sub: 'Show every problem with this topic', go: browse({ topics: [t] }) })));
       hits.push(...PATTERNS.filter(t => nameMatches(t, s) && !TOPICS.includes(t)).slice(0, 3).map<Hit>(t => ({ key: 'p-' + t, kind: 'Pattern', label: t, sub: 'Show every problem with this pattern', go: browse({ patterns: [t] }) })));
-      if (exact.length > 1) hits.push({ key: 'all', kind: 'All', label: `See all ${exact.length} results`, sub: 'Open them in the solution browser', go: browse({ q: s }) });
+      if (exact.length > 1) hits.push({ key: 'all', kind: 'All', label: `See all ${exact.length.toLocaleString()} results`, sub: 'Open them in the solution browser', go: browse({ q: s }) });
     }
     if (exact.length) hits.push(...pageHits);
     return { hits, count: exact.length };
@@ -61,7 +61,7 @@ export default function SearchResults({ id, hits, active, setActive }: { id: str
           onMouseMove={() => { if (n !== active) setActive(n); }} onMouseDown={e => e.preventDefault()} onClick={h.go}>
           <span className="hit-icon">{h.problem ? <PlatformIcon id={h.problem.platform} /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPHS[h.kind]} /></svg>}</span>
           <span className="hit-text"><b>{h.label}</b><small>{h.kind === 'Close match' ? 'Close match · ' : ''}{h.sub}</small></span>
-          {h.problem ? <span className={'diff ' + h.problem.diff.toLowerCase()}>{h.problem.diff}</span> : <span className="hit-kind">{h.kind === 'All' ? '' : h.kind}</span>}
+          {h.problem ? h.problem.diff && <span className={'diff ' + h.problem.diff.toLowerCase()}>{h.problem.diff}</span> : <span className="hit-kind">{h.kind === 'All' ? '' : h.kind}</span>}
         </li>
       ))}
     </ul>

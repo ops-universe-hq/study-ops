@@ -19,7 +19,8 @@ The site is served from `/study-ops/` (Vite's `base`), so the dev server runs at
 - `src/components/Hero.tsx` and `Story.tsx`: the platform-tile hero and the home page story.
 - `src/components/Explorer.tsx` and `Filters.tsx`: the solution browser with platform tabs, filters for difficulty, topic, pattern, language and time complexity, search and sort.
 - `src/pages/`: problem page, Downloads (OS-detected desktop builds, Chrome and Firefox sync extensions, AI assistant), Pricing and Contact.
-- `src/data/problems.ts`: a sample of 51 real solutions from leetcode-ops, geekforgeek-ops and hackerRank-ops. Difficulty and tags on the GeeksforGeeks and HackerRank entries are filled in by hand until an importer reads them from the repos.
+- `scripts/build-data.mjs`: reads `../solutions/` into `src/data/generated/problems.json` (the list and search) and `public/code/<id>.json` (code, loaded when a problem opens). It runs before `dev`, `build` and `typecheck`; run `npm run data` after editing a solution while the dev server is up. Both outputs are ignored by git.
+- `../scripts/import-solutions.mjs`: fills `../solutions/` from leetcode-ops, geekforgeek-ops and hackerRank-ops: `node scripts/import-solutions.mjs --from <folder holding all three>`. It takes titles, links, difficulty, tags and code, never problem statements, and leaves existing files alone. `scripts/import-overrides.json` holds the details those repos lack and maps renamed problems to one entry.
 - `src/data/synonyms.ts`: search synonyms ("dp" and "dynamic programming") and other names for a problem ("2 sum" for Two Sum).
 
 Routing uses the URL hash (`#downloads`, `#p-<id>`), so the site needs no server rewrites.

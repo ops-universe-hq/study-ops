@@ -2,9 +2,10 @@ import CodeTabs from '../components/CodeTabs';
 import PlatformIcon from '../components/PlatformIcon';
 import ProblemCard from '../components/ProblemCard';
 import { FEATURE } from '../data/problems';
-import { LANGS, PLATFORMS } from '../data/site';
+import { LANGS, PLATFORMS, REPO } from '../data/site';
 import type { Problem } from '../data/types';
 import { related } from '../lib/filters';
+import { useSolution } from '../lib/solution';
 
 // Window positions for the walkthrough example, computed rather than typed.
 function steps(s: string) {
@@ -17,24 +18,28 @@ function steps(s: string) {
 }
 
 export default function ProblemPage({ problem: p }: { problem: Problem | null }) {
+  const feat = p?.id === FEATURE.id;
+  const { file, failed, retry } = useSolution(feat ? undefined : p?.id);
   if (!p) return <main className="band wrap"><h1>Problem not found</h1><a href="#solutions">Back to solutions</a></main>;
   const pf = PLATFORMS.find(x => x.id === p.platform)!;
-  const feat = p.id === FEATURE.id;
+  const source = `${REPO}/tree/main/solutions/${p.platform === 'gfg' ? 'geeksforgeeks' : p.platform}/${p.folder}`;
   const rel = related(p);
   return (
     <main className="band">
       <div className="wrap">
         <p><a href="#solutions">Back to solutions</a></p>
-        <p className="meta"><span className="pname"><PlatformIcon id={pf.id} />{pf.name}</span>{p.num ? ` · #${p.num}` : ''} · <span className={'diff ' + p.diff.toLowerCase()}>{p.diff}</span></p>
+        <p className="meta"><span className="pname"><PlatformIcon id={pf.id} />{pf.name}</span>{p.num ? ` · #${p.num}` : ''}{p.diff && <> · <span className={'diff ' + p.diff.toLowerCase()}>{p.diff}</span></>}</p>
         <h1>{p.title}</h1>
-        <ul className="tags">{p.topics.map(t => <li key={t}>{t}</li>)}<li className="pat">{p.pattern}</li></ul>
+        <ul className="tags">{p.topics.map(t => <li key={t}>{t}</li>)}{p.pattern && <li className="pat">{p.pattern}</li>}</ul>
         <div className="ide">
           <div>
             <h2>The problem</h2>
-            <p>{p.summary}</p>
-            <p><a className="out" href={p.url}>Read the full problem statement on {pf.name}</a></p>
-            <p className="fine">Problem statements belong to {pf.name}, so study-ops links to them. The approach, explanation and code here are the project's own.</p>
-            <h2>Approach: {p.pattern.toLowerCase()}</h2>
+            {p.summary && <p>{p.summary}</p>}
+            {p.url
+              ? <p><a className="out" href={p.url}>Read the full problem statement on {pf.name}</a></p>
+              : <p>This one was solved before links were recorded. Look for its title on <a className="out" href={pf.home}>{pf.name}</a>.</p>}
+            <p className="fine">Problem statements belong to {pf.name}, so study-ops links to them instead of copying them.</p>
+            {(feat || file?.approach) && <h2>Approach{p.pattern && `: ${p.pattern.toLowerCase()}`}</h2>}
             {feat ? (
               <>
                 <ol>{FEATURE.approach.map((t, i) => <li key={i}>{t}</li>)}</ol>
@@ -54,8 +59,13 @@ export default function ProblemPage({ problem: p }: { problem: Problem | null })
               </>
             ) : (
               <>
-                <dl className="cx"><div><dt>Time</dt><dd>{p.time}</dd></div><div><dt>Solved in</dt><dd>{p.langs.map(l => LANGS[l]).join(', ')}</dd></div></dl>
-                <p className="fine">For now the full walkthrough and code tabs are filled in for one problem: <a href={'#' + FEATURE.id}>Longest Substring Without Repeating Characters</a>. The importer will load every write-up from the solution repos.</p>
+                {file?.approach?.split(/\n{2,}/).map((t, i) => <p key={i}>{t}</p>)}
+                <dl className="cx">
+                  {p.time && <div><dt>Time</dt><dd>{p.time}</dd></div>}
+                  {file?.space && <div><dt>Space</dt><dd>{file.space}</dd></div>}
+                  {p.langs.length > 0 && <div><dt>Solved in</dt><dd>{p.langs.map(l => LANGS[l]).join(', ')}</dd></div>}
+                </dl>
+                {file && !file.approach && <p className="fine">Nobody has written up the approach yet. <a href={source}>Add one on GitHub</a>.</p>}
               </>
             )}
           </div>
@@ -67,11 +77,18 @@ export default function ProblemPage({ problem: p }: { problem: Problem | null })
                 <p className="fine">The C++ is the accepted solution in leetcode-ops. The other languages follow the same approach.</p>
               </>
             ) : (
-              <><h2>Related problems</h2><div className="grid">{rel.map(r => <ProblemCard key={r.id} p={r} />)}</div></>
+              <>
+                <h2>Solution</h2>
+                {p.wanted ? <p>Not solved yet. <a href={source}>Add a solution on GitHub</a>.</p>
+                  : file ? <CodeTabs key={p.id} code={file.code} />
+                  : failed ? <p role="alert">The code didn't load. <button type="button" className="btn ghost" onClick={retry}>Try again</button> or <a href={source}>open it on GitHub</a>.</p>
+                  : <div className="code code-wait" role="status"><span className="sr">Loading the solution</span></div>}
+                {!p.wanted && file && <p className="fine"><a href={source}>View or improve this solution on GitHub</a></p>}
+              </>
             )}
           </div>
         </div>
-        {feat && <><h2 className="gap">Related problems</h2><div className="grid">{rel.map(r => <ProblemCard key={r.id} p={r} />)}</div></>}
+        {rel.length > 0 && <><h2 className="gap">Related problems</h2><div className="grid">{rel.map(r => <ProblemCard key={r.id} p={r} />)}</div></>}
       </div>
     </main>
   );

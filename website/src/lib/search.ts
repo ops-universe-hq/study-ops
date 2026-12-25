@@ -31,7 +31,7 @@ const entry = (names: string[], tags: string[] = [], summary = '', num = '') => 
   text: summary ? [summary, ...synonymsOf([summary])].map(phrase) : [],
 });
 type Entry = ReturnType<typeof entry>;
-const INDEX = PROBLEMS.map(p => ({ p, e: entry([p.title, ...(ALIASES[p.id] ?? [])], [p.pattern, ...p.topics, platformName(p.platform)], p.summary, String(p.num ?? '')) }));
+const INDEX = PROBLEMS.map(p => ({ p, e: entry([p.title, ...(ALIASES[p.id] ?? [])], [p.pattern, ...p.topics, platformName(p.platform)].filter(Boolean), p.summary, String(p.num ?? '')) }));
 
 const singular = (t: string) => (t.length > 3 && t.endsWith('s') ? t.slice(0, -1) : t);
 // In names and tags, words of four letters or more match anywhere ("array" finds "subarray").

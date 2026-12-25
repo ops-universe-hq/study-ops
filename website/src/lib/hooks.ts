@@ -90,7 +90,12 @@ export function useOS() {
   }, []);
   return { os, arch };
 }
-export const browserName = () => (/Firefox\//.test(navigator.userAgent) ? 'firefox' : /Chrome\//.test(navigator.userAgent) ? 'chrome' : null);
+// Edge and Chrome both say Chrome, and all of them say Safari, so the order matters. Phones are left out.
+export const browserName = () => {
+  const ua = navigator.userAgent;
+  if (/Mobile|Android|iPhone|iPad/.test(ua)) return null;
+  return /Firefox\//.test(ua) ? 'firefox' : /Edg\//.test(ua) ? 'edge' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : null;
+};
 
 export function copyText(text: string, done: () => void) {
   navigator.clipboard?.writeText(text).then(done, () => {});
