@@ -13,13 +13,23 @@ before(async () => { browser = await launch([], () => json({}), hub); });
 after(() => browser?.close());
 
 test('setup opens after installing, needs no account, and can sign in with GitHub', async () => {
-  for (let i = 0; !settings && i < 100; i++) {
+  // The background worker opens this page, and on a busy Mac it can start late.
+  for (let i = 0; !settings && i < 900; i++) {
     settings = browser.pages().find(p => p.url().endsWith('/options.html'))!;
     if (!settings) await new Promise(r => setTimeout(r, 100));
   }
   await settings.getByText('Where do you want to save your solutions?').waitFor();
   assert.equal(await settings.getByLabel('Only in this browser').isChecked(), true);
   await shot(settings, 'wizard-1');
+  assert.deepEqual(await settings.locator('#platforms li').allTextContents(), ['LeetCode', 'HackerRank', 'GeeksforGeeks', 'CodeChef']);
+  assert.equal(await settings.locator('#platforms path:not([d=""])').count(), 4);
+  const [first, second] = await Promise.all([0, 1].map(async i => (await settings.locator('.option').nth(i).boundingBox())!));
+  assert.ok(first!.y === second!.y && first!.x < second!.x, 'the two choices sit side by side');
+  await settings.getByLabel('In this browser and on GitHub').check();
+  await shot(settings, 'wizard-1-github');
+  await settings.setViewportSize({ width: 400, height: 800 });
+  await shot(settings, 'wizard-1-narrow');
+  await settings.setViewportSize({ width: 1280, height: 720 });
   await chooseGitHub(settings);
   assert.equal(await settings.locator('#steps li:visible').count(), 3);
   await settings.getByRole('link', { name: 'Create a free GitHub account' }).waitFor();

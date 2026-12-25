@@ -2,6 +2,7 @@ import { GitHubError, type Repo } from '../github/api.ts';
 import { connectWithToken, currentToken, finishDeviceFlow, startDeviceFlow } from '../github/auth.ts';
 import { createRepo, listRepos, newRepoUrl } from '../github/repos.ts';
 import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
+import { LOGOS } from '../platforms/logos.ts';
 import { load, save } from '../storage.ts';
 import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
@@ -268,6 +269,19 @@ function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLA
 }
 const rows = PLATFORMS.map(repoRow);
 $('repos').append(...rows.map(r => r.row));
+
+$('platforms').append(...PLATFORMS.map(({ id, name }) => {
+  const item = Object.assign(document.createElement('li'), { textContent: name });
+  const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  logo.setAttribute('viewBox', '0 0 24 24');
+  logo.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', LOGOS[id] ?? '');
+  logo.append(path);
+  item.dataset.platform = id;
+  item.prepend(logo);
+  return item;
+}));
 
 $('sites').append(...PLATFORMS.map(p =>
   Object.assign(document.createElement('a'), { href: p.start, target: '_blank', rel: 'noopener', textContent: p.name })));

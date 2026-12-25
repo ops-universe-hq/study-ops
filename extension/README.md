@@ -54,4 +54,4 @@ The browser test needs Chromium once: `npx playwright-core install chromium`.
 
 ## Add a platform
 
-Write a `Detector` in `src/platforms/`, add its folder rule to `src/layout.ts`, start it in `src/content.ts`, and add the site to `src/platforms/index.ts` and `scripts/manifest.mjs`.
+Write a `Detector` in `src/platforms/`, add its folder rule to `src/layout.ts`, start it in `src/content.ts`, and add the site to `src/platforms/index.ts` and `scripts/manifest.mjs`. Its logo goes in `src/platforms/logos.ts`, with a colour in `src/pages/page.css`.
