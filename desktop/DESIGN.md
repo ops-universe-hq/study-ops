@@ -1,6 +1,6 @@
 # Desktop design direction
 
-**Status: proposed.** The current window is a plain wrapper around the website's components, there to prove the app runs. The screens below are not built yet.
+**Status: approved.** Steps 1 and 2 of the build order are built: the three panes, the command palette and the shortcut sheet. Saved problems and the assistant are not built yet.
 
 ## What the research showed
 
@@ -24,14 +24,15 @@ The solution is the brightest thing on screen. Everything else steps back.
 ```
 ┌───────────────┬──────────────────────┬────────────────────────────────┐
 │ ● ● ●         │  Search or jump  ⌘K  │                                │
-│ Library       │ 49 problems   Filter │ LeetCode #3 · Medium           │
-│ Saved         │                      │ Longest Substring Without…     │
-│ Assistant     │ ▌#3 Longest Substr…  │ [Approach] [Walkthrough]       │
-│               │   Medium      O(n)   │                                │
-│ PLATFORMS     │  #7 Reverse Integer  │ C++  Python  JS  Java    Copy  │
-│ LeetCode   18 │   Medium  O(log n)   │  1  class Solution {           │
-│ Geeks…     17 │  #9 Palindrome Num…  │  2  public:                    │
-│ HackerRank 14 │   Easy    O(log n)   │  3    int lengthOf…            │
+│ Platforms     │  Filter this list  / │ LeetCode #3                    │
+│ LeetCode   18 │ 49 problems          │ Longest Substring Without…     │
+│ Geeks…     17 │                      │ Medium  Sliding window         │
+│ HackerRank 14 │ ▌Longest Substr…  #3 │                                │
+│ Difficulty    │ ▌Medium         O(n) │ Approach                       │
+│ Easy       12 │  Reverse Integer  #7 │ 1. Keep a window of…           │
+│ Medium     24 │  Medium     O(log n) │                                │
+│ Topic         │  Palindrome Num…  #9 │ C++  Python  JS  Java    Copy  │
+│ Arrays     12 │  Easy       O(log n) │ class Solution {               │
 ├───────────────┴──────────────────────┴────────────────────────────────┤
 │ ↑↓ Move   ↵ Read   / Search   C Copy code   ? All shortcuts           │
 └───────────────────────────────────────────────────────────────────────┘
@@ -39,7 +40,8 @@ The solution is the brightest thing on screen. Everything else steps back.
 
 - **Hierarchy:** where am I (sidebar), what can I pick (list), what am I reading (reader). Below 1,000 px the sidebar collapses; below 800 px the list and reader take turns.
 - **List rows, not cards:** many more problems per screen than the website grid, and easy to walk with arrow keys.
-- **Reader:** approach first, code beside it when there is room.
+- **Filters live in the sidebar**, each with a count, and in the palette. Saved and Assistant join the sidebar when they exist, so nothing there leads nowhere.
+- **Reader:** approach first, then code, then the walkthrough. In a wide window the code sits beside the approach.
 
 ## Keyboard
 
@@ -47,8 +49,9 @@ The solution is the brightest thing on screen. Everything else steps back.
 | --- | --- |
 | ⌘K | Palette: problems, filters, themes and actions |
 | ↑ ↓ or J K | Move through the list, with the reader following |
+| Home, End | First or last problem |
 | Enter, Esc | Move into the reader, back to the list |
-| / | Search the list |
+| / or ⌘F | Filter the list |
 | 1 to 4 | Switch solution language |
 | C | Copy the code |
 | ⌘B | Show or hide the sidebar |
@@ -58,14 +61,14 @@ Single-letter keys are off while typing. Everything also works with a mouse and 
 
 ## Colour, type and motion
 
-- **Colour:** the website's tokens for both themes, with no desktop-only colours. The violet to cyan gradient is kept for the logo and one primary action per screen. Violet marks selection, cyan marks focus, and green, amber and red only ever mean difficulty.
+- **Colour:** the website's tokens for both themes, with no desktop-only colours. The violet to cyan gradient is kept for the logo and the theme switch. Violet marks selection, cyan marks focus, and green, amber and red only ever mean difficulty.
 - **Type:** Geist at 13 px for lists and 15 px for reading. Geist Mono for code, numbers and complexity.
 - **Motion:** 120 to 200 ms, only fades and small moves. Moving with the keyboard is instant, with no animation to wait for. The system's reduced-motion setting turns it all off.
 
 ## Build order
 
-1. Three-pane layout, keyboard list and reader
-2. Command palette and shortcut sheet
+1. Three-pane layout, keyboard list and reader (done)
+2. Command palette and shortcut sheet (done)
 3. Saved problems, stored on the computer
 4. Assistant screen, after the plan questions in [PLAN.md](PLAN.md) are answered
 

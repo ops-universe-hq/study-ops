@@ -1,6 +1,6 @@
 # study-ops desktop
 
-The study-ops desktop app for macOS and Windows: Rust and Tauri 2, sharing its interface with `website/`. See [PLAN.md](PLAN.md) for scope, builds and signing.
+The study-ops desktop app for macOS and Windows: Rust and Tauri 2, sharing its interface with `website/`. See [PLAN.md](PLAN.md) for scope, builds and signing, and [DESIGN.md](DESIGN.md) for how it should look and behave.
 
 ## Run it
 
@@ -13,6 +13,8 @@ npm run app        # opens the app window with live reload
 ```
 
 `website/` does not need its own install: shared code uses the packages installed here.
+
+Test interface changes in the app window, not only a browser: macOS uses WebKit and Windows uses WebView2, and they lay some things out differently.
 
 ## Check and build
 

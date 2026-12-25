@@ -16,7 +16,7 @@ We use the stable 2.x line. Tauri 3 is still in alpha.
 
 | Stage | Scope |
 | --- | --- |
-| **1. Library (this scaffold)** | Browse, search, filter and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
+| **1. Library (built)** | Browse, search, filter and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
 | 2. Full library | Load the write-ups the importer produces, and refresh them without an app update |
 | 3. AI assistant (paid) | Bring your own key and pick a model. The key lives in macOS Keychain or Windows Credential Manager, and calls to the provider go through Rust so the key never reaches the page. It shows solutions and **never submits** |
 | 4. Updates | Signed in-app updates |
@@ -28,14 +28,14 @@ GitHub sync stays in the browser extensions, because that is where submissions h
 ```
 website/src/          data, search, filters, theme, components, styles.css
       ^ imported as @site
-desktop/src/          window shell: title bar, routing, website links
+desktop/src/          the three panes, command palette, shortcuts, website links
 desktop/src-tauri/    Rust core, the same source for all three targets
   tauri.conf.json           shared settings
   tauri.macos.conf.json     macOS packaging only
   tauri.windows.conf.json   Windows packaging only
 ```
 
-- **Design:** the app imports the website's `styles.css` and components, so a colour or card change reaches both. `desktop/src/desktop.css` holds only the window shell.
+- **Design:** the app imports the website's `styles.css` and components, so a colour or card change reaches both. `desktop/src/desktop.css` holds only the app's own layout.
 - **Rust:** no per-OS modules today. The one platform attribute is in `main.rs`, which stops Windows opening a console window. If OS-specific Rust is ever needed it goes in a single `platform` module, never inline.
 - **Boundary:** the desktop app never edits `website/`. If the website moves a file the app imports, `npm run typecheck` here fails. When both settle, the shared parts can move to their own package.
 
