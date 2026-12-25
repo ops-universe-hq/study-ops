@@ -1,54 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { PROBLEMS } from '../data/problems';
-import type { Problem } from '../data/types';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-// Hash routes: #downloads, #pricing, #contact and #p-<id> are pages; any other hash is a spot on the home page.
-const VIEWS = ['downloads', 'pricing', 'contact', 'submit'] as const;
-export type Route =
-  | { view: 'home'; anchor: string }
-  | { view: (typeof VIEWS)[number] }
-  | { view: 'problem'; problem: Problem | null };
-
-const isPage = (h: string) => !h || h.startsWith('p-') || (VIEWS as readonly string[]).includes(h);
-
-export function useRoute(): Route {
-  const [h, setH] = useState(() => location.hash.slice(1));
-  // The browser looks for #solutions before React has drawn it, so go to the spot once the page has
-  // loaded and its fonts have settled the layout. On a refresh or Back, a restored position wins.
-  useEffect(() => {
-    const first = location.hash.slice(1);
-    const spot = isPage(first) ? null : document.getElementById(first);
-    if (!spot) return;
-    const go = () => spot.scrollIntoView({ behavior: 'instant' });
-    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    const fresh = !nav || nav.type === 'navigate';
-    if (fresh) go();
-    let live = true;
-    const stop = () => { live = false; };
-    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-    moves.forEach(m => addEventListener(m, stop, { once: true, passive: true }));
-    const loaded = new Promise<void>(r => (document.readyState === 'complete' ? r() : addEventListener('load', () => r(), { once: true })));
-    Promise.all([loaded, document.fonts.ready]).then(() => setTimeout(() => {
-      if (live && (fresh || scrollY === 0)) go();
-      stop();
-    }, 50));
-    return () => { stop(); moves.forEach(m => removeEventListener(m, stop)); };
-  }, []);
-  useEffect(() => {
-    const on = () => {
-      const n = location.hash.slice(1);
-      setH(n);
-      if (isPage(n)) window.scrollTo(0, 0);
-      else setTimeout(() => document.getElementById(n)?.scrollIntoView(), 0);
-    };
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
-  }, []);
-  if (h.startsWith('p-')) return { view: 'problem', problem: PROBLEMS.find(p => p.id === h) ?? null };
-  if ((VIEWS as readonly string[]).includes(h)) return { view: h as (typeof VIEWS)[number] };
-  if (h === 'faq') return { view: 'pricing' }; // the questions sit on the pricing page
-  return { view: 'home', anchor: h };
-}
+// False in the built HTML and while React takes that HTML over, then true. For anything that depends on the
+// visitor's device, so the first render matches the HTML.
+const never = () => () => {};
+export const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 const store = {
@@ -57,8 +12,9 @@ const store = {
 };
 // Light, dark, or follow the operating system; the resolved colours go on <html data-mode>.
 export function useTheme(): [ThemeMode, (m: ThemeMode) => void] {
-  const [mode, setMode] = useState<ThemeMode>(store.get);
+  const [mode, setMode] = useState<ThemeMode | null>(null); // null until the saved choice is read
   useEffect(() => {
+    if (!mode) return setMode(store.get());
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const dark = mode === 'dark' || (mode === 'system' && mq.matches);
@@ -69,14 +25,15 @@ export function useTheme(): [ThemeMode, (m: ThemeMode) => void] {
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, [mode]);
-  return [mode, setMode];
+  return [mode ?? 'system', setMode];
 }
 
 type UAData = { platform?: string; getHighEntropyValues?: (h: string[]) => Promise<{ architecture?: string }> };
 // Which desktop build to offer first. Apple silicon vs Intel is only knowable in Chromium browsers.
 export function useOS() {
-  const uad = (navigator as Navigator & { userAgentData?: UAData }).userAgentData;
-  const ua = navigator.userAgent, plat = uad?.platform || navigator.platform || '';
+  const here = useInBrowser();
+  const uad = !here ? undefined : (navigator as Navigator & { userAgentData?: UAData }).userAgentData;
+  const ua = here ? navigator.userAgent : '', plat = here ? uad?.platform || navigator.platform || '' : '';
   const os = /mac/i.test(plat) || (/Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua)) ? 'mac'
     : /win/i.test(plat) || /Windows/.test(ua) ? 'windows'
     : /iPhone|iPad|Android/.test(ua) ? 'mobile'
@@ -87,7 +44,7 @@ export function useOS() {
       v => setArch(v.architecture === 'arm' ? 'arm' : v.architecture === 'x86' ? 'intel' : null),
       () => {},
     );
-  }, []);
+  }, [uad]);
   return { os, arch };
 }
 // Edge and Chrome both say Chrome, and all of them say Safari, so the order matters. Phones are left out.

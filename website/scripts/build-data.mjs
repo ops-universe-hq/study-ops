@@ -15,7 +15,8 @@ const ORIGINS = ['manual', 'automation', 'contributor', 'generated', 'unknown'];
 // Text that only appears in a pasted problem statement.
 const STATEMENT = /<\/?(p|pre|strong|code|ul|li)\b|&nbsp;|\bExample \d+:|\bConstraints:|Problem Description/i;
 const API_LANGS = { cpp: 'cpp', py: 'python', js: 'javascript', java: 'java', sql: 'sql', sh: 'bash' };
-const LIVE = 'https://ops-universe-hq.github.io/study-ops', REPO = 'https://github.com/ops-universe-hq/study-ops';
+const REPO = 'https://github.com/ops-universe-hq/study-ops';
+const LIVE = JSON.parse(readFileSync(join(SITE, 'src/data/live.json'), 'utf8')).url;
 const list = dir => readdirSync(dir).filter(f => f !== '.DS_Store').sort();
 const errors = [], urls = new Map();
 
@@ -82,14 +83,14 @@ for (const [dir, platform] of Object.entries(PLATFORM)) {
     pages.set(id, { solutions: solved, approach: r.approach, complexity: r.complexity, space: r.space });
     // Same order as Row in src/data/problems.ts. A LeetCode link follows from the id.
     const url = r.url === `https://leetcode.com/problems/${id.slice(11)}/` ? 1 : r.url ?? 0;
-    rows.push([id, r.number ? +r.number : null, r.title, 'EMH'.indexOf((r.difficulty ?? '-')[0]), r.topics ?? [], r.pattern ?? '', langs, r.time ?? '', r.summary ?? '', url, slug]);
+    rows.push([id, r.number ? +r.number : null, r.title, 'EMH'.indexOf((r.difficulty ?? '-')[0]), r.topics ?? [], r.pattern ?? '', langs, r.time ?? '', r.summary ?? '', url, slug, r.summary || r.approach ? 1 : 0]);
     // Every field is always there: null when not known, so the two kinds of API file never differ in shape.
     api.push({
       about: {
         id: `${dir}-${id.slice(platform.length + 3)}`, platform: dir, number: r.number ? +r.number : null, title: r.title,
         difficulty: r.difficulty ?? null, topics: r.topics ?? [], pattern: r.pattern || null, summary: r.summary || null,
         time: r.time || null, space: r.space || null, languages: langs.map(l => API_LANGS[l]), wanted: !langs.length,
-        problemUrl: r.url || null, pageUrl: `${LIVE}/#${id}`, sourceUrl: `${REPO}/tree/main/${where}`,
+        problemUrl: r.url || null, pageUrl: `${LIVE}problems/${dir}/${id.slice(platform.length + 3)}/`, sourceUrl: `${REPO}/tree/main/${where}`,
       },
       approach: r.approach ?? null,
       solutions: solved.map(s => ({ language: API_LANGS[s.lang], code: s.code, origin: s.origin ?? 'unknown' })),

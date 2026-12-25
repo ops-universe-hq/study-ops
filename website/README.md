@@ -11,7 +11,7 @@ npm run dev      # local dev server
 npm run build    # type-check and build to dist/
 ```
 
-The site is served from `/study-ops/` (Vite's `base`), so the dev server runs at http://localhost:5173/study-ops/. Pushing to `main` deploys it to GitHub Pages.
+The site is served from `/study-ops/` (from `src/data/live.json`), so the dev server runs at http://localhost:5173/study-ops/. Pushing to `main` deploys it to GitHub Pages.
 
 ## What's here
 
@@ -23,7 +23,14 @@ The site is served from `/study-ops/` (Vite's `base`), so the dev server runs at
 - `../scripts/import-solutions.mjs`: fills `../solutions/` from leetcode-ops, geekforgeek-ops and hackerRank-ops: `node scripts/import-solutions.mjs --from <folder holding all three>`. It takes titles, links, difficulty, tags and code, never problem statements, and leaves existing files alone. Other Python versions of a problem go into its `alternates/` folder. It needs `python3`, to tell whether two files are the same solution. `scripts/import-overrides.json` holds the details those repos lack and maps renamed problems to one entry.
 - `src/data/synonyms.ts`: search synonyms ("dp" and "dynamic programming") and other names for a problem ("2 sum" for Two Sum).
 
-Routing uses the URL hash (`#downloads`, `#p-<id>`), so the site needs no server rewrites.
+## Pages and search engines
+
+Every page has its own address (`/pricing/`, `/problems/leetcode/two-sum/`, `/topics/sliding-window/`), listed in `src/lib/routes.ts`. `npm run build` ends with `scripts/prerender.mjs`, which writes each one to `dist/` as finished HTML, plus `404.html` and `sitemap.xml`. React then takes the page over, so the first render must not depend on the visitor's device: use `useInBrowser()` for that.
+
+- Titles, descriptions and which pages search engines may list are in `src/lib/seo.ts`. A problem is listed once it has a summary or an approach; the rest are `noindex` until someone writes one.
+- `src/data/live.json` holds the site's address. A custom domain is changed there.
+- Old addresses (`#pricing`, `#p-leetcode-two-sum`) are sent on by the script at the top of `index.html`.
+- `npm run preview` serves the built pages. `npm run dev` renders in the browser only.
 
 ## Not wired up yet
 

@@ -1,10 +1,11 @@
 import { LANGS, platformName } from '../data/site';
 import type { Problem } from '../data/types';
+import { problemPath, to } from '../lib/url';
 import PlatformIcon from './PlatformIcon';
 
 export default function ProblemCard({ p }: { p: Problem }) {
   return (
-    <a className="card" href={'#' + p.id}>
+    <a className="card" href={to(problemPath(p))}>
       <div className="card-top">
         <span className="pname"><PlatformIcon id={p.platform} />{platformName(p.platform)}{p.num ? ` · #${p.num}` : ''}</span>
         {p.time && <span className="cx-chip">{p.time}</span>}

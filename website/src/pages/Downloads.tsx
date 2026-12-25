@@ -2,13 +2,14 @@ import AppIcon from '../components/AppIcon';
 import AppPreview from '../components/AppPreview';
 import Machine from '../components/Machine';
 import { AI_POINTS, BROWSERS, REPO, SYNC_STEPS, SYSTEMS, TOTAL } from '../data/site';
-import { browserName, useOS } from '../lib/hooks';
+import { browserName, useInBrowser, useOS } from '../lib/hooks';
+import { to } from '../lib/url';
 
 const SOON = 'Coming soon';
 
 export default function Downloads() {
   const { os, arch } = useOS();
-  const br = browserName();
+  const br = useInBrowser() ? browserName() : null;
   const system = SYSTEMS.find(s => s.id === os);
   // Safari and Firefox don't say which chip a Mac has, so nothing is marked there.
   const mine = os === 'windows' ? 'win-exe' : os === 'mac' && arch ? `mac-${arch}` : null;
@@ -19,7 +20,7 @@ export default function Downloads() {
         <p className="lead">The study-ops desktop app for macOS and Windows. Search, read and save solutions offline. It launches as a free beta.</p>
         <div className="dl-cta">
           {system && <button type="button" className="btn primary btn-lg" disabled><AppIcon id={system.id} />{system.name} app: coming soon</button>}
-          <a className={'btn btn-lg ' + (system ? 'ghost' : 'primary')} href="#solutions">Browse {TOTAL.toLocaleString()} solutions on the web</a>
+          <a className={'btn btn-lg ' + (system ? 'ghost' : 'primary')} href={to('#solutions')}>Browse {TOTAL.toLocaleString('en-US')} solutions on the web</a>
         </div>
         <p className="fine">{system ? <>Not ready to download yet. <a href={REPO}>Follow progress on GitHub</a>.</> : <>The app is for Mac and Windows computers and isn't out yet. <a href={REPO}>Follow progress on GitHub</a>.</>}</p>
         <div className="dl-stage"><AppPreview windows={os === 'windows'} /></div>
@@ -89,7 +90,7 @@ export default function Downloads() {
           <h2>AI assistant</h2>
           <p className="lead">Helps you solve problems with AI, using your own API key.</p>
           <p className="dl-price">Included in Pro and Teams</p>
-          <a className="btn ghost" href="#pricing">See the plans</a>
+          <a className="btn ghost" href={to('pricing/')}>See the plans</a>
           <p className="fine">Made for practice and learning. Many platforms do not allow AI help during rated contests, so it is not meant for live contests.</p>
         </div>
         <dl>{AI_POINTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>

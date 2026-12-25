@@ -2,12 +2,13 @@
 import raw from './generated/problems.json';
 import type { Difficulty, Feature, Lang, PlatformId, Problem } from './types';
 
-type Row = [id: string, num: number | null, title: string, diff: number, topics: string[], pattern: string, langs: Lang[], time: string, summary: string, url: string | 0 | 1, folder: string];
+type Row = [id: string, num: number | null, title: string, diff: number, topics: string[], pattern: string, langs: Lang[], time: string, summary: string, url: string | 0 | 1, folder: string, explained: 0 | 1];
 const DIFF: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 
-export const PROBLEMS: Problem[] = (raw as unknown as Row[]).map(([id, num, title, diff, topics, pattern, langs, time, summary, url, folder]) => ({
+export const PROBLEMS: Problem[] = (raw as unknown as Row[]).map(([id, num, title, diff, topics, pattern, langs, time, summary, url, folder, explained]) => ({
   id, platform: id.split('-')[1] as PlatformId, num, title, diff: DIFF[diff], topics, pattern, langs, time, summary, folder,
   url: url === 1 ? `https://leetcode.com/problems/${id.slice(11)}/` : url || undefined,
+  explained: !!explained,
   wanted: !langs.length,
 }));
 

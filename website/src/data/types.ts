@@ -23,6 +23,8 @@ export interface Problem {
   url?: string;
   /** Folder name inside solutions/<platform>/. */
   folder: string;
+  /** Has a summary or an approach in our own words. Only these pages are offered to search engines. */
+  explained: boolean;
   /** Submitted without a solution, waiting for someone to solve it. */
   wanted?: boolean;
 }
