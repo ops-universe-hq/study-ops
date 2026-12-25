@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Problem } from '@site/data/types';
-import { EMPTY, applyFilters, type Filters } from '@site/lib/filters';
+import { EMPTY, applyFilters, countFiltered, type Filters } from '@site/lib/filters';
 import { useTheme } from '@site/lib/hooks';
 import type { Context } from './commands';
 import Connections from './Connections';
@@ -42,7 +42,16 @@ export default function App() {
   const [message, setMessage] = useState<Message | null>(null);
   const [savedIds, setSaved] = useSaved(text => setMessage({ text }));
   const find = (f: Filters) => applyFilters(f).filter(p => !savedOnly || savedIds.has(p.id));
-  const count = (f: Filters) => find(f).length;
+  // The sidebar shows one count per filter, so each is worked out once, not on every key press.
+  const count = useMemo(() => {
+    const known = new Map<string, number>();
+    return (f: Filters) => {
+      const key = JSON.stringify({ ...f, sort: 0 });
+      const n = known.get(key) ?? (savedOnly ? find(f).length : countFiltered(f));
+      known.set(key, n);
+      return n;
+    };
+  }, [savedOnly, savedIds]);
   const savedCount = useMemo(() => applyFilters(EMPTY).filter(p => savedIds.has(p.id)).length, [savedIds]);
   const problems = useMemo(() => find(filters), [filters, savedOnly, savedIds]);
   const current = problems.find(p => p.id === picked?.id) ?? problems[0];
@@ -157,7 +166,6 @@ export default function App() {
   const context: Context = {
     filters, setFilters, count, savedOnly, setSavedOnly, savedCount, toggleSaved, current,
     assistant, toggleAssistant, showConnections: () => setSheet('connections'),
-   
     isSaved: !!current && savedIds.has(current.id),
     theme, setTheme, open, copy, focusSearch, toggleSidebar,
     canCopy: !assistant && hasSolution(current), showHelp: () => setSheet('help'),

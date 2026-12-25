@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { Chips, EmptyState, SortSelect } from '@site/components/Filters';
 import PlatformIcon from '@site/components/PlatformIcon';
 import { platformName } from '@site/data/site';
@@ -6,6 +6,10 @@ import type { Problem } from '@site/data/types';
 import { EMPTY, type Filters } from '@site/lib/filters';
 import Icon from './Icon';
 import { shortcut } from './platform';
+
+/** Every row is this tall (`.row-item` in desktop.css), so only those near the visible part are drawn. */
+const ROW = 54;
+const SPARE = 8;
 
 interface Props {
   problems: Problem[];
@@ -35,9 +39,26 @@ function NoSaved({ any, onClear, onShowAll }: { any: boolean; onClear: () => voi
 }
 
 export default function ProblemList({ problems, current, filters, setFilters, savedIds, savedOnly, onShowAll, onPick, onPalette, onSidebar, sidebarOpen, listRef, searchRef }: Props) {
+  const [view, setView] = useState({ top: 0, height: 900 });
+  const measure = () => {
+    const el = listRef.current;
+    if (el) setView(v => (v.top === el.scrollTop && v.height === el.clientHeight ? v : { top: el.scrollTop, height: el.clientHeight }));
+  };
+  const at = current ? problems.indexOf(current) : -1;
+  // Before drawing, so the chosen row is always there for the keyboard and screen readers.
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el || at < 0) return;
+    if (at * ROW < el.scrollTop) el.scrollTop = at * ROW;
+    else if ((at + 1) * ROW > el.scrollTop + el.clientHeight) el.scrollTop = (at + 1) * ROW - el.clientHeight;
+    measure();
+  }, [at, problems]);
   useEffect(() => {
-    if (current) document.getElementById(`row-${current.id}`)?.scrollIntoView({ block: 'nearest' });
-  }, [current]);
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }, []);
+  const first = Math.max(0, Math.floor(view.top / ROW) - SPARE);
+  const shown = problems.slice(first, Math.ceil((view.top + view.height) / ROW) + SPARE);
 
   return (
     <section className="list" aria-label="Problems">
@@ -60,20 +81,22 @@ export default function ProblemList({ problems, current, filters, setFilters, sa
         <Chips f={filters} set={setFilters} n={problems.length} />
       </div>
       {problems.length === 0 ? (savedOnly ? <NoSaved any={savedIds.size > 0} onClear={() => setFilters(EMPTY)} onShowAll={onShowAll} /> : <EmptyState f={filters} set={setFilters} />) : (
-        <div ref={listRef} className="rows" role="listbox" tabIndex={0} aria-label="Problems"
+        <div ref={listRef} className="rows" role="listbox" tabIndex={0} aria-label="Problems" onScroll={measure}
           aria-activedescendant={current && `row-${current.id}`}>
-          {problems.map(p => (
-            <div key={p.id} id={`row-${p.id}`} className="row-item" role="option" aria-selected={p === current} onClick={() => onPick(p)}>
+          <div role="presentation" style={{ height: problems.length * ROW, paddingTop: first * ROW }}>
+          {shown.map((p, i) => (
+            <div key={p.id} id={`row-${p.id}`} className="row-item" role="option" aria-selected={p === current} aria-posinset={first + i + 1} aria-setsize={problems.length} onClick={() => onPick(p)}>
               <PlatformIcon id={p.platform} />
               <span className="sr">{platformName(p.platform)}</span>
               <span className="row-title">{p.title}</span>
               <span className="row-num">{savedIds.has(p.id) && <><Icon name="bookmark" /><span className="sr">Saved</span></>}{p.num ? `#${p.num}` : ''}</span>
               <span className="row-meta">
-                <span className={'dot ' + p.diff.toLowerCase()} />{p.diff}<span className="row-topic">{p.topics.join(', ')}</span>
+                {p.diff && <span className="row-diff"><span className={'dot ' + p.diff.toLowerCase()} />{p.diff}</span>}<span className="row-topic">{p.topics.join(', ')}</span>
               </span>
               <span className="row-time">{p.time}</span>
             </div>
           ))}
+          </div>
         </div>
       )}
     </section>

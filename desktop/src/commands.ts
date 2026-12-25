@@ -52,7 +52,7 @@ function actions(c: Context): Command[] {
     (c.filters !== EMPTY || c.savedOnly) && { id: 'clear', label: 'Clear all filters', run: () => { c.setFilters(EMPTY); c.setSavedOnly(false); } },
     { id: 'sidebar', label: 'Show or hide the sidebar', keys: shortcut('B'), run: c.toggleSidebar },
     ...themes.map(([mode, label]) => ({ id: `theme-${mode}`, label, on: c.theme === mode, run: () => c.setTheme(mode) })),
-    c.current && { id: 'web', label: `Open this problem on ${platformName(c.current.platform)}`, note: 'Browser', run: () => location.assign(c.current!.url) },
+    !!c.current?.url && { id: 'web', label: `Open this problem on ${platformName(c.current.platform)}`, note: 'Browser', run: () => location.assign(c.current!.url!) },
     { id: 'connections', label: 'Manage AI connections', run: c.showConnections },
     { id: 'submit', label: 'Submit a problem', note: 'Browser', run: () => { location.hash = 'submit'; } },
     { id: 'help', label: 'Keyboard shortcuts', keys: '?', run: c.showHelp },
@@ -78,7 +78,7 @@ function filters(c: Context): Command[] {
 export function search(query: string, c: Context): Group[] {
   const q = query.trim();
   const problem = (p: Problem): Command =>
-    ({ id: p.id, label: p.title, note: `${platformName(p.platform)}${p.num ? ` #${p.num}` : ''} · ${p.diff}`, run: () => c.open(p) });
+    ({ id: p.id, label: p.title, note: [`${platformName(p.platform)}${p.num ? ` #${p.num}` : ''}`, p.diff].filter(Boolean).join(' · '), run: () => c.open(p) });
   if (!q) return [{ name: 'Actions', items: actions(c) }];
 
   const { exact, close } = findProblems(q);

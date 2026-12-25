@@ -11,6 +11,8 @@ export default defineConfig({
     // Shared website files must use this app's packages, not website/node_modules (a second React would break hooks).
     dedupe: ['react', 'react-dom', 'highlight.js', 'simple-icons'],
   },
+  publicDir: path('../website/public'), // each problem's code, made by `npm run data`
+  json: { stringify: true }, // faster to load than a big object literal
   clearScreen: false,
   server: {
     port: 1430, // matches devUrl in tauri.conf.json

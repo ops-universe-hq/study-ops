@@ -22,15 +22,17 @@ const PREFERRED: Record<string, string> = { anthropic: 'claude-opus-5-6' };
 
 /** What the AI is told about a problem. */
 export function describeProblem(p: Problem) {
-  const facts = [
-    `Title: ${p.title}`,
-    `From: ${platformName(p.platform)}${p.num ? ` #${p.num}` : ''} (${p.url})`,
-    `Difficulty: ${p.diff}`,
-    `Topics: ${p.topics.join(', ')}`,
-    `Pattern used in study-ops: ${p.pattern}, ${p.time} time`,
-    `Languages in study-ops: ${p.langs.map(l => LANGS[l]).join(', ')}`,
-    `Summary: ${p.summary}`,
+  const known: [string, string | undefined][] = [
+    ['Title', p.title],
+    ['From', `${platformName(p.platform)}${p.num ? ` #${p.num}` : ''}${p.url ? ` (${p.url})` : ''}`],
+    ['Difficulty', p.diff],
+    ['Topics', p.topics.join(', ')],
+    ['Pattern used in study-ops', p.pattern],
+    ['Time in study-ops', p.time],
+    ['Languages in study-ops', p.langs.map(l => LANGS[l]).join(', ')],
+    ['Summary', p.summary],
   ];
+  const facts = known.filter(([, value]) => value).map(([name, value]) => `${name}: ${value}`);
   if (p.id === FEATURE.id) facts.push(`study-ops approach: ${FEATURE.approach.join(' ')} ${FEATURE.why}`);
   return facts.join('\n');
 }

@@ -4,6 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "data": "node ../website/scripts/build-data.mjs",
+    "predev": "npm run data",
+    "prebuild": "npm run data",
+    "pretypecheck": "npm run data",
     "app": "tauri dev",
     "dev": "vite",
     "build": "tsc && vite build",
