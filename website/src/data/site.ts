@@ -1,3 +1,4 @@
+import { ON_SALE, type PaidPlan } from './payments';
 import { PROBLEMS } from './problems';
 import type { Lang, Origin, Platform, PlatformId } from './types';
 
@@ -55,17 +56,18 @@ export const AI_POINTS: [string, string][] = [
 // Teams is per person.
 export type Currency = 'USD' | 'INR';
 export type Price = { month: number; year?: number };
-export type Tier = { name: string; for: string; pick?: boolean; perPerson?: boolean; prices: Record<Currency, Price>; cta: { label: string; href: string }; items: string[] };
+export type Tier = { id: 'free' | PaidPlan; name: string; for: string; pick?: boolean; perPerson?: boolean; prices: Record<Currency, Price>; cta: { label: string; href: string }; items: string[] };
 export const TIERS: Tier[] = [
-  { name: 'Free', for: 'For everyone', prices: { USD: { month: 0 }, INR: { month: 0 } }, cta: { label: 'Browse solutions', href: '#solutions' }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app, free during the beta'] },
-  { name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 40 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: '#contact' }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across all five platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
-  { name: 'Teams', for: 'For colleges and bootcamps', perPerson: true, prices: { USD: { month: 3, year: 30 }, INR: { month: 99, year: 990 } }, cta: { label: 'Talk to us', href: '#contact' }, items: ['Everything in Pro for every member, including the AI assistant', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
+  { id: 'free', name: 'Free', for: 'For everyone', prices: { USD: { month: 0 }, INR: { month: 0 } }, cta: { label: 'Browse solutions', href: '#solutions' }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app, free during the beta'] },
+  { id: 'pro', name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 40 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: '#contact' }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across all five platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
+  { id: 'teams', name: 'Teams', for: 'For colleges and bootcamps', perPerson: true, prices: { USD: { month: 3, year: 30 }, INR: { month: 99, year: 990 } }, cta: { label: 'Talk to us', href: '#contact' }, items: ['Everything in Pro for every member, including the AI assistant', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
 ];
 export const TRIAL_DAYS = 14; // free trial of Pro
 export const FAQ: [string, string][] = [
   ['Is the library really free?', 'Yes. Every solution, filter and problem page is free to browse, and the project is open source under the MIT license.'],
-  ['Can I buy Pro or Teams today?', 'Not yet. These are the launch prices. Until then you can ask us about either plan from the Contact page.'],
-  ['Is there a free trial of Pro?', `Pro will start with a ${TRIAL_DAYS}-day free trial once it goes on sale. You can’t start it yet.`],
+  ['Can I buy Pro or Teams today?', ON_SALE ? 'Yes. Choose a plan above. Dodo Payments handles the checkout, tax and receipts.' : 'Not yet. These are the launch prices. Until then you can ask us about either plan from the Contact page.'],
+  ...(ON_SALE ? [['How can I pay?', 'By card anywhere, or by UPI in India. PayPal and Google Pay are offered in many other countries.'] as [string, string]] : []),
+  ['Is there a free trial of Pro?', ON_SALE ? `Yes. Pro starts with a ${TRIAL_DAYS}-day free trial.` : `Pro will start with a ${TRIAL_DAYS}-day free trial once it goes on sale. You can’t start it yet.`],
   ['Is there a student price?', 'There’s no separate student plan, and nothing to prove. We keep prices low instead, and lowest in India, so students there pay a fair price without a college email or ID.'],
   ['Is the desktop app free?', 'Yes. It will launch as a free beta for macOS and Windows.'],
   ['What does the AI assistant cost?', 'It is included in Pro and Teams. You use your own API key, so your AI provider bills you separately for what you use.'],

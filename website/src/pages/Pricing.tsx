@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import BuyButton from '../components/BuyButton';
+import { ON_SALE, type Period } from '../data/payments';
 import { FAQ, TIERS, TRIAL_DAYS, type Currency, type Tier } from '../data/site';
+import { CAN_BUY } from '../lib/checkout';
 import { inIndia } from '../lib/hooks';
 
-const PERIODS = ['monthly', 'yearly'] as const;
-type Period = (typeof PERIODS)[number];
+const PERIODS: Period[] = ['monthly', 'yearly'];
 
 const money = (n: number, c: Currency) => new Intl.NumberFormat(c === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n);
 const saving = ({ month, year }: { month: number; year?: number }) => year ? Math.round((1 - year / (month * 12)) * 100) : 0;
@@ -25,7 +27,9 @@ function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: 
       <ul className="checks">
         {t.items.map(i => <li key={i}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.3 3.3L15 7" /></svg>{i}</li>)}
       </ul>
-      <a className={'btn ' + (t.pick ? 'primary' : 'ghost')} href={t.cta.href}>{t.cta.label}</a>
+      {CAN_BUY && t.id !== 'free'
+        ? <BuyButton plan={t.id} period={period} price={people => money((yearly ? price.year! : price.month) * people, currency)} />
+        : <a className={'btn ' + (t.pick ? 'primary' : 'ghost')} href={t.cta.href}>{t.cta.label}</a>}
     </article>
   );
 }
@@ -40,7 +44,7 @@ export default function Pricing() {
     <main>
       <section className="page-head band pricing-head"><div className="wrap">
         <h1>Pricing</h1>
-        <p className="lead">The library stays free. Pro and Teams add the AI assistant, progress tracking and team tools. They aren’t on sale yet; these are the launch prices.</p>
+        <p className="lead">The library stays free. Pro and Teams add the AI assistant, progress tracking and team tools.{!ON_SALE && ' They aren’t on sale yet; these are the launch prices.'}</p>
         <fieldset className="period" data-period={period}>
           <legend className="sr">Billing period</legend>
           {PERIODS.map(p => (
@@ -51,7 +55,7 @@ export default function Pricing() {
       </div></section>
       <section className="band"><div className="wrap">
         <div className="plans">{TIERS.map(t => <PlanCard key={t.name} t={t} period={period} currency={currency} />)}</div>
-        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.</p>
+        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.{CAN_BUY && <> By buying a plan, you agree to the <a href="#terms">Terms of Service</a> and <a href="#refunds">refund policy</a>.</>}</p>
         <div className="panel tracks">
           <b>Interview prep tracks</b>
           <p>Curated lists of problems for interview practice, ordered from warm-up to hard. Partners such as bootcamps can sponsor a track, and sponsored tracks are always labelled.</p>

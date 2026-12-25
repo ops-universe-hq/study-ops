@@ -3,7 +3,7 @@ import { PROBLEMS } from '../data/problems';
 import type { Problem } from '../data/types';
 
 // Hash routes: #downloads, #pricing, #contact and #p-<id> are pages; any other hash is a spot on the home page.
-const VIEWS = ['downloads', 'pricing', 'contact', 'submit'] as const;
+const VIEWS = ['downloads', 'pricing', 'contact', 'submit', 'thanks', 'terms', 'privacy', 'refunds'] as const;
 export type Route =
   | { view: 'home'; anchor: string }
   | { view: (typeof VIEWS)[number] }

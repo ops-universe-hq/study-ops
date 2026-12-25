@@ -3,6 +3,7 @@ import CodeCards from './CodeCards';
 import CountUp from './CountUp';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
+import { SHOW_POLICIES } from '../data/policies';
 import { LANGS, PLATFORMS, REPO, TOTAL } from '../data/site';
 import { EMPTY, type Filters } from '../lib/filters';
 import type { ThemeMode } from '../lib/hooks';
@@ -88,6 +89,7 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
             <button type="button" className="btn ghost foot-top-btn" aria-label="Back to top" onClick={toTop}>Back to top <span aria-hidden="true">↑</span></button>
           </div>
         </div>
+        {SHOW_POLICIES && <nav className="foot-policies" aria-label="Policies"><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#refunds">Refunds and cancellation</a></nav>}
         <p className="foot-legal">Platform names and logos are trademarks of their respective owners. study-ops is not affiliated with or endorsed by them.</p>
       </div>
     </footer>

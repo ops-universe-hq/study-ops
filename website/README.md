@@ -27,6 +27,7 @@ Routing uses the URL hash (`#downloads`, `#p-<id>`), so the site needs no server
 
 ## Not wired up yet
 
+- Payments are built but switched off. See [docs/PAYMENTS.md](../docs/PAYMENTS.md).
 - The contact form has no backend and says so when submitted.
 - Download and extension buttons show "Coming soon".
 - Prices, the contact email and social links are still to be decided.
