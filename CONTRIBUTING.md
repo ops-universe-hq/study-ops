@@ -9,7 +9,7 @@ Thanks for helping. This guide covers adding problems and solutions. For site ch
 - **Report a mistake** in a solution or explanation: [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose).
 
 > [!NOTE]
-> The site currently shows a fixed 51-problem preview. Solutions merged here will appear on it once the importer is built, not straight away.
+> The site is built from `solutions/`, so a merged problem appears on it after the next deploy, usually within a few minutes.
 
 ## Folder layout
 
@@ -163,7 +163,7 @@ The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/#su
 
 **To solve one:**
 
-1. Look for `wanted: true` under `solutions/`, or browse the [`help wanted` issues](https://github.com/ops-universe-hq/study-ops/issues?q=is%3Aopen+label%3A%22help+wanted%22).
+1. Look for `wanted: true` under `solutions/`, filter the site by Status: Wanted, or browse the [`help wanted` issues](https://github.com/ops-universe-hq/study-ops/issues?q=is%3Aopen+label%3A%22help+wanted%22).
 2. Comment on the issue, if there is one, so two people don't solve it at once.
 3. Add your solution, complete the README and remove the `wanted: true` line.
 

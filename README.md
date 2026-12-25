@@ -24,7 +24,7 @@
 
 study-ops is an open-source library of worked solutions to coding problems. Pick a platform, filter to the problem you need, and read the approach, the complexity and the code in one place.
 
-It began with one developer's 1,377 solved problems, spread across three platforms with nowhere good to keep them. The aim is one home for all of them that anyone can read and add to.
+It began with one developer's solved problems, spread across three platforms with nowhere good to keep them. The aim is one home for all of them that anyone can read and add to.
 
 ## See it
 
@@ -38,20 +38,20 @@ It began with one developer's 1,377 solved problems, spread across three platfor
 
 | Platform | Solutions collected | Status |
 | --- | ---: | --- |
-| [LeetCode](https://leetcode.com/) | 641 | Preview on the site |
-| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 395 | Preview on the site |
-| [HackerRank](https://www.hackerrank.com/) | 341 | Preview on the site |
+| [LeetCode](https://leetcode.com/) | 1,287 | On the site, in Python |
+| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 395 | 17 samples on the site |
+| [HackerRank](https://www.hackerrank.com/) | 341 | 14 samples on the site |
 | [Codeforces](https://codeforces.com/) | – | Coming soon |
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 
 > [!NOTE]
-> The site is an early preview. It shows 51 of the 1,377 solutions, and [one problem](https://ops-universe-hq.github.io/study-ops/#p-leetcode-longest-substring-without-repeating-characters) has its full walkthrough and code. The rest will follow once the importer is built.
+> The site is built from [`solutions/`](solutions). Another 75 LeetCode problems are listed as **Wanted**, with no solution yet. Most LeetCode problems still need a description and topics, and GeeksforGeeks and HackerRank show a few samples until they are added to the library.
 
 ## Features
 
 - **Filters that narrow quickly:** platform, difficulty, topic, pattern, language and time complexity.
 - **Search from anywhere:** press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>⌘</kbd> <kbd>K</kbd> to find problems, topics and pages.
-- **Problem pages:** a short summary, the approach, a walkthrough, and code tabs for C++, Python, JavaScript (Node) and Java.
+- **Problem pages:** a short summary, the approach, a walkthrough, and the code, with where each solution came from. Solutions are in Python for now, with room for other languages.
 - **Light, dark and system themes**, with layouts for phones, tablets and desktops.
 - **Accessible by default:** keyboard friendly, and animations respect reduced motion.
 
@@ -77,7 +77,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:5173/study-ops/>. `npm run build` type-checks the site and builds it into `website/dist/`. Changes to `website/` on `main` deploy to GitHub Pages automatically.
+Then open <http://localhost:5173/study-ops/>. `npm run build` type-checks the site and builds it into `website/dist/`. Changes to `website/` or `solutions/` on `main` deploy to GitHub Pages automatically.
 
 ## Repository structure
 
@@ -85,12 +85,13 @@ Then open <http://localhost:5173/study-ops/>. `npm run build` type-checks the si
 study-ops/
 ├── .github/          Issue and pull request templates, Pages deploy workflow
 ├── docs/             Launch and growth plan, README images
-├── solutions/        One folder per problem (created by the first contribution)
+├── scripts/          Library checker
+├── solutions/        The library: one folder per platform, then one per problem
 ├── website/          The site: React, TypeScript and Vite
 │   ├── public/       Icons and the 404 page
 │   └── src/
 │       ├── components/
-│       ├── data/     Platforms and the 51-problem preview
+│       ├── data/     Platforms, the library loader and samples
 │       ├── lib/      Routing, filters and search
 │       └── pages/
 ├── CONTRIBUTING.md

@@ -17,7 +17,7 @@ export default function Home({ filters, setFilters }: { filters: Filters; setFil
       <section className="band" id="solutions">
         <div className="wrap">
           <h2 tabIndex={-1}>Browse the solutions</h2>
-          <p className="lead section-lead">Narrow it down by platform, difficulty, topic and language, then open any card for the full write-up.</p>
+          <p className="lead section-lead">Narrow it down by platform, difficulty, topic and language, then open any card to read the solution.</p>
           <Explorer f={filters} set={setFilters} />
         </div>
       </section>

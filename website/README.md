@@ -19,8 +19,9 @@ The site is served from `/study-ops/` (Vite's `base`), so the dev server runs at
 - `src/components/Hero.tsx` and `Story.tsx`: the platform-tile hero and the home page story.
 - `src/components/Explorer.tsx` and `Filters.tsx`: the solution browser with platform tabs, filters for difficulty, topic, pattern, language and time complexity, search and sort.
 - `src/pages/`: problem page, Downloads (OS-detected desktop builds, Chrome and Firefox sync extensions, AI assistant), Pricing and Contact.
-- `src/data/problems.ts`: a sample of 51 real solutions from leetcode-ops, geekforgeek-ops and hackerRank-ops. Difficulty and tags on the GeeksforGeeks and HackerRank entries are filled in by hand until an importer reads them from the repos.
-- `src/data/synonyms.ts`: search synonyms ("dp" and "dynamic programming") and other names for a problem ("2 sum" for Two Sum).
+- `vite-library.mjs`: a Vite plugin that reads `../solutions/` when the site is built. Problem details go into the main bundle; write-ups and code load in groups of 50 when a problem is opened. A change in `solutions/` reloads the dev server.
+- `src/data/library.ts` and `problems.ts`: the library's problems, plus samples from GeeksforGeeks and HackerRank until those are in `solutions/`.
+- `src/data/synonyms.ts`: search synonyms ("dp" and "dynamic programming"). Other names for a problem ("2 sum" for Two Sum) come from `synonyms` in its README.
 
 Routing uses the URL hash (`#downloads`, `#p-<id>`), so the site needs no server rewrites.
 

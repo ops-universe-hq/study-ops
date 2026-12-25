@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { LANGS, PLATFORMS, TIME } from '../data/site';
 import type { Lang } from '../data/types';
-import { DIFFS, EMPTY, PATTERNS, TOPICS, applyFilters, toggle, type Filters, type ListKey } from '../lib/filters';
+import { DIFFS, EMPTY, PATTERNS, STATUS, TOPICS, USED_LANGS, applyFilters, countProblems, toggle, type Filters, type ListKey } from '../lib/filters';
 import { Chips, EmptyState, SearchBox, SortSelect } from './Filters';
 import PlatformIcon from './PlatformIcon';
 import ProblemCard from './ProblemCard';
@@ -9,17 +9,19 @@ import ProblemCard from './ProblemCard';
 type Set = (f: Filters) => void;
 const GROUPS: { key: ListKey; label: string; values: string[]; name: (v: string) => string; open: boolean }[] = [
   { key: 'diff', label: 'Difficulty', values: DIFFS, name: v => v, open: true },
+  { key: 'status', label: 'Status', values: STATUS, name: v => v, open: true },
   { key: 'topics', label: 'Topic', values: TOPICS, name: v => v, open: true },
-  { key: 'langs', label: 'Language', values: Object.keys(LANGS), name: v => LANGS[v as Lang], open: true },
+  { key: 'langs', label: 'Language', values: USED_LANGS, name: v => LANGS[v as Lang], open: true },
   { key: 'patterns', label: 'Pattern', values: PATTERNS, name: v => v, open: false },
   { key: 'time', label: 'Time complexity', values: TIME, name: v => v, open: false },
 ];
 const SHOW = 6;
+const PAGE = 60; // cards drawn at a time
 
 // Shop-style facet sidebar: each option shows how many problems it would give with the other filters kept.
 function Facets({ f, set }: { f: Filters; set: Set }) {
   const [more, setMore] = useState<Record<string, boolean>>({});
-  const count = (k: ListKey, v: string) => applyFilters({ ...f, [k]: [v] }).length;
+  const count = (k: ListKey, v: string) => countProblems({ ...f, [k]: [v] });
   return (
     <div className="facets">
       <details className="facet" open>
@@ -29,7 +31,7 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
             <label key={p.id} className="fopt">
               <input type="radio" name="platform" checked={f.platform === p.id} onChange={() => set({ ...f, platform: p.id })} />
               <span className="pname"><PlatformIcon id={p.id} />{p.name}</span>
-              <em>{'soon' in p && p.soon ? 'Soon' : applyFilters({ ...f, platform: p.id }).length}</em>
+              <em>{'soon' in p && p.soon ? 'Soon' : countProblems({ ...f, platform: p.id })}</em>
             </label>
           ))}
         </div>
@@ -62,8 +64,10 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
 // E-commerce style browser: filters on the left (a slide-over drawer on small screens), results on the right.
 export default function Explorer({ f, set }: { f: Filters; set: Set }) {
   const list = useMemo(() => applyFilters(f), [f]);
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [f]);
   const [drawer, setDrawer] = useState(false);
-  const active = f.diff.length + f.topics.length + f.patterns.length + f.langs.length + f.time.length + (f.platform !== 'all' ? 1 : 0);
+  const active = f.diff.length + f.topics.length + f.patterns.length + f.langs.length + f.time.length + f.status.length + (f.platform !== 'all' ? 1 : 0);
   const pristine = active === 0 && !f.q && f.sort === EMPTY.sort;
   useEffect(() => {
     if (!drawer) return;
@@ -94,9 +98,15 @@ export default function Explorer({ f, set }: { f: Filters; set: Set }) {
         </div>
         <Chips f={f} set={set} n={list.length} />
         {list.length
-          ? <div className="grid">{list.map(p => <ProblemCard key={p.id} p={p} />)}</div>
+          ? <>
+              <div className="grid">{list.slice(0, shown).map(p => <ProblemCard key={p.id} p={p} />)}</div>
+              {list.length > shown && (
+                <p className="show-more"><button type="button" className="btn ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, list.length - shown)} more</button>
+                  <span>Showing {shown} of {list.length.toLocaleString()}</span></p>
+              )}
+            </>
           : <EmptyState f={f} set={set} />}
-        <p className="fine shop-note">This preview shows {applyFilters(EMPTY).length} real solutions from the source repos; tags on GeeksforGeeks and HackerRank entries are filled in by hand for now. Missing a problem? <a href="#submit">Submit it</a>.</p>
+        <p className="fine shop-note">LeetCode comes from the open library, and most of its descriptions are still to be written. GeeksforGeeks and HackerRank show a small sample until they are added. Missing a problem? <a href="#submit">Submit it</a>.</p>
       </div>
     </div>
   );

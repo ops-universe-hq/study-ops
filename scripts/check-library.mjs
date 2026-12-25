@@ -1,35 +1,13 @@
 // Checks every problem folder under solutions/. Run from the repository root: node scripts/check-library.mjs
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { folders, json, readDetails, root } from './library.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'solutions');
-const json = path => JSON.parse(readFileSync(path, 'utf8'));
-const folders = path => readdirSync(path, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
 const languages = json(join(root, 'languages.json'));
 const DIFFICULTY = ['Easy', 'Medium', 'Hard'];
 const ORIGIN = ['manual', 'automation', 'contributor', 'generated', 'unknown'];
-const FIELDS = ['title', 'platform', 'number', 'difficulty', 'topics', 'pattern', 'time', 'space', 'url', 'synonyms', 'related', 'solutions', 'wanted', 'draft'];
 // Text that only appears in a pasted problem statement.
 const STATEMENT = /<\/?(p|pre|strong|code|ul|li)\b|&nbsp;|\bExample \d+:|\bConstraints:|Problem Description/i;
-
-const unquote = v => (v.startsWith('"') ? JSON.parse(v) : v);
-const list = v => { const s = v.replace(/^\[|\]$/g, '').trim(); return s ? s.match(/"(?:[^"\\]|\\.)*"|[^,]+/g).map(x => unquote(x.trim())).filter(Boolean) : []; };
-
-function readDetails(text) {
-  const block = /^---\n([\s\S]*?)\n---\n/.exec(text);
-  if (!block) throw new Error('README.md must start with details between --- lines');
-  const details = {}, body = text.slice(block[0].length);
-  for (const line of block[1].split('\n')) {
-    const item = /^ {2}- \{ (.*) \}$/.exec(line);
-    if (item && details.solutions) { details.solutions.push(Object.fromEntries(item[1].split(', ').map(x => x.split(': ')))); continue; }
-    const field = /^(\w+):(?: (.*))?$/.exec(line);
-    if (!field || !FIELDS.includes(field[1])) throw new Error(`Unexpected line in the details: ${line}`);
-    const [, key, value = ''] = field;
-    details[key] = key === 'solutions' ? [] : value.startsWith('[') ? list(value) : unquote(value);
-  }
-  return { details, body };
-}
 
 const errors = [], ids = new Set(), related = [];
 for (const platform of folders(root)) {

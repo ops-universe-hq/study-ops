@@ -29,7 +29,7 @@ export function useSearchHits(q: string, { filters, setFilters, close, pages = f
     const browse = (f: Partial<Filters>) => () => { close(); setFilters({ ...EMPTY, sort: filters.sort, ...f }); showSolutions(); };
     const { exact, close: near } = findProblems(s);
     const row = (kind: 'Problem' | 'Close match') => (p: Problem): Hit =>
-      ({ key: p.id, kind, label: p.title, problem: p, sub: `${platformName(p.platform)}${p.num ? ' · #' + p.num : ''} · ${p.pattern}`, go: open(p.id) });
+      ({ key: p.id, kind, label: p.title, problem: p, sub: [platformName(p.platform), p.num && `#${p.num}`, p.wanted ? 'Wanted' : p.pattern || p.topics[0]].filter(Boolean).join(' · '), go: open(p.id) });
     const pageHits = pages ? PAGES.filter(p => !s || nameMatches(p.label, s)).map<Hit>(p => ({ key: p.hash, kind: 'Page', label: p.label, sub: p.sub, go: open(p.hash) })) : [];
     const hits: Hit[] = exact.slice(0, s ? 6 : 5).map(row('Problem'));
     if (!exact.length) hits.push(...pageHits);

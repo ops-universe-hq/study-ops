@@ -3,10 +3,12 @@ import CodeCards from './CodeCards';
 import CountUp from './CountUp';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
-import { LANGS, PLATFORMS, REPO, TOTAL } from '../data/site';
-import { EMPTY, type Filters } from '../lib/filters';
+import { PLATFORMS, REPO, TOTAL } from '../data/site';
+import { EMPTY, countProblems, type Filters } from '../lib/filters';
 import type { ThemeMode } from '../lib/hooks';
 import { tilt } from '../lib/tilt';
+
+const WANTED = countProblems({ ...EMPTY, status: ['Wanted'] });
 
 interface Props { theme: ThemeMode; setTheme: (m: ThemeMode) => void; setFilters: (f: Filters) => void }
 
@@ -46,12 +48,12 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
             <span className="stop hub">one open hub</span><i />
             <span className="stop">your own GitHub</span>
           </div>
-          <h2>It started as one developer's <CountUp id="foot-story" value={TOTAL} /> solved problems. Now it's yours too.</h2>
+          <h2>It started as one developer's solved problems. Now it's yours too.</h2>
           <p>Solve it once, keep it forever. Every solution here is open, explained and free to browse, and every one you add helps the next person preparing for an interview.</p>
           <ul className="foot-facts">
             <li><b><CountUp id="foot-platforms" value={PLATFORMS.length} /></b> platforms</li>
             <li><b><CountUp id="foot-total" value={TOTAL} /></b> solutions to start</li>
-            <li><b><CountUp id="foot-langs" value={Object.keys(LANGS).length} /></b> languages</li>
+            <li><b><CountUp id="foot-wanted" value={WANTED} /></b> problems to solve</li>
             <li><b>MIT</b> open source</li>
           </ul>
           <div className="cta-row">

@@ -25,19 +25,8 @@ export const SYNONYMS: string[][] = [
   ['two', '2'],
 ];
 
-// Other names people use for one problem, by problem id.
+// Other names for the sample problems, by id. Problems in solutions/ list theirs under `synonyms`.
 export const ALIASES: Record<string, string[]> = {
-  'p-leetcode-two-sum': ['2 sum', 'pair sum', 'pair with given sum', 'pair with target sum'],
-  'p-leetcode-longest-substring-without-repeating-characters': ['longest unique substring', 'longest substring with distinct characters'],
-  'p-leetcode-reverse-integer': ['reverse number', 'reverse digits'],
-  'p-leetcode-roman-to-integer': ['roman numerals'],
-  'p-leetcode-search-in-rotated-sorted-array': ['rotated array search'],
-  'p-leetcode-trapping-rain-water': ['rain water trapping', 'rainwater', 'trap water'],
-  'p-leetcode-n-queens-ii': ['n queens 2', 'nqueen'],
-  'p-leetcode-linked-list-cycle': ['detect loop in linked list', 'floyd cycle detection', 'tortoise and hare'],
-  'p-leetcode-lru-cache': ['least recently used cache'],
-  'p-leetcode-lowest-common-ancestor-of-a-binary-tree': ['lca'],
-  'p-leetcode-diameter-of-binary-tree': ['longest path in a tree'],
   'p-gfg-articulation-point': ['cut vertex'],
   'p-gfg-minimum-platforms': ['train platforms', 'railway station'],
   'p-gfg-longest-consecutive-subsequence': ['longest consecutive sequence'],
