@@ -5,6 +5,7 @@ import { EMPTY, applyFilters, countFiltered, type Filters } from '@site/lib/filt
 import { useTheme } from '@site/lib/hooks';
 import type { Context } from './commands';
 import Connections from './Connections';
+import { checkForNew } from './library';
 import Notice, { type Message } from './Notice';
 import Palette from './Palette';
 import { hasMod, isMac, shortcut } from './platform';
@@ -40,6 +41,14 @@ export default function App() {
 
   const [savedOnly, setSavedOnly] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setMessage({ text: 'Checking for new solutions…' });
+    setMessage(await checkForNew());
+    setRefreshing(false);
+  };
   const [savedIds, setSaved] = useSaved(text => setMessage({ text }));
   const find = (f: Filters) => applyFilters(f).filter(p => !savedOnly || savedIds.has(p.id));
   // The sidebar shows one count per filter, so each is worked out once, not on every key press.
@@ -168,13 +177,13 @@ export default function App() {
     assistant, toggleAssistant, showConnections: () => setSheet('connections'),
     isSaved: !!current && savedIds.has(current.id),
     theme, setTheme, open, copy, focusSearch, toggleSidebar,
-    canCopy: !assistant && hasSolution(current), showHelp: () => setSheet('help'),
+    canCopy: !assistant && hasSolution(current), showHelp: () => setSheet('help'), refresh,
   };
 
   return (
     <div className="app" data-os={isMac ? 'mac' : 'windows'} data-sidebar={sidebar ? 'open' : 'closed'} data-pane={pane}>
       <Sidebar filters={filters} setFilters={setFilters} count={count} savedOnly={savedOnly} setSavedOnly={setSavedOnly} savedCount={savedCount}
-        assistant={assistant} onAssistant={toggleAssistant} theme={theme} setTheme={setTheme} onHelp={() => setSheet('help')} />
+        assistant={assistant} onAssistant={toggleAssistant} theme={theme} setTheme={setTheme} onHelp={() => setSheet('help')} onRefresh={refresh} refreshing={refreshing} />
       {narrow && sidebar && <div className="side-scrim" onClick={() => setSidebar(false)} />}
       <ProblemList problems={problems} current={current} filters={filters} setFilters={setFilters}
         savedIds={savedIds} savedOnly={savedOnly} onShowAll={() => setSavedOnly(false)} onPick={pick}

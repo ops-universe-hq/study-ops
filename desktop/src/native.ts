@@ -10,6 +10,12 @@ export function useAppInfo() {
   return info;
 }
 
+// A newer library than the one inside the app. Mirrors src-tauri/src/library.rs.
+export interface Stamp { format: number; made: number; hash: string }
+export const downloadedLibrary = (bundled: Stamp) => invoke<string | null>('downloaded_library', { bundled });
+/** Downloads the published library if it is newer than `current`, and gives its number of problems. */
+export const refreshLibrary = (current: Stamp) => invoke<number | null>('refresh_library', { current });
+
 export const loadSaved = () => invoke<string[]>('saved_problems');
 export const setSaved = (id: string, saved: boolean) => invoke<void>('set_saved', { id, saved });
 

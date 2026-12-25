@@ -25,6 +25,17 @@ Saved problems stay on the computer, in `saved.json` in the app's data folder:
 
 If the file cannot be read as JSON, the app keeps it as `saved.damaged.json`, says so, and starts a new one.
 
+## New solutions
+
+The whole library is inside the app and works offline. **Check for new solutions**, in the sidebar and the command palette, looks for a newer copy on the website. The app never checks by itself.
+
+- Every website deploy publishes `library/version.json` and `library/library.json`, made by `scripts/library.mjs`. The first is tiny, so a check with nothing new costs almost nothing.
+- Rust downloads the library, checks that the app can show all of it, and keeps it as `library.json` next to `saved.json`. A bad download never replaces a good copy.
+- An app update that brings newer solutions removes the downloaded copy.
+- If the file's shape changes so that older apps could not read it, raise `FORMAT` in both `scripts/library.mjs` and `src-tauri/src/library.rs`. Older apps then ask for an app update.
+
+To try it before publishing, run `npm run data && node scripts/library.mjs <folder>`, serve that folder, and start a development build with `STUDY_OPS_LIBRARY=http://127.0.0.1:<port>`. It only offers a copy whose `made` is later than the app's own.
+
 ## Assistant
 
 The assistant explains and shows solutions. It has no tools and never submits. It can use:

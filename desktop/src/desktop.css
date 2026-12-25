@@ -50,6 +50,8 @@ summary.side-label b { color: var(--primary); }
 .side-check { width: 14px; display: grid; place-items: center; color: var(--primary); }
 .side-check .icon { width: 13px; height: 13px; stroke-width: 2.2; }
 .side-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.side-refresh { margin-left: auto; }
+.side-refresh[aria-disabled='true'] { opacity: .5; }
 .side-foot small { width: 100%; color: var(--mute); font-size: 11.5px; }
 .side-foot .theme button, .side-foot .theme::before { height: 26px; }
 .side-scrim { position: absolute; inset: 0; z-index: 4; background: rgba(8, 10, 24, .45); animation: fade var(--quick) ease both; }

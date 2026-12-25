@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { shortcut } from './platform';
 
-export interface Message { text: string; undo?: () => void }
+export interface Message { text: string; undo?: () => void; act?: { label: string; run: () => void }; brief?: boolean }
 
 export default function Notice({ message, onDone }: { message: Message | null; onDone: () => void }) {
   useEffect(() => {
-    if (!message?.undo) return; // errors stay until dismissed
+    if (!message?.undo && !message?.brief) return; // the rest stay until dismissed
     const t = setTimeout(onDone, 8000);
     return () => clearTimeout(t);
   }, [message]);
@@ -14,7 +14,8 @@ export default function Notice({ message, onDone }: { message: Message | null; o
       {message && (
         <div className="notice">
           <span>{message.text}</span>
-          <button type="button" onClick={() => { message.undo?.(); onDone(); }}>{message.undo ? <>Undo <kbd>{shortcut('Z')}</kbd></> : 'Dismiss'}</button>
+          {message.act && <button type="button" onClick={message.act.run}>{message.act.label}</button>}
+          <button type="button" onClick={() => { message.undo?.(); onDone(); }}>{message.undo ? <>Undo <kbd>{shortcut('Z')}</kbd></> : message.act ? 'Later' : 'Dismiss'}</button>
         </div>
       )}
     </div>

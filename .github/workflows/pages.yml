@@ -38,6 +38,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm run build
+      # The desktop app downloads this when someone checks for new solutions. Its date is the newest commit's,
+      # because the checkout above has no history.
+      - run: node ../desktop/scripts/library.mjs dist/library
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

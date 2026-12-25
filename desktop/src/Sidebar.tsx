@@ -30,9 +30,11 @@ interface Props {
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
   onHelp: () => void;
+  onRefresh: () => void;
+  refreshing: boolean;
 }
 
-export default function Sidebar({ filters: f, setFilters, count, savedOnly, setSavedOnly, savedCount, assistant, onAssistant, theme, setTheme, onHelp }: Props) {
+export default function Sidebar({ filters: f, setFilters, count, savedOnly, setSavedOnly, savedCount, assistant, onAssistant, theme, setTheme, onHelp, onRefresh, refreshing }: Props) {
   const info = useAppInfo();
   return (
     <nav className="side" id="sidebar" aria-label="Library">
@@ -71,6 +73,7 @@ export default function Sidebar({ filters: f, setFilters, count, savedOnly, setS
       </div>
       <div className="side-foot">
         <ThemeToggle theme={theme} setTheme={setTheme} />
+        <button type="button" className="tool-btn side-refresh" onClick={onRefresh} aria-disabled={refreshing} title="Check for new solutions" aria-label="Check for new solutions"><Icon name="refresh" /></button>
         <button type="button" className="tool-btn" onClick={onHelp} title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><Icon name="keyboard" /></button>
         {info && <small>{describe(info)}</small>}
       </div>

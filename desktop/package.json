@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "data": "node ../website/scripts/build-data.mjs",
+    "data": "node ../website/scripts/build-data.mjs && node scripts/library.mjs",
     "predev": "npm run data",
     "prebuild": "npm run data",
     "pretypecheck": "npm run data",

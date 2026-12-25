@@ -34,12 +34,16 @@ fn load(path: &Path) -> Result<File, String> {
 }
 
 fn store(path: &Path, file: &File) -> io::Result<()> {
+    write(path, &serde_json::to_vec_pretty(file)?)
+}
+
+pub fn write(path: &Path, contents: &[u8]) -> io::Result<()> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
     }
     // Write next to the real file, then swap, so a crash cannot leave half a file.
     let draft = path.with_extension("tmp");
-    fs::write(&draft, serde_json::to_vec_pretty(file)?)?;
+    fs::write(&draft, contents)?;
     fs::rename(draft, path)
 }
 

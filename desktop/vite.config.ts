@@ -7,7 +7,11 @@ const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { '@site': path('../website/src') },
+    alias: [
+      { find: '@site', replacement: path('../website/src') },
+      // The website's problem list, or a newer one the user downloaded.
+      { find: /^\.\/generated\/problems\.json$/, replacement: path('src/rows.ts') },
+    ],
     // Shared website files must use this app's packages, not website/node_modules (a second React would break hooks).
     dedupe: ['react', 'react-dom', 'highlight.js', 'simple-icons'],
   },

@@ -5,9 +5,9 @@ import { FEATURE } from '@site/data/problems';
 import { REPO, platformName } from '@site/data/site';
 import type { Lang, Problem, Solution } from '@site/data/types';
 import { related } from '@site/lib/filters';
-import { useSolution } from '@site/lib/solution';
 import Assistant from './Assistant';
 import Icon from './Icon';
+import { useSolution } from './library';
 import type { AssistantState } from './useAssistant';
 import { windowSteps } from './walkthrough';
 

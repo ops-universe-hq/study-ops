@@ -2,6 +2,7 @@
 
 mod assistant;
 mod keys;
+mod library;
 pub mod licence;
 mod navigation;
 mod saved;
@@ -35,6 +36,8 @@ pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             app_info,
+            library::downloaded_library,
+            library::refresh_library,
             saved::saved_problems,
             saved::set_saved,
             licence::licence,

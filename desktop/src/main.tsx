@@ -4,6 +4,9 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '@site/styles.css';
 import './desktop.css';
-import App from './App';
+import { openLibrary } from './library';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+openLibrary()
+  .catch(console.error) // the library inside the app still works
+  .then(() => import('./App'))
+  .then(({ default: App }) => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>));
