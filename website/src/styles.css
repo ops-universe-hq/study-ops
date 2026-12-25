@@ -920,3 +920,4 @@ main.problem-page { padding-top: calc(var(--header-h) + 16px); }
 .period em { flex: none; white-space: nowrap; }
 @media (max-width: 420px) { .period label > span { padding: 0 8px; gap: 6px; } }
 @media (max-width: 560px) { .prob-nav { flex-wrap: wrap; gap: 6px; } .prob-nav .btn { padding-inline: 10px; gap: 4px; font-size: 15px; white-space: nowrap; } .prob-nav kbd { display: none; } .prob-read .btn { width: 100%; text-align: center; } }
+.plan-trial { margin-top: 10px !important; font-size: 15px; font-weight: 600; }

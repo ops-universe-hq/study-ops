@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FAQ, TIERS, type Currency, type Tier } from '../data/site';
+import { FAQ, TIERS, TRIAL_DAYS, type Currency, type Tier } from '../data/site';
 import { inIndia } from '../lib/hooks';
 
 const PERIODS = ['monthly', 'yearly'] as const;
@@ -18,8 +18,9 @@ function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: 
       <div className="plan-top">
         <h2>{t.name}</h2>
         <p className="plan-for">{t.for}</p>
-        <p className="plan-price"><b>{money(yearly ? price.year! : price.month, currency)}</b>{!free && <span>{t.perPerson ? 'per person / month' : yearly ? '/ year' : '/ month'}</span>}</p>
+        <p className="plan-price"><b>{money(yearly ? price.year! : price.month, currency)}</b>{!free && <span>{t.perPerson && 'per person '}{yearly ? '/ year' : '/ month'}</span>}</p>
         <p className="plan-period" key={period}>{free ? 'Free to use' : yearly ? `Billed yearly, saves ${saving(price)}%` : 'Billed monthly'}</p>
+        {t.pick && <p className="plan-trial">Starts with a {TRIAL_DAYS}-day free trial</p>}
       </div>
       <ul className="checks">
         {t.items.map(i => <li key={i}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.3 3.3L15 7" /></svg>{i}</li>)}
@@ -32,7 +33,7 @@ function PlanCard({ t, period, currency }: { t: Tier; period: Period; currency: 
 export default function Pricing() {
   const [period, setPeriod] = useState<Period>('monthly');
   const currency: Currency = inIndia() ? 'INR' : 'USD';
-  const save = Math.max(...TIERS.map(t => saving(t.prices[currency])));
+  const saves = TIERS.map(t => saving(t.prices[currency])).filter(Boolean), save = Math.max(...saves);
   // #faq opens this page at the questions.
   useEffect(() => { if (location.hash === '#faq') document.getElementById('faq')?.scrollIntoView(); }, []);
   return (
@@ -44,13 +45,13 @@ export default function Pricing() {
           <legend className="sr">Billing period</legend>
           {PERIODS.map(p => (
             <label key={p}><input type="radio" className="sr" name="period" checked={period === p} onChange={() => setPeriod(p)} />
-              <span>{p === 'monthly' ? 'Monthly' : <>Yearly <em>Save {save}%</em></>}</span></label>
+              <span>{p === 'monthly' ? 'Monthly' : <>Yearly <em>{saves.every(n => n === save) ? `Save ${save}%` : `Up to ${save}% off`}</em></>}</span></label>
           ))}
         </fieldset>
       </div></section>
       <section className="band"><div className="wrap">
         <div className="plans">{TIERS.map(t => <PlanCard key={t.name} t={t} period={period} currency={currency} />)}</div>
-        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees.' : 'Prices in US dollars.'} The desktop app launches as a free beta.</p>
+        <p className="plan-note">{currency === 'INR' ? 'Prices for India, in rupees. We keep them low so students pay a fair price, with no college email or ID needed.' : 'Prices in US dollars.'} The desktop app launches as a free beta.</p>
         <div className="panel tracks">
           <b>Interview prep tracks</b>
           <p>Curated lists of problems for interview practice, ordered from warm-up to hard. Partners such as bootcamps can sponsor a track, and sponsored tracks are always labelled.</p>
