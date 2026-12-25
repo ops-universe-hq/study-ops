@@ -11,70 +11,84 @@
     <button id="allow" type="button">Allow access</button>
   </section>
 
-  <section id="progress">
-    <h2 id="progress-title"></h2>
+  <ol id="steps" aria-label="Setup"><li>Where to save</li><li id="step-github">Connect GitHub</li><li>Start solving</li></ol>
+
+  <section id="where" hidden>
+    <h2 tabindex="-1">Where do you want to save your solutions?</h2>
+    <p class="mute">study-ops saves each problem you solve on LeetCode, HackerRank, GeeksforGeeks and CodeChef.</p>
+    <form id="where-form">
+      <label class="option"><input type="radio" name="where" value="browser" checked><span><b>Only in this browser</b><small class="mute">Works right away. No account needed.</small></span></label>
+      <label class="option"><input type="radio" name="where" value="github"><span><b>In this browser and on GitHub</b><small class="mute">Also adds each solution to your own repository. Sign in with GitHub or Google.</small></span></label>
+      <div class="nav"><span class="mute">You can change this later.</span><button>Continue</button></div>
+    </form>
+  </section>
+
+  <section id="github" hidden>
+    <h2 id="github-title" tabindex="-1"></h2>
+    <div id="signin" hidden>
+      <p>Each solution is added to a repository you own. Everything you've already solved is added too.</p>
+      <div id="app-signin">
+        <div class="row">
+          <button id="sign-in" type="button">Continue with GitHub</button>
+          <button id="sign-in-google" class="quiet" type="button">Continue with Google</button>
+        </div>
+        <p class="mute">GitHub also accepts Google sign-in. New here? <a href="https://github.com/signup" target="_blank" rel="noopener">Create a free GitHub account</a>, with Google if you like, then come back and continue.</p>
+      </div>
+      <div id="device" hidden>
+        <p id="google-hint">On GitHub's sign-in page, choose <b>Continue with Google</b>.</p>
+        <p>Enter this code on GitHub to finish signing in:</p>
+        <p><code id="user-code"></code></p>
+        <button id="open-github" type="button">Copy code and open GitHub</button>
+        <p class="mute">This page continues by itself once you approve.</p>
+      </div>
+      <details id="manual">
+        <summary>Use an access token instead</summary>
+        <form id="token-form">
+          <label for="token">Fine-grained access token</label>
+          <div class="row"><input id="token" type="password" autocomplete="off" spellcheck="false" required><button>Connect</button></div>
+          <p class="mute"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a>. Choose only your solutions repositories, and give it the Contents permission with read and write access. The token stays in this browser.</p>
+        </form>
+      </details>
+      <p id="auth-status" role="status"></p>
+    
+    </div>
+    <div id="grant" hidden>
+      <h3>Choose what study-ops can reach</h3>
+      <p>GitHub will ask which repositories study-ops may use. Pick the ones for your solutions, or all of them if you want study-ops to create new ones.</p>
+      <a id="install" class="button" target="_blank" rel="noopener">Choose on GitHub</a>
+      <p class="mute">Come back to this page when you're done.</p>
+    
+    </div>
+    <div id="choose" hidden>
+      <p class="mute">Pick or create a repository for each site you use, and leave the rest as they are. Files already in a repository are never changed.</p>
+      <p id="repos-status" role="status"></p>
+      <div id="repos"></div>
+      <p class="mute" id="missing" hidden>Don't see a repository? <a id="manage" target="_blank" rel="noopener">Give study-ops access to it</a>.</p>
+      <template id="repo-row">
+        <div class="repo">
+          <label></label>
+          <select></select>
+          <form hidden>
+            <div class="row"><input aria-label="Name of the new repository" autocomplete="off" spellcheck="false" required><button>Create</button></div>
+            <label class="check"><input type="checkbox" checked> Private, so only you can see it</label>
+          </form>
+          <p class="mute" role="status"></p>
+        </div>
+      </template>
+    
+    </div>
+    <p id="account" class="mute" hidden>Signed in as <b id="login"></b>. <button id="sign-out" class="link" type="button">Sign out</button></p>
+    <div class="nav"><button id="back" class="quiet" type="button">Back</button><button id="github-next" type="button"></button></div>
+  </section>
+
+  <section id="done" hidden>
+    <h2 id="progress-title" tabindex="-1"></h2>
     <p id="progress-text"></p>
     <p id="sites" class="links"></p>
-    <p class="mute">Your solutions are saved in this browser, with no account needed. Removing the extension deletes them, so download a copy first.</p>
-    <button id="download" class="quiet" type="button" hidden>Download my solutions</button>
-  </section>
-
-  <section id="signin" hidden>
-    <h2>Save to GitHub too (optional)</h2>
-    <p>If you want your solutions in your own GitHub repository, connect it now or any time later. Everything you've already solved is added too.</p>
-    <div id="app-signin">
-      <div class="row">
-        <button id="sign-in" type="button">Continue with GitHub</button>
-        <button id="sign-in-google" class="quiet" type="button">Continue with Google</button>
-      </div>
-      <p class="mute">Your solutions are kept on GitHub, which also accepts Google sign-in. New here? <a href="https://github.com/signup" target="_blank" rel="noopener">Create a free GitHub account</a>, with Google if you like, then come back and continue.</p>
-    </div>
-    <div id="device" hidden>
-      <p id="google-hint">On GitHub's sign-in page, choose <b>Continue with Google</b>.</p>
-      <p>Enter this code on GitHub to finish signing in:</p>
-      <p><code id="user-code"></code></p>
-      <button id="open-github" type="button">Copy code and open GitHub</button>
-      <p class="mute">This page continues by itself once you approve.</p>
-    </div>
-    <details id="manual">
-      <summary>Use an access token instead</summary>
-      <form id="token-form">
-        <label for="token">Fine-grained access token</label>
-        <div class="row"><input id="token" type="password" autocomplete="off" spellcheck="false" required><button>Connect</button></div>
-        <p class="mute"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a>. Choose only your solutions repositories, and give it the Contents permission with read and write access. The token stays in this browser.</p>
-      </form>
-    </details>
-    <p id="auth-status" role="status"></p>
-  </section>
-
-  <section id="grant" hidden>
-    <h2>Choose what study-ops can reach</h2>
-    <p>GitHub will ask which repositories study-ops may use. Pick the ones for your solutions, or all of them if you want study-ops to create new ones.</p>
-    <a id="install" class="button" target="_blank" rel="noopener">Choose on GitHub</a>
-    <p class="mute">Come back to this page when you're done.</p>
-  </section>
-
-  <section id="choose" hidden>
-    <h2>Where should your solutions go?</h2>
-    <p class="mute">Pick or create a repository for each site you use. Files already in a repository are never changed.</p>
-    <p id="repos-status" role="status"></p>
-    <div id="repos"></div>
-    <p class="mute" id="missing" hidden>Don't see a repository? <a id="manage" target="_blank" rel="noopener">Give study-ops access to it</a>.</p>
-    <template id="repo-row">
-      <div class="repo">
-        <label></label>
-        <select></select>
-        <form hidden>
-          <div class="row"><input aria-label="Name of the new repository" autocomplete="off" spellcheck="false" required><button>Create</button></div>
-          <label class="check"><input type="checkbox" checked> Private, so only you can see it</label>
-        </form>
-        <p class="mute" role="status"></p>
-      </div>
-    </template>
-  </section>
-
-  <section id="account" hidden>
-    <div class="row"><span>Signed in as <b id="login"></b></span><button id="sign-out" class="quiet" type="button">Sign out</button></div>
+    <dl>
+      <div><dt>This browser</dt><dd>Saves every solution. Removing the extension deletes them, so download a copy first. <button id="download" class="link" type="button" hidden>Download my solutions</button></dd></div>
+      <div><dt>GitHub</dt><dd><span id="github-state"></span> <button id="github-change" class="link" type="button"></button></dd></div>
+    </dl>
   </section>
 </main>
 <script src="options.js"></script>

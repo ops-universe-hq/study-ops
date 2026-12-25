@@ -39,7 +39,7 @@ Permissions: `storage` and `unlimitedStorage` (the browser may hold the only cop
 2. **Google** works through GitHub, which accepts Google for both sign-up and sign-in. The Google button leads to the same flow. A separate Google login would need a server, and users would still have to connect GitHub.
 3. **Fine-grained personal access token** stays for people who prefer it.
 
-Settings opens after installing and says the user can start solving right away. Below that is the optional GitHub step: sign in, then pick or create a repository for each site. The order follows Jobright's outline (install, set up, open a site, go), with our own code, wording and design.
+Setup opens after installing as a short wizard on one card. Step one asks where to save, with "Only in this browser" already chosen, which leads straight to "Start solving". Choosing GitHub adds one step in between: sign in, then pick or create a repository for each site. Saving works before setup is finished. Later visits show progress, with a link to connect or change GitHub. The order follows Jobright's outline (install, set up, open a site, go), with our own code, wording and design.
 
 Tokens live in `storage.local`, never in synced storage. Content scripts never receive them.
 

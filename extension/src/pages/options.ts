@@ -44,19 +44,49 @@ async function syncWaiting() {
 let repos: Repo[] = [];
 let installed = true;
 
+/** True until the page is closed, so the last step still looks like part of setup. */
+let finishing = false;
+const wantsGitHub = () => $<HTMLFormElement>('where-form').where.value === 'github';
+
+async function go(step: 'where' | 'github' | 'done') {
+  finishing = step === 'done';
+  await save('setup', step);
+  await render();
+  $(step).querySelector('h2')!.focus();
+}
+
 async function render() {
-  const auth = await load('auth');
-  const chosen = await load('repos');
-  const solved = await load('solved');
-  $('progress-title').textContent = solved.length ? 'Your progress' : "You're ready to solve";
-  $('progress-text').textContent = solved.length ? solvedSummary(solved)
-    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself. Refresh any problem pages you already had open.";
-  $('download').hidden = !solved.length;
+  const [auth, chosen, solved, setup] = await Promise.all([load('auth'), load('repos'), load('solved'), load('setup')]);
+  for (const step of ['where', 'github', 'done']) $(step).hidden = step !== setup;
+  const synced = auth ? PLATFORMS.filter(p => chosen[p.id]) : [];
+
+  $('steps').hidden = setup === 'done' && !finishing;
+  $('step-github').hidden = setup === 'where' ? !wantsGitHub() : setup === 'done' && !auth;
+  const steps = [...$('steps').children];
+  const at = ['where', 'github', 'done'].indexOf(setup);
+  steps.forEach((item, i) => {
+    item.className = i < at ? 'done' : '';
+    if (i === at) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+
+  $('github-title').textContent = !auth ? 'Connect GitHub' : installed ? 'Choose your repositories' : 'One more thing on GitHub';
   $('signin').hidden = !!auth;
   $('account').hidden = !auth;
   $('login').textContent = auth?.login ?? '';
   $('grant').hidden = !auth || installed;
   $('choose').hidden = !auth || !installed;
+  $('github-next').textContent = synced.length ? 'Continue' : 'Skip for now';
+  $('github-next').className = synced.length ? '' : 'quiet';
+
+  $('progress-title').textContent = solved.length ? 'Your progress' : "You're ready to solve";
+  $('progress-text').textContent = solved.length ? solvedSummary(solved)
+    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself. Refresh any problem pages you already had open.";
+  $('download').hidden = !solved.length;
+  $('github-state').textContent = synced.length ? `${synced.map(p => `${p.name} goes to ${chosen[p.id]}`).join(', ')}.`
+    : auth ? 'Connected, but no repository is chosen yet.' : 'Not connected.';
+  $('github-change').textContent = synced.length ? 'Change' : auth ? 'Choose repositories' : 'Connect GitHub';
+
   rows.forEach(row => row.update(chosen[row.id]));
   const blocked = await blockedSites();
   $('access').hidden = !blocked.length;
@@ -227,6 +257,17 @@ $('repos').append(...rows.map(r => r.row));
 $('sites').append(...PLATFORMS.map(p =>
   Object.assign(document.createElement('a'), { href: p.start, target: '_blank', rel: 'noopener', textContent: p.name })));
 
+$('where-form').addEventListener('change', () => void render());
+$('where-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (wantsGitHub()) return void go('github');
+  // Choosing only this browser also disconnects a GitHub account from before.
+  void save('auth', null).then(() => go('done')).then(syncWaiting);
+});
+$('back').addEventListener('click', () => void go('where'));
+$('github-next').addEventListener('click', () => void go('done'));
+$('github-change').addEventListener('click', () => void go('github'));
+
 $('download').addEventListener('click', () => void load('solved').then(solved => {
   const href = URL.createObjectURL(new Blob([JSON.stringify(solved, null, 2)], { type: 'application/json' }));
   Object.assign(document.createElement('a'), { href, download: 'study-ops-solutions.json' }).click();
@@ -243,4 +284,7 @@ $('app-signin').hidden = !GITHUB_CLIENT_ID;
 $<HTMLDetailsElement>('manual').open = !GITHUB_CLIENT_ID;
 $<HTMLAnchorElement>('install').href = `https://github.com/apps/${GITHUB_APP_SLUG}/installations/new`;
 window.addEventListener('focus', () => void refresh());
-void render().then(refresh);
+void load('auth').then(auth => {
+  if (auth) $<HTMLFormElement>('where-form').where.value = 'github';
+  return render();
+}).then(refresh);

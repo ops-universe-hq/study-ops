@@ -20,11 +20,13 @@ interface Schema {
   repos: Partial<Record<PlatformId, string>>;
   /** Oldest first. */
   solved: Solved[];
+  /** Where the user is in setup. Saving works from the start, whatever this says. */
+  setup: 'where' | 'github' | 'done';
   /** Opens settings again after the extension reloads itself. */
   reopen: boolean;
 }
 
-const DEFAULTS: Schema = { auth: null, repos: {}, solved: [], reopen: false };
+const DEFAULTS: Schema = { auth: null, repos: {}, solved: [], setup: 'where', reopen: false };
 
 export async function load<K extends keyof Schema>(key: K): Promise<Schema[K]> {
   return ((await chrome.storage.local.get(key)) as Partial<Schema>)[key] ?? DEFAULTS[key];

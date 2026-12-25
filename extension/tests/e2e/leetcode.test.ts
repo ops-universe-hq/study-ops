@@ -70,11 +70,19 @@ test('solutions are saved without GitHub, and sync once it is connected', async 
   await local.close();
 
   const settings = await open(`${browser.extension}/options.html`);
+  // The default is this browser only, which is two steps.
+  assert.equal(await settings.locator('#steps li:visible').count(), 2);
+  await settings.getByRole('button', { name: 'Continue' }).click();
   await settings.getByText('1 problem solved: LeetCode 1.').waitFor();
+  await settings.getByText('Not connected.').waitFor();
   await shot(settings, 'settings-local');
   const download = settings.waitForEvent('download');
   await settings.click('#download');
   assert.equal(JSON.parse(readFileSync(await (await download).path(), 'utf8'))[0].submission.code, CODE);
+  await settings.reload();
+  await settings.locator('#done').waitFor();
+  assert.equal(await settings.locator('#steps').isVisible(), false);
+  await settings.getByRole('button', { name: 'Connect GitHub' }).click();
   await settings.click('#manual summary');
   await settings.fill('#token', 'wrong');
   await settings.click('#token-form button');

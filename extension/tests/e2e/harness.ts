@@ -21,8 +21,16 @@ export async function synced(page: Page, text: string) {
   await toast(page).getByText(text).waitFor({ timeout: 90_000 });
 }
 
+/** Chooses GitHub in the first step of setup. */
+export async function chooseGitHub(settings: Page) {
+  await settings.getByLabel('In this browser and on GitHub').check();
+  await settings.getByRole('button', { name: 'Continue', exact: true }).click();
+  await settings.locator('#github').waitFor();
+}
+
 /** Signs in with a token and picks the repository. The main sign-in has its own test. */
 export async function connect(settings: Page, hub: FakeGitHub, platform: string) {
+  if (!(await settings.locator('#github').isVisible())) await chooseGitHub(settings);
   if (!(await settings.locator('#token').isVisible())) await settings.click('#manual summary');
   await settings.fill('#token', hub.token);
   await settings.click('#token-form button');

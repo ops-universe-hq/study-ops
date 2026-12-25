@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { FakeGitHub } from '../fake-github.ts';
-import { EXTENSION, json, launch } from './harness.ts';
+import { chooseGitHub, EXTENSION, json, launch } from './harness.ts';
 
 // Chrome keeps using the permissions it loaded, while pages come straight from the updated files.
 const copy = mkdtempSync(join(tmpdir(), 'study-ops-update-'));
@@ -31,6 +31,7 @@ test('signing in after an update reloads the extension, then works', async () =>
   await extensions.evaluate(() => (globalThis as any).chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }));
   const old = await browser.open(`${browser.extension}/options.html`);
   for (const page of browser.pages()) if (page !== old && page.url().endsWith('/options.html')) await page.close();
+  await chooseGitHub(old);
   writeFileSync(file, updated);
   const closed = old.waitForEvent('close');
   await old.click('#sign-in');
@@ -41,6 +42,7 @@ test('signing in after an update reloads the extension, then works', async () =>
     if (!settings) await new Promise(r => setTimeout(r, 100));
   }
   assert.ok(settings, 'settings opens again by itself');
+  // Setup carries on from the same step.
   await settings.click('#sign-in');
   await settings.getByText('WDJB-MJHT').waitFor();
 });

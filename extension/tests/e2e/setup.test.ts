@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
-import { json, launch, shot } from './harness.ts';
+import { chooseGitHub, json, launch, shot } from './harness.ts';
 
 const hub = new FakeGitHub(undefined, 'octo/none-yet');
 hub.exists = false;
@@ -17,14 +17,18 @@ test('setup opens after installing, needs no account, and can sign in with GitHu
     settings = browser.pages().find(p => p.url().endsWith('/options.html'))!;
     if (!settings) await new Promise(r => setTimeout(r, 100));
   }
-  await settings.getByText("You're ready to solve").waitFor();
+  await settings.getByText('Where do you want to save your solutions?').waitFor();
+  assert.equal(await settings.getByLabel('Only in this browser').isChecked(), true);
+  await shot(settings, 'wizard-1');
+  await chooseGitHub(settings);
+  assert.equal(await settings.locator('#steps li:visible').count(), 3);
   await settings.getByRole('link', { name: 'Create a free GitHub account' }).waitFor();
   assert.equal(await settings.locator('#token').isVisible(), false);
-  await shot(settings, 'setup-1-sign-in');
+  await shot(settings, 'wizard-2-sign-in');
   await settings.click('#sign-in-google');
   await settings.getByText('WDJB-MJHT').waitFor();
   assert.equal(await settings.locator('#google-hint').isVisible(), true);
-  await shot(settings, 'setup-2-code');
+  await shot(settings, 'wizard-2-code');
   const opened = settings.context().waitForEvent('page');
   await settings.click('#open-github');
   assert.equal((await opened).url(), 'https://github.com/login/device');
@@ -36,6 +40,7 @@ test('asks for repository access, and notices when it is given', async () => {
   assert.equal(await settings.locator('#install').getAttribute('href'), 'https://github.com/apps/study-ops-test/installations/new');
   await settings.locator('#install').waitFor();
   assert.equal(await settings.locator('#choose').isVisible(), false);
+  await shot(settings, 'wizard-2-access');
   hub.installed = true;
   await settings.evaluate(() => window.dispatchEvent(new Event('focus')));
   await settings.locator('#choose').waitFor();
@@ -53,7 +58,7 @@ test('creates a repository for one site and picks it for another', async () => {
   await row.getByRole('button', { name: 'Create' }).click();
   await row.getByText('Saved. octo/codechef-ops is private.').waitFor();
   assert.equal(await row.locator('optgroup[label=Suggested] option').textContent(), 'octo/codechef-ops');
-  await shot(settings, 'setup-3-ready');
+  await shot(settings, 'wizard-2-repos');
 
   const other = settings.locator('#repo-leetcode');
   await other.locator('select').selectOption('+');
@@ -64,4 +69,9 @@ test('creates a repository for one site and picks it for another', async () => {
   await other.getByText('Saved. octo/codechef-ops').waitFor();
   await other.locator('select').selectOption('');
   await other.getByText("LeetCode solutions stay in this browser.").waitFor();
+
+  await settings.getByRole('button', { name: 'Continue' }).click();
+  await settings.getByText("You're ready to solve").waitFor();
+  await settings.getByText('CodeChef goes to octo/codechef-ops.').waitFor();
+  await shot(settings, 'wizard-3');
 });

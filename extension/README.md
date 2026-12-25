@@ -16,13 +16,13 @@ npm run build
 
 ## Set it up
 
-There is nothing to set up. Submit on any of the four sites, and when it is accepted, the solution is saved in the browser and a message appears in the corner of the page. The extension's popup shows your progress. Contest submissions are not saved.
+Setup opens after installing and asks where to save. **Only in this browser** is already chosen, so choose **Continue** and start solving. Submit on any of the four sites, and when it is accepted, the solution is saved in the browser and a message appears in the corner of the page. The extension's popup shows your progress. Contest submissions are not saved.
 
 Removing the extension deletes what it saved, so use **Download my solutions** in Settings first.
 
 ### Save to GitHub too (optional)
 
-Do this in Settings, now or any time later:
+Choose **In this browser and on GitHub** during setup, or **Connect GitHub** in Settings any time later:
 
 1. Choose **Continue with GitHub** or **Continue with Google**, and enter the code on GitHub. Google sign-in happens on GitHub's own page. A build without a registered GitHub App asks for a [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with **Contents: read and write** instead.
 2. Pick or create a repository for each site you use.
