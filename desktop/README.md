@@ -62,6 +62,20 @@ cargo run --example licence -- issue ~/study-ops-licence.key 1001 2027-12-31
 - A renewal is a new key with a later date. A key works through its last day.
 - With no server, a key cannot be cancelled early or limited to one computer, and turning the computer's clock back extends it. The code is open source too, so someone can build a copy without the check.
 
+## Releases
+
+1. Set the version in `package.json`, and make sure `PUBLIC_KEY` is set (see above). Merge to `main`.
+2. Tag that commit and push the tag:
+
+   ```sh
+   git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
+   ```
+
+3. GitHub Actions builds the macOS Apple silicon, macOS Intel and Windows installers, and attaches them to a **draft** release with the text in `RELEASE_NOTES.md`.
+4. Try the installers, then publish the draft. The Downloads page updates itself to link to it.
+
+To build without releasing, run the "Desktop app release" workflow by hand. The builds are not signed yet; see [PLAN.md](PLAN.md#signing).
+
 ## Check and build
 
 ```bash

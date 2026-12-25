@@ -1,6 +1,6 @@
 import AppIcon from '../components/AppIcon';
 import AppPreview from '../components/AppPreview';
-import { AI_POINTS, BROWSERS, REPO, SYNC_STEPS, SYSTEMS, TOTAL } from '../data/site';
+import { AI_POINTS, APP_VERSION, BROWSERS, RELEASE_PAGE, REPO, SYNC_STEPS, SYSTEMS, TOTAL, download } from '../data/site';
 import { browserName, useOS } from '../lib/hooks';
 
 const SOON = 'Coming soon';
@@ -11,16 +11,20 @@ export default function Downloads() {
   const system = SYSTEMS.find(s => s.id === os);
   // Safari and Firefox don't say which chip a Mac has, so nothing is marked there.
   const mine = os === 'windows' ? 'win-exe' : os === 'mac' && arch ? `mac-${arch}` : null;
+  // The one to offer first. With the chip unknown, the button leads to the list instead of guessing.
+  const build = system?.builds.find(b => b.id === mine);
   return (
     <main className="dl">
       <section className="dl-hero band"><div className="wrap">
         <h1>Every solution, one keystroke away</h1>
         <p className="lead">The study-ops desktop app for macOS and Windows. Search, read and save solutions offline.</p>
         <div className="dl-cta">
-          {system && <button type="button" className="btn primary btn-lg" disabled><AppIcon id={system.id} />{system.name} app: coming soon</button>}
+          {system && APP_VERSION && <a className="btn primary btn-lg" href={build ? download(build.asset) : '#downloads'}
+            onClick={build ? undefined : e => { e.preventDefault(); document.getElementById('desktop')?.scrollIntoView({ behavior: 'smooth' }); }}><AppIcon id={system.id} />Download for {system.name}</a>}
+          {system && !APP_VERSION && <button type="button" className="btn primary btn-lg" disabled><AppIcon id={system.id} />{system.name} app: coming soon</button>}
           <a className={'btn btn-lg ' + (system ? 'ghost' : 'primary')} href="#solutions">Browse {TOTAL.toLocaleString()} solutions on the web</a>
         </div>
-        <p className="fine">{system ? <>Not ready to download yet. <a href={REPO}>Follow progress on GitHub</a>.</> : <>The app is for Mac and Windows computers and isn't out yet. <a href={REPO}>Follow progress on GitHub</a>.</>}</p>
+        <p className="fine">{APP_VERSION ? <>Version {APP_VERSION}, free. <a href={RELEASE_PAGE}>Release notes</a></> : system ? <>Not ready to download yet. <a href={REPO}>Follow progress on GitHub</a>.</> : <>The app is for Mac and Windows computers and isn't out yet. <a href={REPO}>Follow progress on GitHub</a>.</>}</p>
         <div className="dl-stage"><AppPreview windows={os === 'windows'} /></div>
       </div></section>
 
@@ -36,14 +40,23 @@ export default function Downloads() {
                   <li key={b.id} className={b.id === mine ? 'mine' : ''}>
                     <span><b>{b.name}</b><small>{b.note}</small></span>
                     {b.id === mine && <em className="dl-you">Your computer</em>}
-                    <code>{b.file}</code>
-                    <span className="dl-soon">{SOON}</span>
+                    {APP_VERSION
+                      ? <a className="btn ghost" href={download(b.asset)} aria-label={`Download for ${s.name}, ${b.name}`}>Download {b.file}</a>
+                      : <><code>{b.file}</code><span className="dl-soon">{SOON}</span></>}
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
+        {APP_VERSION && (
+          <details className="dl-help" open>
+            <summary>Opening it the first time</summary>
+            <p>These builds aren't signed with a paid developer certificate yet, so your computer warns you once. Only continue if you downloaded the app from this page.</p>
+            <p><b>Mac:</b> drag study-ops to Applications and open it. When macOS stops it, close the message, open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and choose <b>Open Anyway</b>.</p>
+            <p><b>Windows:</b> if SmartScreen appears, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+          </details>
+        )}
         <details className="dl-help">
           <summary>Which Mac do I have?</summary>
           <p>Open the Apple menu and choose <b>About This Mac</b>. If it lists a <b>Chip</b> such as Apple M3, pick Apple silicon. If it lists a <b>Processor</b> made by Intel, pick Intel.</p>

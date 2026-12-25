@@ -37,7 +37,7 @@ desktop/src-tauri/    Rust core, the same source for all three targets
 
 - **Design:** the app imports the website's `styles.css` and components, so a colour or card change reaches both. `desktop/src/desktop.css` holds only the app's own layout.
 - **Rust:** no per-OS modules today. The one platform attribute is in `main.rs`, which stops Windows opening a console window. If OS-specific Rust is ever needed it goes in a single `platform` module, never inline.
-- **Boundary:** the desktop app never edits `website/`. If the website moves a file the app imports, `npm run typecheck` here fails. When both settle, the shared parts can move to their own package.
+- **Boundary:** work on the app does not edit `website/`, apart from the Downloads page's links to its releases. If the website moves a file the app imports, `npm run typecheck` here fails. When both settle, the shared parts can move to their own package.
 
 ## Builds
 
@@ -49,13 +49,13 @@ desktop/src-tauri/    Rust core, the same source for all three targets
 
 - **Separate macOS builds** are the default: they match the two cards on the Downloads page and are smaller. `npm run build:mac-universal` makes one binary for both, a good fallback because Safari does not tell the page which chip a Mac has.
 - **NSIS is the main Windows download**: it installs per user, without administrator rights. The MSI is for managed computers.
-- **Next:** a GitHub Actions workflow with one job per row, attaching installers to a draft release. MSI files can only be built on Windows.
+- **Releases:** `.github/workflows/desktop-release.yml` has one job per row and attaches the installers to a draft release. See [README.md](README.md#releases).
 
 ## Signing
 
-Local builds are not signed for distribution. Before the Downloads page links to anything:
+The first releases are unsigned, by choice, until the project has the certificates below. People can open them after a warning, which the Downloads page and release notes explain. The Mac app has only the free "ad-hoc" signature that Apple silicon needs to run anything; its identity changes with each build, so macOS may ask for permission to use saved keys after an update. To sign later:
 
-- **macOS:** an Apple Developer Program membership, a Developer ID Application certificate, and notarization. Without them Gatekeeper blocks the download.
+- **macOS:** an Apple Developer Program membership, a Developer ID Application certificate, and notarization. Without them Gatekeeper blocks the app until the user allows it in System Settings.
 - **Windows:** a code-signing certificate or Microsoft's cloud signing service. Without one SmartScreen warns people. A new certificate can still trigger warnings until it builds reputation.
 - **Updates:** a separate Tauri updater key. Losing it means installed apps can no longer update, so back it up.
 
