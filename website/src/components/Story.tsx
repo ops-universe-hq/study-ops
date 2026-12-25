@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { PLATFORMS, REPO, TOTAL } from '../data/site';
+import { COVERED, PLATFORMS, REPO, TOTAL } from '../data/site';
 import PlatformIcon from './PlatformIcon';
 import CountUp from './CountUp';
 import { to } from '../lib/url';
@@ -28,7 +28,7 @@ const CHAPTERS = [
 ];
 
 const STEPS = [
-  { t: 'Pick a platform', d: 'Start from where you practise: LeetCode, GeeksforGeeks, HackerRank, Codeforces or CodeChef.', icon: I.search },
+  { t: 'Pick a platform', d: `Start from where you practise, with solutions for ${COVERED}.`, icon: I.search },
   { t: 'Learn the solution', d: 'Read the approach, walk through an example, check the complexity and compare the code in four languages.', icon: I.book },
   { t: 'Sync to GitHub', d: 'The browser extension commits every accepted submission to your own repository, so your progress stays yours.', icon: I.branch },
 ];
@@ -112,7 +112,7 @@ export default function Story() {
           <article className="bcard tall reveal">
             <p className="beat-k">Where it starts</p>
             <p className="big"><CountUp id="proof-total" value={TOTAL} /></p>
-            <p>solutions on day one, across LeetCode, GeeksforGeeks and HackerRank. Codeforces and CodeChef follow.</p>
+            <p>solutions on day one, across {COVERED}.</p>
           </article>
           <article className="bcard wide reveal" style={{ '--d': 1 } as React.CSSProperties}>
             <div className="bars">

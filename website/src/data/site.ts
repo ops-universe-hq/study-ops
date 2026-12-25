@@ -63,7 +63,7 @@ export type Price = { month: number; year?: number };
 export type Tier = { name: string; for: string; pick?: boolean; perPerson?: boolean; prices: Record<Currency, Price>; cta: { label: string; href: string }; items: string[] };
 export const TIERS: Tier[] = [
   { name: 'Free', for: 'For everyone', prices: { USD: { month: 0 }, INR: { month: 0 } }, cta: { label: 'Browse solutions', href: to('#solutions') }, items: ['Browse and search every solution', 'All filters and problem pages', 'Basic GitHub sync from the browser extension', 'Desktop app, free during the beta'] },
-  { name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 40 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: to('contact/') }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across all five platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
+  { name: 'Pro', for: 'For people practising every day', pick: true, prices: { USD: { month: 4, year: 40 }, INR: { month: 149, year: 1199 } }, cta: { label: 'Ask about Pro', href: to('contact/') }, items: ['Everything in Free', 'AI assistant, using your own API key and choice of model', 'Progress dashboard across your platforms', 'Streaks and stats by topic and difficulty', 'Richer sync: notes and history in your repository'] },
   { name: 'Teams', for: 'For colleges and bootcamps', perPerson: true, prices: { USD: { month: 3, year: 30 }, INR: { month: 99, year: 990 } }, cta: { label: 'Talk to us', href: to('contact/') }, items: ['Everything in Pro for every member, including the AI assistant', 'Shared problem lists and assignments', 'Class progress at a glance', 'Admin and seat management'] },
 ];
 export const TRIAL_DAYS = 14; // free trial of Pro
@@ -76,7 +76,7 @@ export const FAQ: [string, string][] = [
   ['What does the AI assistant cost?', 'It is included in Pro and Teams. You use your own API key, so your AI provider bills you separately for what you use.'],
   ['Does the AI assistant submit answers for me?', 'No. It gives you a worked solution to read and learn from. It never submits anything for you.'],
   ['Why do I see prices in rupees or dollars?', 'Visitors in India see rupee prices and everyone else sees US dollars. The page works it out from the time zone set on your device, and nothing is sent anywhere.'],
-  ['Which platforms are covered?', `${COVERED} today. ${and(PLATFORMS.filter(p => p.soon).map(p => p.name))} are coming.`],
+  ['Which platforms are covered?', `${COVERED}. We’ll add more once their solutions are ready.`],
   ['Can I add a problem or a solution?', 'Yes. Use Submit a problem, with or without a solution. Each one is reviewed before it goes on the site.'],
 ];
 // Email and social links are still to be added by the project owner.
