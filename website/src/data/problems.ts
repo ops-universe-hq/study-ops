@@ -5,6 +5,24 @@ import type { Problem, Feature } from './types';
 
 export const PROBLEMS: Problem[] = [
   {
+    "id": "p-leetcode-two-sum",
+    "platform": "leetcode",
+    "num": 1,
+    "title": "Two Sum",
+    "diff": "Easy",
+    "topics": [
+      "Arrays",
+      "Hash"
+    ],
+    "pattern": "Hashing",
+    "langs": [
+      "cpp"
+    ],
+    "time": "O(n log n)",
+    "summary": "Find the two numbers in an array that add up to a target, and return their positions.",
+    "url": "https://leetcode.com/problems/two-sum/"
+  },
+  {
     "id": "p-leetcode-longest-substring-without-repeating-characters",
     "platform": "leetcode",
     "num": 3,
@@ -111,6 +129,23 @@ export const PROBLEMS: Problem[] = [
     "time": "O(log n)",
     "summary": "Find a target in a sorted array that has been rotated at an unknown pivot.",
     "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+  },
+  {
+    "id": "p-leetcode-trapping-rain-water",
+    "platform": "leetcode",
+    "num": 42,
+    "title": "Trapping Rain Water",
+    "diff": "Hard",
+    "topics": [
+      "Arrays"
+    ],
+    "pattern": "Two pointers",
+    "langs": [
+      "py"
+    ],
+    "time": "O(n)",
+    "summary": "Work out how much water is held between bars of different heights after rain.",
+    "url": "https://leetcode.com/problems/trapping-rain-water/"
   },
   {
     "id": "p-leetcode-group-anagrams",

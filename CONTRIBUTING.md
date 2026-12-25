@@ -9,7 +9,7 @@ Thanks for helping. This guide covers adding problems and solutions. For site ch
 - **Report a mistake** in a solution or explanation: [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose).
 
 > [!NOTE]
-> The site currently shows a fixed 49-problem preview. Solutions merged here will appear on it once the importer is built, not straight away.
+> The site currently shows a fixed 51-problem preview. Solutions merged here will appear on it once the importer is built, not straight away.
 
 ## Folder layout
 

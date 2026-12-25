@@ -45,7 +45,7 @@ It began with one developer's 1,377 solved problems, spread across three platfor
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 
 > [!NOTE]
-> The site is an early preview. It shows 49 of the 1,377 solutions, and [one problem](https://ops-universe-hq.github.io/study-ops/#p-leetcode-longest-substring-without-repeating-characters) has its full walkthrough and code. The rest will follow once the importer is built.
+> The site is an early preview. It shows 51 of the 1,377 solutions, and [one problem](https://ops-universe-hq.github.io/study-ops/#p-leetcode-longest-substring-without-repeating-characters) has its full walkthrough and code. The rest will follow once the importer is built.
 
 ## Features
 
@@ -90,7 +90,7 @@ study-ops/
 │   ├── public/       Icons and the 404 page
 │   └── src/
 │       ├── components/
-│       ├── data/     Platforms and the 49-problem preview
+│       ├── data/     Platforms and the 51-problem preview
 │       ├── lib/      Routing, filters and search
 │       └── pages/
 ├── CONTRIBUTING.md
