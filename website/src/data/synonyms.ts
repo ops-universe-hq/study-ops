@@ -22,6 +22,8 @@ export const SYNONYMS: string[][] = [
   ['min', 'minimum', 'minimise', 'minimize', 'smallest', 'fewest', 'least', 'lowest'],
   ['sum', 'total', 'add up'],
   ['rearrangement', 'permutation', 'anagram'],
+  ['databases', 'database', 'sql'],
+  ['shell', 'bash'],
   ['two', '2'],
 ];
 

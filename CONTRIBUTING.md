@@ -9,7 +9,7 @@ Thanks for helping. This guide covers adding problems and solutions. For site ch
 - **Report a mistake** in a solution or explanation: [open an issue](https://github.com/ops-universe-hq/study-ops/issues/new/choose).
 
 > [!NOTE]
-> The site currently shows a fixed 51-problem preview. Solutions merged here will appear on it once the importer is built, not straight away.
+> The site is built from the `solutions/` folder, so a merged solution shows up on it a few minutes later. Most existing problems have code but no write-up yet, and adding a summary and approach to one is a great first contribution.
 
 ## Folder layout
 
@@ -31,7 +31,7 @@ solutions/
 └── codechef/
 ```
 
-If a folder doesn't exist yet, create it.
+If a folder doesn't exist yet, create it. Check for an existing one first: about 2,490 problems are already here.
 
 **Naming:**
 
@@ -55,8 +55,12 @@ If a folder doesn't exist yet, create it.
 | `solution.js` | JavaScript (Node) | Any subset |
 | `Solution.java` | Java | Any subset |
 | `solution.cpp` | C++17 | Any subset |
+| `solution.sql` | SQL | Database problems |
+| `solution.sh` | Bash | Shell problems |
 
-One language is enough. A folder with only a `README.md` is a [Wanted](#submit-a-problem-and-wanted-problems) problem.
+One language is enough. If you have a genuinely different second solution in the same language, put it in `alternates/` as `solution_2.py`, `solution_3.py` and so on, with the extension of its language. The site shows each one as its own tab.
+
+A folder with only a `README.md` is a [Wanted](#submit-a-problem-and-wanted-problems) problem.
 
 ### README.md
 
@@ -94,6 +98,15 @@ Record the longest window seen.
 - `platform` is the folder name: `leetcode`, `geeksforgeeks`, `hackerrank`, `codeforces` or `codechef`.
 - `difficulty` is `Easy`, `Medium` or `Hard`. Use your best judgement if the platform doesn't give one.
 - Leave out `number` if there isn't one.
+- `solutions` is optional, and says where each file came from. List every file in `alternates/` there:
+
+  ```yaml
+  solutions:
+    - { file: solution.py, origin: contributor }
+    - { file: alternates/solution_2.py, origin: contributor }
+  ```
+
+  `origin` is `contributor` for your own code, or `generated` if an AI tool wrote it. The imported solutions use `automation` for ones added by an automation and `unknown` where that wasn't recorded. `manual` is for ones the maintainer wrote by hand.
 
 ## Don't copy problem statements
 
@@ -113,7 +126,7 @@ Write for someone reading the solution for the first time.
 - Keep the function or class signature the platform gives you, so the code can be pasted in and run.
 - Choose names that explain themselves: `left` and `right`, not `a` and `b`.
 - Comment on why a step works, not on what the line says.
-- Submit one clear solution per language. Mention alternatives in the README's approach.
+- Submit one clear solution per language. Add another to `alternates/` only if it takes a different approach, and explain both in the README.
 - Remove debug output, unused code and commented-out attempts.
 
 | Language | Conventions |
@@ -125,7 +138,7 @@ Write for someone reading the solution for the first time.
 
 ## Testing
 
-There are no automated checks for solutions yet, so please test before you open a pull request:
+Run `npm run data` in `website/` to check your folder: the file names, the details at the top of the README, and that nothing looks like a copied statement. The same check runs on your pull request. Nothing runs the solutions themselves, so please test before you open a pull request:
 
 1. **Submit it on the platform** and make sure it is accepted.
 2. **Try the edge cases** that apply: empty input, one item, duplicates, negative numbers and the largest input allowed.

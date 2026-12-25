@@ -1,0 +1,10 @@
+---
+title: Sequential Digits
+platform: leetcode
+number: 1291
+difficulty: Medium
+topics: [Math]
+url: https://leetcode.com/problems/sequential-digits/
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

@@ -5,4 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: '/study-ops/',
+  json: { stringify: true }, // faster to load than a big object literal
+  // The problem list gets its own file, so a design change doesn't make visitors download it again.
+  build: { rollupOptions: { output: { manualChunks: id => (id.includes('/generated/problems.json') ? 'problems' : undefined) } } },
 });

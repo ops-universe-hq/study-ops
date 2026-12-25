@@ -46,8 +46,8 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
             <span className="stop hub">one open hub</span><i />
             <span className="stop">your own GitHub</span>
           </div>
-          <h2>It started as one developer's <CountUp id="foot-story" value={TOTAL} /> solved problems. Now it's yours too.</h2>
-          <p>Solve it once, keep it forever. Every solution here is open, explained and free to browse, and every one you add helps the next person preparing for an interview.</p>
+          <h2><CountUp id="foot-story" value={TOTAL} /> solutions, gathered in one place. Now they're yours too.</h2>
+          <p>Solve it once, keep it forever. Every solution here is open and free to browse, and every solution or explanation you add helps the next person preparing for an interview.</p>
           <ul className="foot-facts">
             <li><b><CountUp id="foot-platforms" value={PLATFORMS.length} /></b> platforms</li>
             <li><b><CountUp id="foot-total" value={TOTAL} /></b> solutions to start</li>

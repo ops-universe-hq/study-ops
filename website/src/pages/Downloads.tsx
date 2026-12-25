@@ -1,65 +1,98 @@
-import { useState } from 'react';
-import { AI_POINTS, BUILDS, PLUGINS, SYNC_STEPS } from '../data/site';
+import AppIcon from '../components/AppIcon';
+import AppPreview from '../components/AppPreview';
+import { AI_POINTS, BROWSERS, REPO, SYNC_STEPS, SYSTEMS, TOTAL } from '../data/site';
 import { browserName, useOS } from '../lib/hooks';
+
+const SOON = 'Coming soon';
 
 export default function Downloads() {
   const { os, arch } = useOS();
-  const [all, setAll] = useState(false);
-  const mine = BUILDS.filter(b => b.os === os);
-  const shown = all || !mine.length ? BUILDS : mine;
-  const label = { mac: 'macOS', windows: 'Windows', linux: 'Linux', mobile: 'a phone or tablet', other: 'your system' }[os];
-  const suggested = (id: string) =>
-    (os === 'mac' && id === 'mac-arm' && arch !== 'intel') || (os === 'mac' && id === 'mac-intel' && arch === 'intel') || (os === 'windows' && id === 'win');
   const br = browserName();
-  const plugins = br === 'firefox' ? [...PLUGINS].reverse() : PLUGINS;
+  const system = SYSTEMS.find(s => s.id === os);
+  // Safari and Firefox don't say which chip a Mac has, so nothing is marked there.
+  const mine = os === 'windows' ? 'win-exe' : os === 'mac' && arch ? `mac-${arch}` : null;
   return (
-    <main>
-      <section className="page-head band"><div className="wrap">
-        <h1>Downloads</h1>
-        <p className="lead">The desktop app, the sync extensions and the AI assistant are in the works. This is where they will live.</p>
+    <main className="dl">
+      <section className="dl-hero band"><div className="wrap">
+        <h1>Every solution, one keystroke away</h1>
+        <p className="lead">The study-ops desktop app for macOS and Windows. Search, read and save solutions offline.</p>
+        <div className="dl-cta">
+          {system && <button type="button" className="btn primary btn-lg" disabled><AppIcon id={system.id} />{system.name} app: coming soon</button>}
+          <a className={'btn btn-lg ' + (system ? 'ghost' : 'primary')} href="#solutions">Browse {TOTAL.toLocaleString()} solutions on the web</a>
+        </div>
+        <p className="fine">{system ? <>Not ready to download yet. <a href={REPO}>Follow progress on GitHub</a>.</> : <>The app is for Mac and Windows computers and isn't out yet. <a href={REPO}>Follow progress on GitHub</a>.</>}</p>
+        <div className="dl-stage"><AppPreview windows={os === 'windows'} /></div>
       </div></section>
 
-      <section className="band"><div className="wrap">
+      <section className="band" id="desktop"><div className="wrap">
         <h2>Desktop app</h2>
-        <p className="muted">{mine.length ? <>You're on <b>{label}</b>, so these builds come first.</> : <>You're on {label}. The desktop app is planned for macOS and Windows.</>}</p>
-        <div className="tiles-3">
-          {shown.map(b => (
-            <div className={'panel' + (suggested(b.id) ? ' pick' : '')} key={b.id}>
-              <b>{b.name}</b><span>{b.variant}</span><small>{b.note}</small>
-              <button type="button" className="btn primary" disabled>Coming soon</button>
+        <div className="dl-systems">
+          {SYSTEMS.map(s => (
+            <div className="dl-system" key={s.id}>
+              <h3><AppIcon id={s.id} />{s.name}</h3>
+              <p className="muted">{s.needs}</p>
+              <ul>
+                {s.builds.map(b => (
+                  <li key={b.id} className={b.id === mine ? 'mine' : ''}>
+                    <span><b>{b.name}</b><small>{b.note}</small></span>
+                    {b.id === mine && <em className="dl-you">Your computer</em>}
+                    <code>{b.file}</code>
+                    <span className="dl-soon">{SOON}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
-        {mine.length > 0 && <button type="button" className="link-btn" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show only my system' : 'Show all systems'}</button>}
+        <details className="dl-help">
+          <summary>Which Mac do I have?</summary>
+          <p>Open the Apple menu and choose <b>About This Mac</b>. If it lists a <b>Chip</b> such as Apple M3, pick Apple silicon. If it lists a <b>Processor</b> made by Intel, pick Intel.</p>
+        </details>
       </div></section>
 
-      <section className="band tight-top"><div className="wrap">
-        <h2>Plugins</h2>
-        <p className="muted">Browser extensions that sync your submissions to your own GitHub repository.</p>
-        <ol className="steps compact">{SYNC_STEPS.map((t, i) => <li key={i}><span>{t}</span></li>)}</ol>
-        <div className="tiles-3">
-          {plugins.map(p => (
-            <div className={'panel' + (p.id === br ? ' pick' : '')} key={p.id}>
-              <b>{p.name}</b><small>{p.text}</small>
-              <button type="button" className="btn primary" disabled>Coming soon to {p.store}</button>
+      <section className="dl-ext band"><div className="wrap">
+        <div className="dl-split">
+          <div>
+            <h2>Solve it once. Keep it in your repository.</h2>
+            <p className="lead">The browser extension saves each accepted submission to your own GitHub repository.</p>
+            <ol className="dl-steps">{SYNC_STEPS.map(t => <li key={t}>{t}</li>)}</ol>
+          </div>
+          <div className="dl-sync" role="img" aria-label="Example: an accepted submission becomes a commit in your GitHub repository">
+            <div className="ds-page" aria-hidden="true">
+              <p className="ds-bar"><i /><i /><i /><span>leetcode.com</span></p>
+              <p className="ds-ok">Accepted</p>
+              <pre>{'class Solution:\n    def twoSum(self, nums, target):\n        seen = {}\n        for i, n in enumerate(nums):\n            if target - n in seen:\n                return [seen[target - n], i]\n            seen[n] = i'}</pre>
             </div>
-          ))}
-        </div>
-      </div></section>
-
-      <section className="band tight-top"><div className="wrap">
-        <h2>AI assistant</h2>
-        <p className="muted">A paid add-on that helps you solve problems with AI, using your own API key.</p>
-        <div className="ai">
-          <p className="plan"><b>Paid plan</b> <span>Pricing coming soon</span></p>
-          <dl className="points">{AI_POINTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-          <p className="fine">Made for practice and learning. Many platforms do not allow AI help during rated contests, so it is not meant for live contests.</p>
-          <div className="cta-row">
-            <button type="button" className="btn primary" disabled>Pricing coming soon</button>
-            <a href="#contact">Ask to hear when it launches</a>
+            <div className="ds-commit" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v5m0 8v5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /></svg>
+              <span><b>Add 1. Two Sum in Python</b><small>you/solutions · just now</small></span>
+            </div>
           </div>
         </div>
+        <ul className="dl-browsers">
+          {BROWSERS.map(b => (
+            <li key={b.id} className={b.id === br ? 'mine' : ''}>
+              <AppIcon id={b.id} />
+              <h3>{b.name}</h3>
+              <p>{b.text}</p>
+              <span className="dl-soon">{SOON}</span>
+              {b.id === br && <em className="dl-you">Your browser</em>}
+            </li>
+          ))}
+        </ul>
       </div></section>
+
+      <section className="band"><div className="wrap dl-ai">
+        <div>
+          <h2>AI assistant</h2>
+          <p className="lead">A paid add-on that helps you solve problems with AI, using your own API key.</p>
+          <p className="dl-price">Pricing coming soon</p>
+          <a className="btn ghost" href="#pricing">See the plans</a>
+          <p className="fine">Made for practice and learning. Many platforms do not allow AI help during rated contests, so it is not meant for live contests.</p>
+        </div>
+        <dl>{AI_POINTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      </div></section>
+      <p className="wrap fine dl-marks">macOS, Windows, Chrome, Firefox, Safari and Edge are trademarks of their owners. study-ops isn't affiliated with them.</p>
     </main>
   );
 }

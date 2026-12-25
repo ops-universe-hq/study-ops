@@ -79,7 +79,7 @@ export function Chips({ f, set, n }: { f: Filters; set: Set; n: number }) {
   const c = chips(f);
   return (
     <div className="chips" aria-live="polite">
-      <span className="count"><b>{n}</b> {n === 1 ? 'problem' : 'problems'}</span>
+      <span className="count"><b>{n.toLocaleString()}</b> {n === 1 ? 'problem' : 'problems'}</span>
       {c.map(ch => (
         <button type="button" className="chip" key={ch.label} onClick={() => set(ch.remove(f))} aria-label={`Remove filter ${ch.label}`}>
           {ch.label} <span aria-hidden="true">×</span>

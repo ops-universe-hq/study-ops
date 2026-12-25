@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS, PLATFORMS, TIME } from '../data/site';
 import type { Lang } from '../data/types';
-import { DIFFS, EMPTY, PATTERNS, TOPICS, applyFilters, toggle, type Filters, type ListKey } from '../lib/filters';
+import { DIFFS, EMPTY, PATTERNS, TOPICS, applyFilters, countFiltered, toggle, type Filters, type ListKey } from '../lib/filters';
 import { Chips, EmptyState, SearchBox, SortSelect } from './Filters';
 import PlatformIcon from './PlatformIcon';
 import ProblemCard from './ProblemCard';
@@ -15,11 +15,12 @@ const GROUPS: { key: ListKey; label: string; values: string[]; name: (v: string)
   { key: 'time', label: 'Time complexity', values: TIME, name: v => v, open: false },
 ];
 const SHOW = 6;
+const PAGE = 48; // cards added at a time
 
 // Shop-style facet sidebar: each option shows how many problems it would give with the other filters kept.
 function Facets({ f, set }: { f: Filters; set: Set }) {
   const [more, setMore] = useState<Record<string, boolean>>({});
-  const count = (k: ListKey, v: string) => applyFilters({ ...f, [k]: [v] }).length;
+  const count = (k: ListKey, v: string) => countFiltered({ ...f, [k]: [v] });
   return (
     <div className="facets">
       <details className="facet" open>
@@ -29,7 +30,7 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
             <label key={p.id} className="fopt">
               <input type="radio" name="platform" checked={f.platform === p.id} onChange={() => set({ ...f, platform: p.id })} />
               <span className="pname"><PlatformIcon id={p.id} />{p.name}</span>
-              <em>{'soon' in p && p.soon ? 'Soon' : applyFilters({ ...f, platform: p.id }).length}</em>
+              <em>{'soon' in p && p.soon ? 'Soon' : countFiltered({ ...f, platform: p.id }).toLocaleString()}</em>
             </label>
           ))}
         </div>
@@ -45,7 +46,7 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
                 return (
                   <label key={v} data-filter={`${g.key}:${v}`} className={'fopt' + (!n && !on ? ' dim' : '')}>
                     <input type="checkbox" checked={on} onChange={() => set(toggle(f, g.key, v))} />
-                    <span>{g.name(v)}</span><em>{n}</em>
+                    <span>{g.name(v)}</span><em>{n.toLocaleString()}</em>
                   </label>
                 );
               })}
@@ -63,6 +64,15 @@ function Facets({ f, set }: { f: Filters; set: Set }) {
 export default function Explorer({ f, set }: { f: Filters; set: Set }) {
   const list = useMemo(() => applyFilters(f), [f]);
   const [drawer, setDrawer] = useState(false);
+  // Starts again at one page whenever the filters change.
+  const [shown, setShown] = useState({ f, n: PAGE });
+  const n = shown.f === f ? shown.n : PAGE;
+  const grid = useRef<HTMLDivElement>(null);
+  const showMore = () => {
+    setShown({ f, n: n + PAGE });
+    // Keyboard users carry on from the first new card.
+    setTimeout(() => (grid.current?.children[n] as HTMLElement | undefined)?.focus({ preventScroll: true }), 0);
+  };
   const active = f.diff.length + f.topics.length + f.patterns.length + f.langs.length + f.time.length + (f.platform !== 'all' ? 1 : 0);
   const pristine = active === 0 && !f.q && f.sort === EMPTY.sort;
   useEffect(() => {
@@ -82,7 +92,7 @@ export default function Explorer({ f, set }: { f: Filters; set: Set }) {
           <button type="button" className="drawer-close" aria-label="Close filters" onClick={() => setDrawer(false)}>×</button>
         </div>
         <Facets f={f} set={set} />
-        <button type="button" className="btn primary drawer-done" onClick={() => setDrawer(false)}>Show {list.length} {list.length === 1 ? 'problem' : 'problems'}</button>
+        <button type="button" className="btn primary drawer-done" onClick={() => setDrawer(false)}>Show {list.length.toLocaleString()} {list.length === 1 ? 'problem' : 'problems'}</button>
       </aside>
       <div className="shop-main">
         <div className="shop-bar">
@@ -94,9 +104,17 @@ export default function Explorer({ f, set }: { f: Filters; set: Set }) {
         </div>
         <Chips f={f} set={set} n={list.length} />
         {list.length
-          ? <div className="grid">{list.map(p => <ProblemCard key={p.id} p={p} />)}</div>
+          ? <>
+              <div className="grid" ref={grid}>{list.slice(0, n).map(p => <ProblemCard key={p.id} p={p} />)}</div>
+              {list.length > n && (
+                <p className="show-more">
+                  <button type="button" className="btn ghost" onClick={showMore}>Show {Math.min(PAGE, list.length - n)} more</button>
+                  <span className="fine">Showing {n.toLocaleString()} of {list.length.toLocaleString()}</span>
+                </p>
+              )}
+            </>
           : <EmptyState f={f} set={set} />}
-        <p className="fine shop-note">This preview shows {applyFilters(EMPTY).length} real solutions from the source repos; tags on GeeksforGeeks and HackerRank entries are filled in by hand for now. Missing a problem? <a href="#submit">Submit it</a>.</p>
+        <p className="fine shop-note">Some problems have no difficulty or topic yet, so filters can leave them out. Missing a problem? <a href="#submit">Submit it</a>.</p>
       </div>
     </div>
   );
