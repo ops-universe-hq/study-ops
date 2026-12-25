@@ -35,5 +35,5 @@ Every page has its own address (`/pricing/`, `/problems/leetcode/two-sum/`, `/to
 ## Not wired up yet
 
 - The contact form has no backend and says so when submitted.
-- Download and extension buttons show "Coming soon".
+- Extension buttons show "Coming soon". So do the desktop downloads until a `desktop-v*` release is published; the Pages workflow then links to it. To see that state locally: `VITE_DESKTOP_RELEASE=desktop-v0.1.0 npm run dev`.
 - Prices, the contact email and social links are still to be decided.

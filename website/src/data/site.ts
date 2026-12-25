@@ -38,15 +38,20 @@ export const SYNC_STEPS = [
   'Solve problems on LeetCode, GeeksforGeeks, HackerRank, Codeforces or CodeChef as you normally do.',
   'Each accepted submission is committed to your repository, one folder per problem with your code and a link back to the problem.',
 ];
+// The newest desktop release, or undefined before the first one. File names are set by .github/workflows/desktop-release.yml.
+const RELEASE = import.meta.env.VITE_DESKTOP_RELEASE || undefined;
+export const APP_VERSION = RELEASE?.replace('desktop-v', '');
+export const RELEASE_PAGE = `${REPO}/releases/tag/${RELEASE}`;
+export const download = (asset: string) => `${REPO}/releases/download/${RELEASE}/${asset}`;
 // Matches the build table in the desktop app's PLAN.md.
-export const SYSTEMS: { id: 'mac' | 'windows'; name: string; needs: string; builds: { id: string; name: string; note: string; file: string }[] }[] = [
+export const SYSTEMS: { id: 'mac' | 'windows'; name: string; needs: string; builds: { id: string; name: string; note: string; file: string; asset: string }[] }[] = [
   { id: 'mac', name: 'macOS', needs: 'Two builds, so each download stays small.', builds: [
-    { id: 'mac-arm', name: 'Apple silicon', note: 'Macs with an M-series chip', file: '.dmg' },
-    { id: 'mac-intel', name: 'Intel', note: 'Macs with an Intel processor', file: '.dmg' },
+    { id: 'mac-arm', name: 'Apple silicon', note: 'Macs with an M-series chip', file: '.dmg', asset: 'study-ops-mac-apple-silicon.dmg' },
+    { id: 'mac-intel', name: 'Intel', note: 'Macs with an Intel processor', file: '.dmg', asset: 'study-ops-mac-intel.dmg' },
   ] },
   { id: 'windows', name: 'Windows', needs: 'For 64-bit Windows 10 and 11.', builds: [
-    { id: 'win-exe', name: 'Installer', note: 'No administrator rights needed', file: '.exe' },
-    { id: 'win-msi', name: 'Managed computers', note: 'For schools and IT teams', file: '.msi' },
+    { id: 'win-exe', name: 'Installer', note: 'No administrator rights needed', file: '.exe', asset: 'study-ops-windows.exe' },
+    { id: 'win-msi', name: 'Managed computers', note: 'For schools and IT teams', file: '.msi', asset: 'study-ops-windows.msi' },
   ] },
 ];
 export const AI_POINTS: [string, string][] = [

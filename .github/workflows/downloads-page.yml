@@ -1,0 +1,19 @@
+name: Update the Downloads page
+
+# Publishing, changing or removing a desktop release rebuilds the website, so its links always match.
+on:
+  release:
+    types: [released, unpublished, deleted]
+
+permissions:
+  actions: write
+
+jobs:
+  rebuild:
+    if: startsWith(github.event.release.tag_name, 'desktop-v')
+    runs-on: ubuntu-latest
+    steps:
+      # From main: only main may deploy the site, and the release's own commit can be older.
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
