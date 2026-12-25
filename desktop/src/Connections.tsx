@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Dialog from './Dialog';
-import { connect, disconnect, type Provider } from './native';
+import { connect, disconnect, removeLicence, type Provider } from './native';
+import { niceDate } from './Unlock';
 import type { AssistantState } from './useAssistant';
 
 function Row({ provider: p, ai }: { provider: Provider; ai: AssistantState }) {
@@ -52,6 +53,24 @@ function Row({ provider: p, ai }: { provider: Provider; ai: AssistantState }) {
   );
 }
 
+function LicenceRow({ ai }: { ai: AssistantState }) {
+  const [error, setError] = useState<string | null>(null);
+  const l = ai.licence;
+  if (!l || l.state === 'none') return null;
+  return (
+    <section>
+      <h3>Your licence</h3>
+      <p>Keep your copy of the key. You need it to unlock the assistant again after removing it.</p>
+      <div className="connection-row">
+        <span className="connection-name">Licence {l.number}</span>
+        <small className={l.state === 'active' ? 'on' : ''}>{l.state === 'active' ? 'Works until' : 'Ended on'} {niceDate(l.until)}</small>
+        <button type="button" className="head-btn" onClick={() => removeLicence().then(ai.refreshLicence, e => setError(String(e)))}>Remove</button>
+      </div>
+      {error && <p className="answer-note bad" role="alert">{error}</p>}
+    </section>
+  );
+}
+
 const SECTIONS: { group: Provider['group']; title: string; text: string }[] = [
   { group: 'tool', title: 'Installed on this computer', text: 'These use the account you are already signed in to, and count towards its limits.' },
   { group: 'local', title: 'Local models', text: 'Free and private: with Ollama or LM Studio, nothing leaves this computer.' },
@@ -74,6 +93,7 @@ export default function Connections({ open, onClose, ai }: { open: boolean; onCl
               <ul>{ai.providers!.filter(p => p.group === s.group).map(p => <Row key={p.id} provider={p} ai={ai} />)}</ul>
             </section>
           ))}
+          <LicenceRow ai={ai} />
         </div>
         <div className="sheet-end">
           <button type="button" className="btn ghost" onClick={() => ai.refresh()}>Check again</button>

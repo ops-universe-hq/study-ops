@@ -1,6 +1,8 @@
 //! The app core, shared by macOS (Apple silicon and Intel) and Windows.
 
 mod assistant;
+mod keys;
+pub mod licence;
 mod navigation;
 mod saved;
 
@@ -13,6 +15,11 @@ struct AppInfo {
     version: String,
     os: &'static str,
     arch: &'static str,
+}
+
+/// Keychain calls can wait on a system prompt, so they never run on the window's thread.
+async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(work).await.map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -30,6 +37,9 @@ pub fn run() {
             app_info,
             saved::saved_problems,
             saved::set_saved,
+            licence::licence,
+            licence::add_licence,
+            licence::remove_licence,
             assistant::providers,
             assistant::models,
             assistant::connect,

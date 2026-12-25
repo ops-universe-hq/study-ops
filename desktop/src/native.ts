@@ -13,6 +13,12 @@ export function useAppInfo() {
 export const loadSaved = () => invoke<string[]>('saved_problems');
 export const setSaved = (id: string, saved: boolean) => invoke<void>('set_saved', { id, saved });
 
+// Unlocks the assistant. Mirrors src-tauri/src/licence.rs, which also checks it for every question.
+export type Licence = { state: 'none' } | { state: 'active' | 'ended'; number: number; until: string };
+export const getLicence = () => invoke<Licence>('licence');
+export const addLicence = (key: string) => invoke<Licence>('add_licence', { key });
+export const removeLicence = () => invoke<void>('remove_licence');
+
 // The assistant. Mirrors src-tauri/src/assistant. Keys go in and never come back out.
 export interface Provider {
   id: string;

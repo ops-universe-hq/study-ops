@@ -5,7 +5,9 @@ use std::net::IpAddr;
 use serde::{Deserialize, Serialize};
 use tauri::Url;
 
-use super::{blocking, compatible_api, keys, tools::{self, Tool}};
+use crate::{blocking, keys};
+
+use super::{compatible_api, tools::{self, Tool}};
 
 /// Which of OpenAI's two request formats a service follows.
 #[derive(Clone, Copy, Debug, PartialEq)]

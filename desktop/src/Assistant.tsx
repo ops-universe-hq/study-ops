@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Problem } from '@site/data/types';
 import Answer from './Answer';
+import Unlock from './Unlock';
 import { openInClaude, type Provider } from './native';
 import { describeProblem, type AssistantState, type Exchange } from './useAssistant';
 
@@ -49,7 +50,7 @@ export default function Assistant({ problem: p, ai, onConnect, inputRef }: Props
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight + 2, 160)}px`;
-  }, [draft, ai.provider?.id]);
+  }, [draft, ai.provider?.id, ai.licence?.state]);
 
   const send = (question: string, retry?: string) => {
     if (!question.trim() || writing || !ai.canAsk) return;
@@ -65,6 +66,7 @@ export default function Assistant({ problem: p, ai, onConnect, inputRef }: Props
     openInClaude(describeProblem(p), draft.trim() || STARTERS[1][1]).catch(e => setFailed(String(e)));
   };
 
+  if (!ai.licence || ai.licence.state !== 'active') return <Unlock ai={ai} inputRef={inputRef} />;
   if (!ai.providers) return <p className="reader-none" role="status">Looking for AI on this computer…</p>;
   if (!ai.provider) {
     return (

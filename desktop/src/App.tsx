@@ -86,7 +86,7 @@ export default function App() {
     showReader();
   };
   // The first look for an AI takes a moment, and the box to type in appears after it.
-  const canType = assistant && !!ai.provider;
+  const canType = assistant && !!ai.licence && (ai.licence.state !== 'active' || !!ai.provider);
   useEffect(() => { if (canType && !document.activeElement?.closest('input, dialog')) askInput.current?.focus(); }, [canType]);
   // The code block is the website's own component, so the keys press its buttons.
   const pressCode = (selector: string, i = 0) => reader.current?.querySelectorAll<HTMLButtonElement>(`.code ${selector}`)[i]?.click();

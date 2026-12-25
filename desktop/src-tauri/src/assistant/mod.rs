@@ -3,7 +3,6 @@
 
 mod anthropic_api;
 mod compatible_api;
-mod keys;
 mod providers;
 mod tools;
 
@@ -14,6 +13,7 @@ use tauri::{ipc::Channel, AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::oneshot;
 
+use crate::{blocking, keys, licence};
 use providers::{Kind, Provider};
 
 const INSTRUCTIONS: &str = "\
@@ -84,11 +84,6 @@ impl Running {
     }
 }
 
-/// Keychain calls can wait on a system prompt, so they never run on the window's thread.
-async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
-    tauri::async_runtime::spawn_blocking(work).await.map_err(|error| error.to_string())?
-}
-
 async fn secret(provider: &'static Provider) -> Result<String, String> {
     blocking(|| keys::read(provider.id))
         .await?
@@ -148,6 +143,7 @@ pub async fn ask(
     turns: Vec<Turn>,
     on_text: Channel<String>,
 ) -> Result<Answer, String> {
+    licence::require().await?;
     let provider = providers::find(&provider)?;
     let question = Question::new(model, &problem, turns)?;
     let (stop, stopped) = oneshot::channel();
@@ -187,7 +183,8 @@ pub fn stop(running: State<Running>, id: String) {
 
 /// Opens a new chat in the Claude app with the question filled in. The student sends it there.
 #[tauri::command]
-pub fn open_in_claude(app: AppHandle, problem: String, question: String) -> Result<(), String> {
+pub async fn open_in_claude(app: AppHandle, problem: String, question: String) -> Result<(), String> {
+    licence::require().await?;
     let mut link = tauri::Url::parse("claude://claude.ai/new").map_err(|error| error.to_string())?;
     link.query_pairs_mut().append_pair("q", &format!("{question}\n\n{problem}"));
     app.opener()

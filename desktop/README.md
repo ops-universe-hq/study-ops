@@ -41,6 +41,27 @@ Keys are kept in macOS Keychain or Windows Credential Manager. The page can save
 
 The code is in `src-tauri/src/assistant/`. To add a provider that follows OpenAI's API, add a row to `providers.rs`. Debug builds send every API-key provider to `STUDY_OPS_TEST_API` when it is set, for testing against a local stand-in; release builds ignore it.
 
+## Licence keys
+
+The assistant is a paid add-on, unlocked by a licence key. A key holds only a number and an end date, signed with a private key that you keep. The app checks the signature with the public key in `src-tauri/src/licence.rs`, so it needs no account, server or connection. The licence is kept in the system's password store and checked in Rust for every question.
+
+Set up once, from `src-tauri/`. Back the private key file up: if it is lost, no new licences can be made for released apps, and if it leaks, anyone can make them.
+
+```sh
+cargo run --example licence -- new-keys ~/study-ops-licence.key   # prints the PUBLIC_KEY line for licence.rs
+```
+
+Then, for each customer (keep your own record of which number is whose):
+
+```sh
+cargo run --example licence -- issue ~/study-ops-licence.key 1001 2027-12-31
+```
+
+- Release builds stop with an error until `PUBLIC_KEY` is set.
+- Debug builds also accept test keys: `cargo run --example licence -- test 2027-12-31`.
+- A renewal is a new key with a later date. A key works through its last day.
+- With no server, a key cannot be cancelled early or limited to one computer, and turning the computer's clock back extends it. The code is open source too, so someone can build a copy without the check.
+
 ## Check and build
 
 ```bash

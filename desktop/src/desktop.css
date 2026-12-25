@@ -135,6 +135,10 @@ button.head-btn:hover { background: var(--hover); }
 .reader-none { padding: 0 28px; color: var(--mute); }
 
 /* Assistant */
+.unlock { display: grid; gap: 8px; max-width: 520px; margin-top: 20px; }
+.unlock label { font-weight: 600; font-size: 13.5px; }
+.unlock textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font: 13px/1.5 var(--mono); resize: none; overflow-wrap: anywhere; }
+.unlock .answer-note { margin: 0; }
 .ask-empty, .conversation, .composer { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 28px; font-size: var(--read); line-height: 1.65; }
 .ask-empty h1, .conversation h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
 .ask-empty p { margin: 0; max-width: 62ch; }

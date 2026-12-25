@@ -74,7 +74,7 @@ Single-letter keys are off while typing. Everything also works with a mouse and 
 1. Three-pane layout, keyboard list and reader (done)
 2. Command palette and shortcut sheet (done)
 3. Saved problems, stored on the computer (done)
-4. Assistant screen (done; the paid plan check is still open in [PLAN.md](PLAN.md))
+4. Assistant screen (done; unlocked with a licence key)
 
 ## Limits to design around
 

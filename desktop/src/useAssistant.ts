@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FEATURE } from '@site/data/problems';
 import { LANGS, platformName } from '@site/data/site';
 import type { Problem } from '@site/data/types';
-import { ask, listModels, listProviders, stop, type Model, type Provider } from './native';
+import { ask, getLicence, listModels, listProviders, stop, type Licence, type Model, type Provider } from './native';
 
 export interface Exchange {
   id: string;
@@ -37,6 +37,8 @@ export function describeProblem(p: Problem) {
 
 export function useAssistant(open: boolean) {
   const [providers, setProviders] = useState<Provider[] | null>(null);
+  const [licence, setLicence] = useState<Licence | null>(null);
+  const [licenceError, setLicenceError] = useState<string | null>(null);
   const [chosen, setChosen] = useState(() => localStorage.getItem(PROVIDER_KEY));
   const [models, setModels] = useState<Model[]>([]);
   const [model, setModel] = useState<string | null>(null);
@@ -47,7 +49,11 @@ export function useAssistant(open: boolean) {
   const usable = (providers ?? []).filter(p => p.ready && p.group !== 'app');
   const provider = usable.find(p => p.id === chosen) ?? usable[0];
 
-  const refresh = useCallback(() => listProviders().then(setProviders, e => { console.error(e); setProviders([]); }), []);
+  const refreshLicence = useCallback(() => getLicence().then(l => { setLicence(l); setLicenceError(null); }, e => setLicenceError(String(e))), []);
+  const refresh = useCallback(() => Promise.all([
+    refreshLicence(),
+    listProviders().then(setProviders, e => { console.error(e); setProviders([]); }),
+  ]).then(() => {}), [refreshLicence]);
   // Not at start-up: looking for keys can make the system ask for permission.
   useEffect(() => { if (open) refresh(); }, [open, refresh]);
 
@@ -108,7 +114,7 @@ export function useAssistant(open: boolean) {
   const clear = (p: Problem) => { stopAnswer(p); setChats(all => ({ ...all, [p.id]: [] })); };
 
   return {
-    providers, usable, provider, chooseProvider, refresh,
+    licence, setLicence, licenceError, refreshLicence, providers, usable, provider, chooseProvider, refresh,
     models, model, chooseModel, modelError, loadingModels, retryModels: () => { refresh(); setAttempt(n => n + 1); },
     chat: (p: Problem) => chats[p.id] ?? [], canAsk, send, stop: stopAnswer, clear,
     hasClaudeApp: !!providers?.some(p => p.group === 'app'),

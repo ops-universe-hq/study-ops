@@ -64,6 +64,6 @@ All of these belong in GitHub Actions secrets, never in the repository.
 ## Decisions for the project owner
 
 1. Who holds the Apple and Windows signing accounts: a person or an organization?
-2. How is a paid AI plan checked in the app (account sign-in or licence key)?
+2. ~~How is a paid AI plan checked in the app?~~ With a licence key, no account; see [README.md](README.md#licence-keys).
 3. ~~Which AI providers come first?~~ All the major ones; see the assistant section of [README.md](README.md).
 4. Before release: do the terms of each installed tool (Claude Code, Codex, Antigravity, Grok Build) allow a paid app to run it for the user?
