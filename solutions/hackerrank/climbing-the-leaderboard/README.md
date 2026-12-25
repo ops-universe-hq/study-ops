@@ -6,6 +6,8 @@ topics: [Arrays, Binary search]
 pattern: Binary search
 time: O(n log n)
 url: https://www.hackerrank.com/challenges/climbing-the-leaderboard/problem
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

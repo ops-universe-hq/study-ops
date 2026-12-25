@@ -3,7 +3,7 @@ import PlatformIcon from '../components/PlatformIcon';
 import ProblemCard from '../components/ProblemCard';
 import { FEATURE } from '../data/problems';
 import { LANGS, PLATFORMS, REPO } from '../data/site';
-import type { Problem } from '../data/types';
+import type { Lang, Problem, Solution } from '../data/types';
 import { related } from '../lib/filters';
 import { useSolution } from '../lib/solution';
 
@@ -17,9 +17,13 @@ function steps(s: string) {
   return out;
 }
 
+// The walkthrough's own code first in each language, then the library's. Its C++ is the library's file.
+const featured = (library: Solution[] = []): Solution[] => (Object.keys(FEATURE.code) as Lang[]).flatMap(lang =>
+  [{ lang, code: FEATURE.code[lang]! }, ...library.filter(s => s.lang === lang && lang !== 'cpp')]);
+
 export default function ProblemPage({ problem: p }: { problem: Problem | null }) {
   const feat = p?.id === FEATURE.id;
-  const { file, failed, retry } = useSolution(feat ? undefined : p?.id);
+  const { file, failed, retry } = useSolution(p?.id);
   if (!p) return <main className="band wrap"><h1>Problem not found</h1><a href="#solutions">Back to solutions</a></main>;
   const pf = PLATFORMS.find(x => x.id === p.platform)!;
   const source = `${REPO}/tree/main/solutions/${p.platform === 'gfg' ? 'geeksforgeeks' : p.platform}/${p.folder}`;
@@ -73,14 +77,14 @@ export default function ProblemPage({ problem: p }: { problem: Problem | null })
             {feat ? (
               <>
                 <h2>Solution</h2>
-                <CodeTabs code={FEATURE.code} />
-                <p className="fine">The C++ is the accepted solution in leetcode-ops. The other languages follow the same approach.</p>
+                <CodeTabs key={file ? 'all' : 'own'} solutions={featured(file?.solutions)} />
+                <p className="fine">The C++ and the numbered versions come from the library. The other tabs were written for this walkthrough.</p>
               </>
             ) : (
               <>
                 <h2>Solution</h2>
                 {p.wanted ? <p>Not solved yet. <a href={source}>Add a solution on GitHub</a>.</p>
-                  : file ? <CodeTabs key={p.id} code={file.code} />
+                  : file ? <CodeTabs key={p.id} solutions={file.solutions} />
                   : failed ? <p role="alert">The code didn't load. <button type="button" className="btn ghost" onClick={retry}>Try again</button> or <a href={source}>open it on GitHub</a>.</p>
                   : <div className="code code-wait" role="status"><span className="sr">Loading the solution</span></div>}
                 {!p.wanted && file && <p className="fine"><a href={source}>View or improve this solution on GitHub</a></p>}

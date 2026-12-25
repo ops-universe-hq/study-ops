@@ -6,6 +6,8 @@ difficulty: Medium
 topics: [Arrays, Sorting]
 pattern: Prefix sum
 url: https://leetcode.com/problems/movement-of-robots/
+solutions:
+  - { file: solution.py, origin: automation }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

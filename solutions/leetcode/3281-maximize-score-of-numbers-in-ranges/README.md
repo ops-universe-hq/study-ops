@@ -6,6 +6,8 @@ difficulty: Medium
 topics: [Arrays, Binary search, Greedy, Sorting]
 pattern: Binary search
 url: https://leetcode.com/problems/maximize-score-of-numbers-in-ranges/
+solutions:
+  - { file: solution.py, origin: automation }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

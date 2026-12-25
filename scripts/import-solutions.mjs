@@ -5,7 +5,10 @@
 //
 // Only facts are taken from the source READMEs: title, number, link, difficulty and topic tags. The problem
 // statements in them belong to the platforms and are never copied. Files that already exist here are left
-// alone, so hand-written READMEs and contributed solutions survive a second run.
+// alone, so hand-written READMEs and contributed solutions survive a second run. Other Python versions of a
+// problem go into its alternates/ folder, and its README lists where each Python solution came from.
+// Needs python3, which tells two versions of the same code apart from two different solutions.
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +21,12 @@ const over = JSON.parse(readFileSync(join(ROOT, 'scripts/import-overrides.json')
 
 const FILE = { '.py': 'solution.py', '.js': 'solution.js', '.java': 'Solution.java', '.cpp': 'solution.cpp', '.sql': 'solution.sql', '.sh': 'solution.sh' };
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.name === '.git' ? [] : e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
-const read = f => (existsSync(f) ? readFileSync(f, 'utf8') : '');
+const cache = new Map(); // source files are asked for several times
+const read = f => {
+  if (!f.startsWith(from)) return existsSync(f) ? readFileSync(f, 'utf8') : '';
+  if (!cache.has(f)) cache.set(f, existsSync(f) ? readFileSync(f, 'utf8') : '');
+  return cache.get(f);
+};
 const slugify = s => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’]/g, '').replace(/\+\+/g, 'pp').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const unescape = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const fromName = s => s.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -108,6 +116,8 @@ function leetcode() {
     if (n === 356 && /reverseVowels/.test(read(f))) n = 345; // saved under the wrong number
     add('leetcode', n, { num: n }, [f]);
   }
+  const byHand = join(base, '.codingops/manual-submissions');
+  for (const f of existsSync(byHand) ? walk(byHand).filter(isCode) : []) add('leetcode', parseInt(basename(f), 10), {}, [f]);
 }
 
 function geeksforgeeks() {
@@ -151,6 +161,10 @@ const rank = f => {
   const n = basename(f, extname(f)), num = +(n.match(/_(\d+)$/)?.[1] ?? 0);
   return n.includes('_export_') ? 3000 + num : /_auto$/.test(n) ? 2000 : /_session$/.test(n) ? 1000 : num;
 };
+const outName = f => (extname(f) === '.txt' ? 'solution.py' : FILE[extname(f)]);
+const tidy = text => text.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim() + '\n';
+const isJava = text => /^\s*(public\s+)?class\s+\w+\s*\{/m.test(text); // a few Java files were saved as .py
+const originOf = f => (/_(auto|session)\.\w+$|\/Automation\/|\/\.codingops\//.test(f) ? 'automation' : 'unknown');
 const quote = s => (/^[\w][^:#[\]{},"]*$/.test(s) ? s : JSON.stringify(s));
 const ID = { leetcode: 'leetcode', geeksforgeeks: 'gfg', hackerrank: 'hackerrank' };
 
@@ -163,13 +177,13 @@ for (const [id, e] of found) {
   found.delete(twin);
 }
 let made = 0, codeFiles = 0, kept = 0, alternates = 0;
-const count = {}, taken = new Set(), langs = {};
+const count = {}, taken = new Set(), langs = {}, python = [];
 for (const e of found.values()) {
   const pick = {};
   for (const f of e.files) {
     stats.files++;
     if (!read(f).trim()) { stats.empty.push(relative(from, f)); continue; }
-    const out = extname(f) === '.txt' ? 'solution.py' : FILE[extname(f)];
+    const out = outName(f);
     if (pick[out]) alternates++;
     if (!pick[out] || rank(f) > rank(pick[out])) pick[out] = f;
   }
@@ -197,16 +211,46 @@ for (const e of found.values()) {
   const write = (name, text) => {
     const to = join(dir, name);
     if (existsSync(to)) { kept++; return; }
+    if (process.env.SHOW_NEW) console.log('new', relative(ROOT, to));
     if (!dry) { mkdirSync(dir, { recursive: true }); writeFileSync(to, text); }
     if (name !== 'README.md') codeFiles++;
   };
   write('README.md', `---\n${front}\n---\n\n${body}`);
-  for (const [name, f] of Object.entries(pick)) { write(name, read(f).replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim() + '\n'); langs[name] = (langs[name] ?? 0) + 1; }
+  for (const [name, f] of Object.entries(pick)) { write(name, tidy(read(f))); langs[name] = (langs[name] ?? 0) + 1; }
+  const versions = e.files.filter(f => outName(f) === 'solution.py' && read(f).trim() && !isJava(read(f))).sort((a, b) => rank(b) - rank(a));
+  if (versions.length) python.push({ dir, versions, main: read(join(dir, 'solution.py')) || tidy(read(pick['solution.py'])) });
   made++; count[e.platform] = (count[e.platform] ?? 0) + 1;
 }
+
+// Two files are the same solution when they parse to the same program, whatever their comments and spacing.
+const SAME = `import ast, json, sys
+def key(code):
+    try: return ast.dump(ast.parse(code))
+    except (SyntaxError, ValueError): return ''.join(code.split())
+print(json.dumps([key(c) for c in json.load(sys.stdin)]))`;
+const texts = python.flatMap(p => [p.main, ...p.versions.map(f => tidy(read(f)))]);
+const keys = JSON.parse(execFileSync('python3', ['-I', '-W', 'ignore', '-c', SAME], { input: JSON.stringify(texts), maxBuffer: 1 << 30 }));
+const origins = { automation: 0, unknown: 0 };
+let added = 0, at = 0;
+for (const { dir, versions, main } of python) {
+  const mainKey = keys[at++], same = new Map([[mainKey, []]]);
+  for (const f of versions) { const k = keys[at++]; same.set(k, [...(same.get(k) ?? []), f]); }
+  const to = join(dir, 'README.md'), text = read(to);
+  if (dry ? /^solutions:/m.test(text) : !text || /^solutions:/m.test(text)) continue; // already listed
+  if (isJava(main)) continue;
+  const lines = [...same.values()].map((files, i) => {
+    const file = i ? `alternates/solution_${i + 1}.py` : 'solution.py', origin = files.some(f => originOf(f) === 'automation') ? 'automation' : 'unknown';
+    if (i) { added++; if (!dry) { mkdirSync(join(dir, 'alternates'), { recursive: true }); writeFileSync(join(dir, file), tidy(read(files[0]))); } }
+    origins[origin]++;
+    return `  - { file: ${file}, origin: ${origin} }`;
+  });
+  if (!dry) writeFileSync(to, text.replace(/^(---\n[\s\S]*?)\n---\n/, (_, front) => `${front}\nsolutions:\n${lines.join('\n')}\n---\n`));
+}
+
 const missing = Object.keys(over.problems).filter(id => { const [, p, ...s] = id.split('-'); const dir = { leetcode: 'leetcode', gfg: 'geeksforgeeks', hackerrank: 'hackerrank' }[p]; return ![...taken].some(t => t.includes(`/${dir}/`) && basename(t).replace(p === 'leetcode' ? /^\d+-/ : /^$/, '') === s.join('-')); });
 console.log(`${dry ? '[dry run] ' : ''}${made} problems`, count);
-console.log(`${codeFiles} code files written, ${kept} existing files kept, ${alternates} extra same-language versions left out`, langs);
+console.log(`${codeFiles} code files written, ${kept} existing files kept, ${alternates} files were another version of the same language`, langs);
+console.log(`${added} other Python versions added to alternates/. Python solutions by origin:`, origins);
 if (stats.empty.length) console.log('Empty files skipped:', stats.empty);
 if (stats.untitled.length) console.log('No title, skipped:', stats.untitled);
 if (missing.length) console.log('Overrides that match no problem:', missing);

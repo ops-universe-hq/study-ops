@@ -7,6 +7,8 @@ topics: [Heap, Greedy]
 pattern: Greedy
 time: O(n log n)
 url: https://leetcode.com/problems/ipo/
+solutions:
+  - { file: solution.py, origin: automation }
 ---
 
 ## Summary

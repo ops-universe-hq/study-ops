@@ -7,6 +7,8 @@ topics: [Linked list]
 pattern: Two pointers
 time: O(n)
 url: https://leetcode.com/problems/reverse-linked-list/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

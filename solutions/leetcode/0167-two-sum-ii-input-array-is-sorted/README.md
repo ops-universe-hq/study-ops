@@ -6,6 +6,8 @@ difficulty: Medium
 topics: [Arrays, Binary search]
 pattern: Two pointers
 url: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

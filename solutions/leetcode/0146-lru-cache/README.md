@@ -7,6 +7,8 @@ topics: [Design, Hash, Linked list]
 pattern: Hashing
 time: O(1)
 url: https://leetcode.com/problems/lru-cache/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

@@ -6,6 +6,8 @@ topics: [Stack]
 pattern: Monotonic stack
 time: O(n)
 url: https://www.hackerrank.com/challenges/poisonous-plants/problem
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

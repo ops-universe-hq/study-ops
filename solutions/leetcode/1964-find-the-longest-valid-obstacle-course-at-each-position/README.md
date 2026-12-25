@@ -6,6 +6,8 @@ difficulty: Hard
 topics: [Arrays, Binary search]
 pattern: Segment tree
 url: https://leetcode.com/problems/find-the-longest-valid-obstacle-course-at-each-position/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 <!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

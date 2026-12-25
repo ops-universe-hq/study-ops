@@ -6,6 +6,9 @@ topics: [Arrays]
 pattern: Suffix scan
 time: O(n)
 url: https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1
+solutions:
+  - { file: solution.py, origin: automation }
+  - { file: alternates/solution_2.py, origin: unknown }
 ---
 
 ## Summary

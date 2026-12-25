@@ -6,6 +6,8 @@ topics: [Graph]
 pattern: DFS
 time: O(n)
 url: https://www.geeksforgeeks.org/problems/articulation-point2616/1
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

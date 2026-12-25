@@ -7,6 +7,8 @@ topics: [Trees]
 pattern: BFS
 time: O(n)
 url: https://leetcode.com/problems/binary-tree-level-order-traversal/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

@@ -7,6 +7,8 @@ topics: [Strings, Dynamic programming]
 pattern: Interval DP
 time: O(n²) or more
 url: https://leetcode.com/problems/scramble-string/
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary

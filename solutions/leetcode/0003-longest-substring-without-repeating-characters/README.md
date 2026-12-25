@@ -7,6 +7,9 @@ topics: [Strings, Hash]
 pattern: Sliding window
 time: O(n)
 url: https://leetcode.com/problems/longest-substring-without-repeating-characters/
+solutions:
+  - { file: solution.py, origin: unknown }
+  - { file: alternates/solution_2.py, origin: unknown }
 ---
 
 ## Summary

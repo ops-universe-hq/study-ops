@@ -5,6 +5,8 @@ difficulty: Hard
 topics: [Stack]
 pattern: Monotonic stack
 time: O(n)
+solutions:
+  - { file: solution.py, origin: unknown }
 ---
 
 ## Summary
