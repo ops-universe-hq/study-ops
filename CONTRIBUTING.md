@@ -138,6 +138,12 @@ Write for someone reading the solution for the first time.
 
 ## Testing
 
+You can let a command make the folder, or add your file to one that exists. It finds the problem by its link or title, never replaces a solution, and checks the result:
+
+```bash
+node scripts/add-solution.mjs hackerrank --title "Plus Minus" --url https://www.hackerrank.com/challenges/plus-minus/problem --difficulty Easy --origin contributor solution.py
+```
+
 Run `npm run data` in `website/` to check your folder: the file names, the details at the top of the README, and that nothing looks like a copied statement. The same check runs on your pull request. Nothing runs the solutions themselves, so please test before you open a pull request:
 
 1. **Submit it on the platform** and make sure it is accepted.

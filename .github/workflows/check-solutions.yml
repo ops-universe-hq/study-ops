@@ -2,7 +2,7 @@ name: Check solutions
 
 on:
   pull_request:
-    paths: ['solutions/**', 'website/scripts/build-data.mjs', '.github/workflows/check-solutions.yml']
+    paths: ['solutions/**', 'website/scripts/build-data.mjs', 'scripts/**', '.github/workflows/check-solutions.yml']
 
 permissions:
   contents: read
@@ -16,3 +16,4 @@ jobs:
         with:
           node-version: 24
       - run: node website/scripts/build-data.mjs
+      - run: node --test scripts/*.test.mjs
