@@ -270,21 +270,21 @@ function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLA
 const rows = PLATFORMS.map(repoRow);
 $('repos').append(...rows.map(r => r.row));
 
-$('platforms').append(...PLATFORMS.map(({ id, name }) => {
-  const item = Object.assign(document.createElement('li'), { textContent: name });
+/** Puts a platform's logo and name into a tile. */
+function tile<T extends HTMLElement>(box: T, { id, name }: (typeof PLATFORMS)[number]): T {
   const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   logo.setAttribute('viewBox', '0 0 24 24');
   logo.setAttribute('aria-hidden', 'true');
   path.setAttribute('d', LOGOS[id] ?? '');
   logo.append(path);
-  item.dataset.platform = id;
-  item.prepend(logo);
-  return item;
-}));
-
+  box.dataset.platform = id;
+  box.append(logo, name);
+  return box;
+}
+$('platforms').append(...PLATFORMS.map(p => tile(document.createElement('li'), p)));
 $('sites').append(...PLATFORMS.map(p =>
-  Object.assign(document.createElement('a'), { href: p.start, target: '_blank', rel: 'noopener', textContent: p.name })));
+  tile(Object.assign(document.createElement('a'), { href: p.start, target: '_blank', rel: 'noopener' }), p)));
 
 $('where-form').addEventListener('change', () => void render());
 $('where-form').addEventListener('submit', event => {

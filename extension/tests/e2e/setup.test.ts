@@ -84,6 +84,8 @@ test('creates a repository for one site and picks it for another', async () => {
   await settings.getByText("You're ready to solve").waitFor();
   await settings.getByText('CodeChef goes to octo/codechef-ops.').waitFor();
   await shot(settings, 'wizard-3');
+  assert.equal(await settings.locator('#sites a svg path:not([d=""])').count(), 4);
+  assert.equal(await settings.getByRole('link', { name: 'LeetCode', exact: true }).getAttribute('href'), 'https://leetcode.com/problemset/');
 });
 
 test('goes back to the first step after setup is finished, and can sign in again', async () => {
