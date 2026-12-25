@@ -1,4 +1,4 @@
-import { commitMessage, needsFolders, planFiles, problemFolder, type ExistingFile } from '../layout.ts';
+import { belongsToAnother, commitMessage, needsFolders, planFiles, problemFolder, type ExistingFile } from '../layout.ts';
 import type { Submission, SyncResult } from '../types.ts';
 
 export class GitHubError extends Error {
@@ -35,8 +35,16 @@ export async function commitSubmission(token: string, repo: string, s: Submissio
 
   for (let attempt = 1; ; attempt++) {
     const parent = await branchHead(token, name, branch);
-    const folder = problemFolder(s, needsFolders(s) ? await allFolders(token, name, parent) : []);
-    const plan = await planFiles(s, folder, await listFolder(token, name, folder, parent));
+    let folder = problemFolder(s, needsFolders(s) ? await allFolders(token, name, parent) : []);
+    let existing = await listFolder(token, name, folder, parent);
+    if (s.platform === 'gfg' && existing.some(f => f.name === 'README.md')) {
+      const { content } = await github<{ content: string }>(token, 'GET', `/repos/${name}/contents/${encodeURI(folder)}/README.md?ref=${parent}`);
+      if (belongsToAnother(s, atob(content.replace(/\s/g, '')))) {
+        folder = `${folder.slice(0, folder.lastIndexOf('/'))}/${s.slug}`;
+        existing = await listFolder(token, name, folder, parent);
+      }
+    }
+    const plan = await planFiles(s, folder, existing);
     if ('duplicate' in plan) return done('duplicate', plan.duplicate);
 
     const base = await github<{ tree: { sha: string } }>(token, 'GET', `/repos/${name}/git/commits/${parent}`);

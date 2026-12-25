@@ -1,3 +1,4 @@
+import { gfg } from './platforms/gfg.ts';
 import { hackerrank } from './platforms/hackerrank.ts';
 import { leetcode } from './platforms/leetcode.ts';
 import { toast } from './toast.ts';
@@ -33,4 +34,8 @@ async function sync(detector: Detector, id: string, request: URL) {
   }
 }
 
-watch(location.hostname === 'leetcode.com' ? leetcode : hackerrank());
+switch (location.hostname) {
+  case 'leetcode.com': watch(leetcode); break;
+  case 'www.hackerrank.com': watch(hackerrank()); break;
+  case 'www.geeksforgeeks.org': watch(gfg()); break;
+}

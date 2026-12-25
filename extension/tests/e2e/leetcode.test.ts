@@ -47,7 +47,7 @@ const leetcode: Site = (method, path, headers, body) => {
 };
 
 let browser: Awaited<ReturnType<typeof launch>>;
-before(async () => { browser = await launch('leetcode.com', leetcode, hub); });
+before(async () => { browser = await launch(['leetcode.com'], leetcode, hub); });
 after(() => browser?.close());
 
 const open = (url: string) => browser.open(url);

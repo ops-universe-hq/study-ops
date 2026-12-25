@@ -48,6 +48,17 @@ test('a HackerRank solution joins the existing folders, spaces included', async 
   assert.equal((await commitSubmission(hub.token, hub.repo, s)).status, 'duplicate');
 });
 
+test('GeeksforGeeks problems that share a name get separate folders', async () => {
+  const link = (slug: string) => `[x](https://www.geeksforgeeks.org/problems/${slug}/1?page=2)`;
+  const hub = new FakeGitHub({ 'Arrays/pair-sum/README.md': link('pair-sum1111'), 'Arrays/adding-one/README.md': `caf\u00e9 ${link('adding-one2529')}` });
+  useFakeGitHub(hub);
+  const at = async (slug: string) => (await commitSubmission(hub.token, hub.repo, submission({ platform: 'gfg', number: null, slug, topics: ['Arrays'] }))).path;
+  assert.equal(await at('adding-one2529'), 'Arrays/adding-one/adding-one_1.py');
+  assert.equal(await at('pair-sum2222'), 'Arrays/pair-sum2222/pair-sum2222_1.py');
+  assert.equal(await at('pair-sum1111'), 'Arrays/pair-sum/pair-sum_1.py');
+  assert.equal(await at('pair-sum-2'), 'Arrays/pair-sum-2/pair-sum-2_1.py');
+});
+
 test('starts an empty repository', async () => {
   const hub = new FakeGitHub();
   useFakeGitHub(hub);

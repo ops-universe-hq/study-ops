@@ -77,6 +77,7 @@ export class FakeGitHub {
       const url = new URL(rest, 'https://api.github.com');
       const folder = decodeURIComponent(url.pathname.slice('/contents/'.length));
       const files = this.trees.get(this.commits.get(url.searchParams.get('ref')!)!.tree)!;
+      if (folder in files) return { status: 200, json: { content: Buffer.from(files[folder]!).toString('base64') } };
       const found = Object.entries(files).filter(([p]) => p.slice(0, p.lastIndexOf('/')) === folder);
       if (!found.length) return fail(404, 'Not Found');
       return { status: 200, json: found.map(([p, content]) => ({ name: p.slice(folder.length + 1), sha: hash('blob', content) })) };

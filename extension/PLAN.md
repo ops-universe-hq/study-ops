@@ -47,11 +47,11 @@ Each detector implements two functions: `match(request, page)` spots the verdict
 | --- | --- | --- |
 | LeetCode | `/submissions/detail/<id>/check/` or `/v2/check/`, then GraphQL `submissionDetails` | Built |
 | HackerRank | A submit, then REST polling of the challenge's `submissions/<id>` until `score_processed` is 3 | Built |
-| GeeksforGeeks | Submission result polling on its practice API | To confirm |
+| GeeksforGeeks | A submit, then a new accepted entry in the problem's `submissions/user/` list, since no address holds the ID | Built |
 | CodeChef | Polling of its IDE submit endpoint by solution ID | To confirm |
 | Codeforces | The public `user.status` API after a submit; source has to come from the submission page | To confirm, the least direct of the five |
 
-LeetCode and HackerRank contest submissions are not synced, so a public repository can't leak answers during a live contest. Codeforces and CodeChef need the same rule.
+LeetCode, HackerRank and GeeksforGeeks contest submissions are not synced, so a public repository can't leak answers during a live contest. Codeforces and CodeChef need the same rule.
 
 ## Repository layout
 
@@ -60,7 +60,7 @@ The same rules as `publish-solution` in leetcode-ops:
 | Platform | Folder |
 | --- | --- |
 | LeetCode | `Solutions/0001-two-sum/` |
-| GeeksforGeeks | `<Topic>/<slug>/` |
+| GeeksforGeeks | `<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
 | HackerRank | `<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
 | Codeforces | To decide, for example `<contest>/<index>-<slug>/` |
 | CodeChef | To decide, for example `<code>-<slug>/` |

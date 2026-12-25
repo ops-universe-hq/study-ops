@@ -39,7 +39,7 @@ const site: Site = (method, path, headers, body) => {
 };
 
 let browser: Awaited<ReturnType<typeof launch>>;
-before(async () => { browser = await launch('www.hackerrank.com', site, hub); });
+before(async () => { browser = await launch(['www.hackerrank.com'], site, hub); });
 after(() => browser?.close());
 
 const problem = () => browser.open('https://www.hackerrank.com/challenges/text-processing-tr-3/problem');

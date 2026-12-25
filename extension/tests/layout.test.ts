@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { blobSha, planFiles as plan, problemFolder, readme } from '../src/layout.ts';
+import { blobSha, planFiles as plan, problemFolder, readme, withoutId } from '../src/layout.ts';
 import type { ExistingFile } from '../src/layout.ts';
 import type { Submission } from '../src/types.ts';
 import { submission } from './helpers.ts';
@@ -70,4 +70,24 @@ test('HackerRank problems go in the folder the repository already uses', () => {
 
 test('a HackerRank README names the domain and subdomain', () => {
   assert.equal(readme(shell), "## [Let's Echo](https://leetcode.com/problems/two-sum/)\n\n**Domain:** Linux Shell  \n**Subdomain:** Text Processing  \n**Difficulty:** Easy  \n**Topics:** Array, Hash Table\n");
+});
+
+test('GeeksforGeeks slugs lose their ID, and only their ID', () => {
+  const cases = { 'adding-one2529': 'adding-one', 'who-will-win-1587115621': 'who-will-win', 'shortest-range-in-bst--141631': 'shortest-range-in-bst',
+    'inverted-right-angletriangle-1605691171--104349': 'inverted-right-angletriangle', 'for-loop-2': 'for-loop-2', 'avl-tree-insertion': 'avl-tree-insertion', '1234': '1234' };
+  for (const [slug, name] of Object.entries(cases)) assert.equal(withoutId(slug), name);
+});
+
+test('GeeksforGeeks problems go under a topic the repository already has', () => {
+  const folders = ['Arrays', 'Arrays/adding-one', 'Linked_List', 'Hash', 'Hash/key-pair5616', 'Automation', 'Automation/odd-or-even3618', 'Mathematics', 'Mathematics/odd-or-even'];
+  const at = (slug: string, topics: string[]) => problemFolder(submission({ platform: 'gfg', number: null, slug, topics }), folders);
+  assert.equal(at('new-one4321', ['Linked List', 'two-pointer-algorithm']), 'Linked_List/new-one');
+  assert.equal(at('new-one4321', ['Searching', 'Hash']), 'Hash/new-one');
+  assert.equal(at('new-one4321', ['Bit Magic']), 'Bit_Magic/new-one');
+  assert.equal(at('new-one4321', []), 'Other/new-one');
+  assert.equal(at('adding-one2529', ['Mathematics']), 'Arrays/adding-one');
+  assert.equal(at('key-pair5616', ['Arrays']), 'Hash/key-pair5616');
+  // A folder under one of the problem's own topics beats a closer name elsewhere.
+  assert.equal(at('odd-or-even3618', ['Mathematics']), 'Mathematics/odd-or-even');
+  assert.equal(at('adding-one-2', ['Arrays']), 'Arrays/adding-one');
 });

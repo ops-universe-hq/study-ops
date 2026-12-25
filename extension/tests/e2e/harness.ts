@@ -11,12 +11,12 @@ import type { FakeGitHub } from '../fake-github.ts';
 
 const EXTENSION = new URL('../../dist/chrome', import.meta.url).pathname;
 
-export interface Reply { status: number; type?: string; cookies?: string[]; body: string }
+export interface Reply { status: number; type?: string; cookies?: string[]; headers?: Record<string, string>; body: string }
 export type Site = (method: string, path: string, headers: IncomingHttpHeaders, body: any) => Reply;
 export const json = (value: unknown, status = 200): Reply => ({ status, body: JSON.stringify(value) });
 export const toast = (page: Page) => page.locator('study-ops-toast div');
 
-export async function launch(host: string, site: Site, hub: FakeGitHub) {
+export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
   const dir = mkdtempSync(join(tmpdir(), 'study-ops-e2e-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
     '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
@@ -34,6 +34,7 @@ export async function launch(host: string, site: Site, hub: FakeGitHub) {
     response.writeHead(reply.status, {
       'content-type': reply.type ?? 'application/json',
       'content-security-policy': "default-src 'self'",
+      ...reply.headers,
       ...(reply.cookies && { 'set-cookie': reply.cookies }),
     }).end(reply.body);
   });
@@ -44,7 +45,7 @@ export async function launch(host: string, site: Site, hub: FakeGitHub) {
     args: [
       `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, '--ignore-certificate-errors',
       // Nothing in these tests can reach the real sites.
-      `--host-resolver-rules=MAP ${host}:443 127.0.0.1:${port}, MAP api.github.com:443 127.0.0.1:${port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
+      `--host-resolver-rules=${hosts.map(h => `MAP ${h}:443 127.0.0.1:${port}`)}, MAP api.github.com:443 127.0.0.1:${port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
     ],
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
