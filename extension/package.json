@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.ts",
     "test:e2e": "STUDY_OPS_OUT=.test-build STUDY_OPS_GITHUB_CLIENT_ID=test-client STUDY_OPS_GITHUB_APP_SLUG=study-ops-test node scripts/build.mjs && node --test --test-timeout=180000 --test-force-exit --test-concurrency=2 tests/e2e/*.test.ts",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",
-    "package": "node scripts/build.mjs && web-ext build -s dist/chrome -a dist/packages -n study-ops-sync-chrome.zip -o && web-ext build -s dist/firefox -a dist/packages -n study-ops-sync-firefox.zip -o"
+    "package": "node scripts/package.mjs",
+    "store:images": "node scripts/build.mjs && node scripts/store-images.ts"
   },
   "devDependencies": {
     "@types/chrome": "0.3.10",
