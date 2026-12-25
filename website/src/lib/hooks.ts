@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROBLEMS } from '../data/problems';
 import type { Problem } from '../data/types';
 
@@ -102,4 +102,19 @@ export const browserName = () => {
 
 export function copyText(text: string, done: () => void) {
   navigator.clipboard?.writeText(text).then(done, () => {});
+}
+
+// For sections that animate: `seen` once it has first scrolled into view, `play` only while it is in view,
+// so nothing runs off screen. Add the class to the section and let the styles do the rest.
+export function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [state, setState] = useState<'wait' | 'seen' | 'seen play'>('wait');
+  useEffect(() => {
+    if (!ref.current) return;
+    if (!('IntersectionObserver' in window)) return setState('seen');
+    const io = new IntersectionObserver(([e]) => setState(s => (e.isIntersecting ? 'seen play' : s === 'wait' ? 'wait' : 'seen')), { threshold: 0.15 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return [ref, state] as const;
 }
