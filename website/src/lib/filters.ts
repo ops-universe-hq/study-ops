@@ -1,7 +1,7 @@
 import { PROBLEMS } from '../data/problems';
 import { LANGS, PLATFORMS } from '../data/site';
 import type { Difficulty, Lang, Problem } from '../data/types';
-import { matches } from './search';
+import { byRelevance, matches } from './search';
 
 export const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 const uniq = (a: string[]) => [...new Set(a)].sort();
@@ -42,7 +42,7 @@ export function applyFilters(f: Filters): Problem[] {
     (!f.patterns.length || f.patterns.includes(p.pattern)) &&
     (!f.langs.length || f.langs.some(l => p.langs.includes(l as Lang))) &&
     (!f.time.length || f.time.includes(p.time))
-  ).sort(SORTS[f.sort][1]);
+  ).sort(f.sort === 'relevance' && f.q.trim() ? byRelevance(f.q) : SORTS[f.sort][1]); // a search lists its best matches first
 }
 
 export const toggle = (f: Filters, k: ListKey, v: string): Filters =>

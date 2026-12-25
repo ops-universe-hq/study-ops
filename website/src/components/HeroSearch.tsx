@@ -3,7 +3,7 @@ import { EMPTY, type Filters } from '../lib/filters';
 import { revealResults } from '../lib/reveal';
 import SearchResults, { showSolutions, useSearchHits } from './SearchResults';
 
-const EXAMPLES = ['Two Sum', 'sliding window', 'binary search on answer', 'linked list', 'Trapping Rain Water'];
+const EXAMPLES = ['Two Sum', 'sliding window', 'binary search', 'linked list', 'Trapping Rain Water'];
 const QUICK: { label: string; key: 'topics' | 'patterns'; value: string }[] = [
   { label: 'DP', key: 'topics', value: 'Dynamic programming' },
   { label: 'Graphs', key: 'topics', value: 'Graph' },
