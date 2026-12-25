@@ -25,6 +25,7 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
     { title: 'Platforms', links: PLATFORMS.map(p => ({ label: p.name, href: '#solutions', onClick: platform(p.id), soon: p.soon })) },
     { title: 'Resources', links: [
       { label: 'Contributing', href: REPO },
+      { label: 'JSON API', href: `${REPO}/blob/main/docs/API.md` },
       { label: 'Roadmap', href: `${REPO}/issues` },
       { label: 'Launch and growth plan', href: `${REPO}/blob/main/docs/LAUNCH_AND_GROWTH.md` },
       { label: 'Report a wrong answer', href: `${REPO}/issues` },
@@ -46,8 +47,8 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
             <span className="stop hub">one open hub</span><i />
             <span className="stop">your own GitHub</span>
           </div>
-          <h2>It started as one developer's <CountUp id="foot-story" value={TOTAL} /> solved problems. Now it's yours too.</h2>
-          <p>Solve it once, keep it forever. Every solution here is open, explained and free to browse, and every one you add helps the next person preparing for an interview.</p>
+          <h2><CountUp id="foot-story" value={TOTAL} /> solutions, gathered in one place. Now they're yours too.</h2>
+          <p>Solve it once, keep it forever. Every solution here is open and free to browse, and every solution or explanation you add helps the next person preparing for an interview.</p>
           <ul className="foot-facts">
             <li><b><CountUp id="foot-platforms" value={PLATFORMS.length} /></b> platforms</li>
             <li><b><CountUp id="foot-total" value={TOTAL} /></b> solutions to start</li>
@@ -63,7 +64,7 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
         </section>
         <div className="foot-top">
           <div className="foot-brand">
-            <a className="logo" href="#"><Logo /><span>study-ops</span></a>
+            <a className="logo" href="#" aria-label="study-ops home"><Logo /><span>study-ops</span></a>
             <p>Open-source solutions for LeetCode, GeeksforGeeks, HackerRank, Codeforces and CodeChef. Find it, learn it, keep it.</p>
             <div className="foot-social">
               <a className="icon-btn" href={REPO} aria-label="study-ops on GitHub" title="study-ops on GitHub">{GH}</a>
@@ -72,7 +73,7 @@ export default function Footer({ theme, setTheme, setFilters }: Props) {
           <nav className="foot-cols" aria-label="Footer">
             {cols.map(c => (
               <div key={c.title}>
-                <h4>{c.title}</h4>
+                <h3>{c.title}</h3>
                 <ul>{c.links.map(l => (
                   <li key={l.label}><a href={l.href} onClick={l.onClick}>{l.label}</a>{l.soon && <span className="soon-tag">Soon</span>}</li>
                 ))}</ul>

@@ -1,0 +1,5 @@
+
+# built from ../solutions by scripts/build-data.mjs
+src/data/generated/
+public/code/
+public/api/

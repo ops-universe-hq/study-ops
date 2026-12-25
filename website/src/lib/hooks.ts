@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROBLEMS } from '../data/problems';
 import type { Problem } from '../data/types';
 
@@ -9,13 +9,36 @@ export type Route =
   | { view: (typeof VIEWS)[number] }
   | { view: 'problem'; problem: Problem | null };
 
+const isPage = (h: string) => !h || h.startsWith('p-') || (VIEWS as readonly string[]).includes(h);
+
 export function useRoute(): Route {
   const [h, setH] = useState(() => location.hash.slice(1));
+  // The browser looks for #solutions before React has drawn it, so go to the spot once the page has
+  // loaded and its fonts have settled the layout. On a refresh or Back, a restored position wins.
+  useEffect(() => {
+    const first = location.hash.slice(1);
+    const spot = isPage(first) ? null : document.getElementById(first);
+    if (!spot) return;
+    const go = () => spot.scrollIntoView({ behavior: 'instant' });
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const fresh = !nav || nav.type === 'navigate';
+    if (fresh) go();
+    let live = true;
+    const stop = () => { live = false; };
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    moves.forEach(m => addEventListener(m, stop, { once: true, passive: true }));
+    const loaded = new Promise<void>(r => (document.readyState === 'complete' ? r() : addEventListener('load', () => r(), { once: true })));
+    Promise.all([loaded, document.fonts.ready]).then(() => setTimeout(() => {
+      if (live && (fresh || scrollY === 0)) go();
+      stop();
+    }, 50));
+    return () => { stop(); moves.forEach(m => removeEventListener(m, stop)); };
+  }, []);
   useEffect(() => {
     const on = () => {
       const n = location.hash.slice(1);
       setH(n);
-      if (!n || n.startsWith('p-') || (VIEWS as readonly string[]).includes(n)) window.scrollTo(0, 0);
+      if (isPage(n)) window.scrollTo(0, 0);
       else setTimeout(() => document.getElementById(n)?.scrollIntoView(), 0);
     };
     addEventListener('hashchange', on);
@@ -67,8 +90,31 @@ export function useOS() {
   }, []);
   return { os, arch };
 }
-export const browserName = () => (/Firefox\//.test(navigator.userAgent) ? 'firefox' : /Chrome\//.test(navigator.userAgent) ? 'chrome' : null);
+// Edge and Chrome both say Chrome, and all of them say Safari, so the order matters. Phones are left out.
+// Read from the device's own time zone, which older browsers call Asia/Calcutta. No location request, no network.
+export const inIndia = () => ['Asia/Kolkata', 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+export const browserName = () => {
+  const ua = navigator.userAgent;
+  if (/Mobile|Android|iPhone|iPad/.test(ua)) return null;
+  return /Firefox\//.test(ua) ? 'firefox' : /Edg\//.test(ua) ? 'edge' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : null;
+};
 
 export function copyText(text: string, done: () => void) {
   navigator.clipboard?.writeText(text).then(done, () => {});
+}
+
+// For sections that animate: `seen` once it has first scrolled into view, `play` only while it is in view,
+// so nothing runs off screen. Add the class to the section and let the styles do the rest.
+export function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [state, setState] = useState<'wait' | 'seen' | 'seen play'>('wait');
+  useEffect(() => {
+    if (!ref.current) return;
+    if (!('IntersectionObserver' in window)) return setState('seen');
+    const io = new IntersectionObserver(([e]) => setState(s => (e.isIntersecting ? 'seen play' : s === 'wait' ? 'wait' : 'seen')), { threshold: 0.15 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return [ref, state] as const;
 }

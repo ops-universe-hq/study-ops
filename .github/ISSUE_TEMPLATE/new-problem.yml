@@ -1,0 +1,74 @@
+name: Submit a problem
+description: Add a problem, with or without a solution. Without one, it's listed as Wanted.
+title: "Problem: "
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If you already have a solution, a pull request is quickest. See the [contributing guide](https://github.com/ops-universe-hq/study-ops/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: title
+    attributes:
+      label: Problem title
+      placeholder: Merge k Sorted Lists
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [LeetCode, GeeksforGeeks, HackerRank, Codeforces, CodeChef]
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the problem
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: number
+    attributes:
+      label: Problem number or code
+      description: If the platform gives it one.
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options: [Not sure, Easy, Medium, Hard]
+      default: 0
+  - type: textarea
+    id: summary
+    attributes:
+      label: Short summary, in your own words
+      description: Please don't paste the problem statement. It belongs to the platform, so we link to it instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Solution language
+      description: Leave this as it is if you don't have a solution.
+      options: [No solution yet, Python, JavaScript (Node), Java, C++]
+      default: 0
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution
+      description: Optional. Your own code, accepted on the platform.
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit
+      description: Optional. Your GitHub username is used if you leave this empty.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you submit
+      options:
+        - label: The summary is in my own words, and any code is my own work.
+          required: true
+        - label: I'm happy for this to be shared under the MIT license.
+          required: true

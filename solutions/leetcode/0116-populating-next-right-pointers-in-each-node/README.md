@@ -1,0 +1,13 @@
+---
+title: Populating Next Right Pointers in Each Node
+platform: leetcode
+number: 116
+difficulty: Medium
+topics: [Trees, Linked list]
+pattern: BFS
+url: https://leetcode.com/problems/populating-next-right-pointers-in-each-node/
+solutions:
+  - { file: solution.py, origin: unknown }
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

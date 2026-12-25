@@ -1,0 +1,13 @@
+---
+title: Reorganize String
+platform: leetcode
+number: 767
+difficulty: Medium
+topics: [Greedy, Hash, Heap, Sorting]
+pattern: Heap
+url: https://leetcode.com/problems/reorganize-string/
+solutions:
+  - { file: solution.py, origin: automation }
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

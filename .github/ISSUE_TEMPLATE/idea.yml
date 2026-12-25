@@ -1,0 +1,18 @@
+name: Suggest an idea
+description: A feature for the website, or for the planned plugin, desktop app or AI assistant.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is it for?
+      options: [Website, Chrome or Firefox sync plugin, Desktop app, AI assistant, Contributing, Something else]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what would it help you do?
+    validations:
+      required: true

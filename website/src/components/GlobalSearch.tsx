@@ -32,9 +32,9 @@ export default function GlobalSearch({ filters, setFilters }: { filters: Filters
 
   return (
     <>
-      <button type="button" className="gsearch-btn" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <button type="button" className="gsearch-btn" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Search">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 4 4" /></svg>
-        <span>Search</span><kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+        <span>Search</span><kbd aria-hidden="true">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       {/* In a portal: the header's blur would otherwise trap this full-screen layer inside the header. */}
       {open && createPortal(

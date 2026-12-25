@@ -11,7 +11,7 @@ npm run dev      # local dev server
 npm run build    # type-check and build to dist/
 ```
 
-The build uses relative paths, so `dist/` can be served from any static host or sub-folder.
+The site is served from `/study-ops/` (Vite's `base`), so the dev server runs at http://localhost:5173/study-ops/. Pushing to `main` deploys it to GitHub Pages.
 
 ## What's here
 
@@ -19,7 +19,9 @@ The build uses relative paths, so `dist/` can be served from any static host or 
 - `src/components/Hero.tsx` and `Story.tsx`: the platform-tile hero and the home page story.
 - `src/components/Explorer.tsx` and `Filters.tsx`: the solution browser with platform tabs, filters for difficulty, topic, pattern, language and time complexity, search and sort.
 - `src/pages/`: problem page, Downloads (OS-detected desktop builds, Chrome and Firefox sync extensions, AI assistant), Pricing and Contact.
-- `src/data/problems.ts`: a sample of 49 real solutions from leetcode-ops, geekforgeek-ops and hackerRank-ops. Difficulty and tags on the GeeksforGeeks and HackerRank entries are filled in by hand until an importer reads them from the repos.
+- `scripts/build-data.mjs`: checks every folder in `../solutions/`, stops with a list of what's wrong if one breaks the rules in CONTRIBUTING.md, and reads them into `src/data/generated/problems.json` (the list and search) and `public/code/<id>.json` (every solution and where it came from, loaded when a problem opens). It runs before `dev`, `build` and `typecheck`; run `npm run data` after editing a solution while the dev server is up. It also writes the public JSON API to `public/api/v1/` ([guide](../docs/API.md)). All of these are ignored by git.
+- `../scripts/import-solutions.mjs`: fills `../solutions/` from leetcode-ops, geekforgeek-ops and hackerRank-ops: `node scripts/import-solutions.mjs --from <folder holding all three>`. It takes titles, links, difficulty, tags and code, never problem statements, and leaves existing files alone. Other Python versions of a problem go into its `alternates/` folder. It needs `python3`, to tell whether two files are the same solution. `scripts/import-overrides.json` holds the details those repos lack and maps renamed problems to one entry.
+- `src/data/synonyms.ts`: search synonyms ("dp" and "dynamic programming") and other names for a problem ("2 sum" for Two Sum).
 
 Routing uses the URL hash (`#downloads`, `#p-<id>`), so the site needs no server rewrites.
 
