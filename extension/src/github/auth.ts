@@ -39,12 +39,16 @@ export async function startDeviceFlow(clientId: string): Promise<DeviceCode> {
   return reply;
 }
 
-/** Waits for the user to approve the code on github.com, then signs in. */
-export async function finishDeviceFlow(clientId: string, device: DeviceCode): Promise<Auth> {
+/** Waits for the user to approve the code on github.com, then signs in. Rejects at once when the signal is aborted. */
+export async function finishDeviceFlow(clientId: string, device: DeviceCode, signal?: AbortSignal): Promise<Auth> {
   let interval = device.interval;
   const deadline = Date.now() + device.expires_in * 1000;
   while (Date.now() < deadline) {
-    await new Promise(resolve => setTimeout(resolve, interval * 1000));
+    await new Promise<void>((resolve, reject) => {
+      signal?.throwIfAborted();
+      signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
+      setTimeout(resolve, interval * 1000);
+    });
     const reply = await post<TokenReply>(ACCESS_TOKEN, {
       client_id: clientId,
       device_code: device.device_code,
@@ -52,6 +56,7 @@ export async function finishDeviceFlow(clientId: string, device: DeviceCode): Pr
     });
     if (reply.access_token) {
       const auth = appAuth(reply, await login(reply.access_token));
+      signal?.throwIfAborted();
       await save('auth', auth);
       return auth;
     }

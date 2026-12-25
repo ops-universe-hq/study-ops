@@ -48,8 +48,15 @@ let installed = true;
 let finishing = false;
 const wantsGitHub = () => $<HTMLFormElement>('where-form').where.value === 'github';
 
-async function go(step: 'where' | 'github' | 'done') {
+type Step = 'where' | 'github' | 'done';
+const STEPS: Step[] = ['where', 'github', 'done'];
+let signingIn: AbortController | undefined;
+
+async function go(step: Step) {
+  // Leaving in the middle of signing in cancels it, so it can be started again.
+  signingIn?.abort();
   finishing = step === 'done';
+  if (step === 'where' && (await load('auth'))) $<HTMLFormElement>('where-form').where.value = 'github';
   await save('setup', step);
   await render();
   $(step).querySelector('h2')!.focus();
@@ -57,18 +64,22 @@ async function go(step: 'where' | 'github' | 'done') {
 
 async function render() {
   const [auth, chosen, solved, setup] = await Promise.all([load('auth'), load('repos'), load('solved'), load('setup')]);
-  for (const step of ['where', 'github', 'done']) $(step).hidden = step !== setup;
+  for (const step of STEPS) $(step).hidden = step !== setup;
   const synced = auth ? PLATFORMS.filter(p => chosen[p.id]) : [];
 
   $('steps').hidden = setup === 'done' && !finishing;
   $('step-github').hidden = setup === 'where' ? !wantsGitHub() : setup === 'done' && !auth;
   const steps = [...$('steps').children];
-  const at = ['where', 'github', 'done'].indexOf(setup);
+  const at = STEPS.indexOf(setup);
   steps.forEach((item, i) => {
     item.className = i < at ? 'done' : '';
+    item.querySelector('button')!.disabled = i >= at; // Finished steps lead back.
     if (i === at) item.setAttribute('aria-current', 'step');
     else item.removeAttribute('aria-current');
   });
+
+  $('where-note').textContent = auth && !wantsGitHub() ? 'This signs you out of GitHub here.' : 'You can change this later.';
+  $('restart').textContent = finishing ? 'Back to the first step' : 'Run setup again';
 
   $('github-title').textContent = !auth ? 'Connect GitHub' : installed ? 'Choose your repositories' : 'One more thing on GitHub';
   $('signin').hidden = !!auth;
@@ -148,8 +159,12 @@ function signIn(button: HTMLButtonElement, google: boolean) {
     $('google-hint').hidden = !google;
     $('app-signin').hidden = true;
     $('device').hidden = false;
+    const { signal } = (signingIn = new AbortController());
     try {
-      await finishDeviceFlow(GITHUB_CLIENT_ID, device);
+      await finishDeviceFlow(GITHUB_CLIENT_ID, device, signal);
+    } catch (error) {
+      if (signal.aborted) return;
+      throw error;
     } finally {
       $('app-signin').hidden = false;
       $('device').hidden = true;
@@ -264,6 +279,8 @@ $('where-form').addEventListener('submit', event => {
   // Choosing only this browser also disconnects a GitHub account from before.
   void save('auth', null).then(() => go('done')).then(syncWaiting);
 });
+[...$('steps').querySelectorAll('button')].forEach((button, i) => button.addEventListener('click', () => void go(STEPS[i]!)));
+$('restart').addEventListener('click', () => void go('where'));
 $('back').addEventListener('click', () => void go('where'));
 $('github-next').addEventListener('click', () => void go('done'));
 $('github-change').addEventListener('click', () => void go('github'));

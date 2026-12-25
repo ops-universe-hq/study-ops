@@ -52,7 +52,10 @@ body:not(.popup) section { padding: 28px; }
 body:not(.popup) h2 { font-size: 21px; line-height: 1.3; }
 #steps { display: flex; gap: 8px; margin: 0 0 16px; counter-reset: step; list-style: none; padding: 0; }
 #steps li { flex: 1; padding: 8px 0 0; border-top: 3px solid var(--line); color: var(--mute); font-size: 13px; counter-increment: step; }
-#steps li::before { content: counter(step) ". "; }
+#steps button { padding: 0; background: none; color: inherit; font-weight: inherit; }
+#steps button::before { content: counter(step) ". "; }
+#steps button:disabled { opacity: 1; }
+#steps button:enabled { color: var(--primary); text-decoration: underline; }
 #steps li.done { border-color: var(--ok); }
 #steps li[aria-current] { border-color: var(--primary); color: var(--ink); font-weight: 600; }
 .option { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 400; cursor: pointer; }

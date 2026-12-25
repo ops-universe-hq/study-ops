@@ -75,3 +75,38 @@ test('creates a repository for one site and picks it for another', async () => {
   await settings.getByText('CodeChef goes to octo/codechef-ops.').waitFor();
   await shot(settings, 'wizard-3');
 });
+
+test('goes back to the first step after setup is finished, and can sign in again', async () => {
+  await settings.reload();
+  await settings.getByRole('button', { name: 'Run setup again' }).waitFor();
+  assert.equal(await settings.locator('#steps').isVisible(), false);
+  await shot(settings, 'back-1-finished');
+  await settings.click('#restart');
+  await settings.getByText('Where do you want to save your solutions?').waitFor();
+  // Still signed in, so GitHub stays chosen and nothing is lost by looking.
+  assert.equal(await settings.getByLabel('In this browser and on GitHub').isChecked(), true);
+  await chooseGitHub(settings);
+  await settings.click('#sign-out');
+
+  // Skips signing in, then goes back from the last step.
+  await settings.getByRole('button', { name: 'Skip for now' }).click();
+  await settings.getByText('Not connected.').waitFor();
+  await shot(settings, 'back-2-skipped');
+  await settings.getByRole('button', { name: 'Back to the first step' }).click();
+  await chooseGitHub(settings);
+
+  // Leaving while a code is shown cancels it. Approving it afterwards must not sign in.
+  hub.approved = false;
+  await settings.click('#sign-in-google');
+  await settings.getByText('WDJB-MJHT').waitFor();
+  await settings.locator('#steps').getByRole('button', { name: 'Where to save' }).click();
+  hub.approved = true;
+  await chooseGitHub(settings);
+  await settings.locator('#sign-in').waitFor();
+  assert.equal(await settings.locator('#sign-in-google').isEnabled(), true);
+  assert.equal(await settings.locator('#auth-status').textContent(), '');
+  await settings.waitForTimeout(3000);
+  assert.equal(await settings.locator('#account').isVisible(), false);
+  await settings.click('#sign-in');
+  await settings.getByText('Signed in as octo').waitFor();
+});

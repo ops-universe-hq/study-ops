@@ -11,7 +11,7 @@
     <button id="allow" type="button">Allow access</button>
   </section>
 
-  <ol id="steps" aria-label="Setup"><li>Where to save</li><li id="step-github">Connect GitHub</li><li>Start solving</li></ol>
+  <ol id="steps" aria-label="Setup"><li><button type="button">Where to save</button></li><li id="step-github"><button type="button">Connect GitHub</button></li><li><button type="button">Start solving</button></li></ol>
 
   <section id="where" hidden>
     <h2 tabindex="-1">Where do you want to save your solutions?</h2>
@@ -19,7 +19,7 @@
     <form id="where-form">
       <label class="option"><input type="radio" name="where" value="browser" checked><span><b>Only in this browser</b><small class="mute">Works right away. No account needed.</small></span></label>
       <label class="option"><input type="radio" name="where" value="github"><span><b>In this browser and on GitHub</b><small class="mute">Also adds each solution to your own repository. Sign in with GitHub or Google.</small></span></label>
-      <div class="nav"><span class="mute">You can change this later.</span><button>Continue</button></div>
+      <div class="nav"><span id="where-note" class="mute"></span><button>Continue</button></div>
     </form>
   </section>
 
@@ -89,6 +89,7 @@
       <div><dt>This browser</dt><dd>Saves every solution. Removing the extension deletes them, so download a copy first. <button id="download" class="link" type="button" hidden>Download my solutions</button></dd></div>
       <div><dt>GitHub</dt><dd><span id="github-state"></span> <button id="github-change" class="link" type="button"></button></dd></div>
     </dl>
+    <div class="nav"><button id="restart" class="quiet" type="button"></button></div>
   </section>
 </main>
 <script src="options.js"></script>

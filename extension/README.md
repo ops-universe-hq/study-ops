@@ -27,6 +27,8 @@ Choose **In this browser and on GitHub** during setup, or **Connect GitHub** in 
 1. Choose **Continue with GitHub** or **Continue with Google**, and enter the code on GitHub. Google sign-in happens on GitHub's own page. A build without a registered GitHub App asks for a [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with **Contents: read and write** instead.
 2. Pick or create a repository for each site you use.
 
+To start over, choose **Run setup again** in Settings. Your saved solutions are kept.
+
 Solutions you already saved for those sites are committed too. Anything GitHub can't take right away, such as when you're offline, waits and syncs later.
 
 ## Turn on sign-in
