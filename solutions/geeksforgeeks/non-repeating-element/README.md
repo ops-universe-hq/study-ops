@@ -1,0 +1,10 @@
+---
+title: Non-Repeating Element
+platform: geeksforgeeks
+difficulty: Easy
+topics: [Arrays, Hash]
+pattern: Hashing
+url: https://www.geeksforgeeks.org/problems/non-repeating-element3958/1
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

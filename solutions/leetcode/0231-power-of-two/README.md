@@ -1,0 +1,11 @@
+---
+title: Power of Two
+platform: leetcode
+number: 231
+difficulty: Easy
+topics: [Bit manipulation, Math, Recursion]
+pattern: Bit tricks
+url: https://leetcode.com/problems/power-of-two/
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

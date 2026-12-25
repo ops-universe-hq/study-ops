@@ -1,0 +1,10 @@
+---
+title: Range Addition II
+platform: leetcode
+number: 598
+difficulty: Easy
+topics: [Arrays, Math]
+url: https://leetcode.com/problems/range-addition-ii/
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

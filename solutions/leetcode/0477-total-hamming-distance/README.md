@@ -1,0 +1,11 @@
+---
+title: Total Hamming Distance
+platform: leetcode
+number: 477
+difficulty: Medium
+topics: [Arrays, Bit manipulation, Math]
+pattern: Bit tricks
+url: https://leetcode.com/problems/total-hamming-distance/
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

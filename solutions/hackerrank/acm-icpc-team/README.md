@@ -1,0 +1,8 @@
+---
+title: ACM ICPC Team
+platform: hackerrank
+difficulty: Easy
+url: https://www.hackerrank.com/challenges/acm-icpc-team/problem
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

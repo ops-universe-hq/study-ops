@@ -1,0 +1,10 @@
+---
+title: Count Primes
+platform: leetcode
+number: 204
+difficulty: Medium
+topics: [Arrays, Math]
+url: https://leetcode.com/problems/count-primes/
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->

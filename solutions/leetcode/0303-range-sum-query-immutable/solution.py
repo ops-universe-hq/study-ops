@@ -1,0 +1,7 @@
+class NumArray:
+    def __init__(self, nums):
+        from itertools import accumulate
+        self.sums = list(accumulate(nums, initial=0))
+
+    def sumRange(self, left, right):
+        return self.sums[right+1]-self.sums[left]

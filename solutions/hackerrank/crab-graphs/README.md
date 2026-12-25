@@ -1,0 +1,8 @@
+---
+title: Crab Graphs
+platform: hackerrank
+difficulty: Medium
+url: https://www.hackerrank.com/challenges/crab-graphs/problem
+---
+
+<!-- Imported without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->
