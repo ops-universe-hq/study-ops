@@ -10,7 +10,7 @@ export type Hit = { key: string; kind: 'Problem' | 'Close match' | 'Topic' | 'Pa
 const PAGES = [
   { label: 'Solutions', hash: 'solutions', sub: 'Browse and filter every solution' },
   { label: 'Downloads', hash: 'downloads', sub: 'Desktop app, plugins and AI assistant' },
-  { label: 'Pricing', hash: 'pricing', sub: 'Free, Pro, Teams and the AI add-on' },
+  { label: 'Pricing', hash: 'pricing', sub: 'Free, Pro and Teams plans' },
   { label: 'Contact', hash: 'contact', sub: 'Contact form and links' },
   { label: 'Submit a problem', hash: 'submit', sub: 'Send in a problem that is missing' },
 ];

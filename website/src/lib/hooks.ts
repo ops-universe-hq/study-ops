@@ -91,6 +91,9 @@ export function useOS() {
   return { os, arch };
 }
 // Edge and Chrome both say Chrome, and all of them say Safari, so the order matters. Phones are left out.
+// Read from the device's own time zone, which older browsers call Asia/Calcutta. No location request, no network.
+export const inIndia = () => ['Asia/Kolkata', 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
 export const browserName = () => {
   const ua = navigator.userAgent;
   if (/Mobile|Android|iPhone|iPad/.test(ua)) return null;
