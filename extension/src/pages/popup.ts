@@ -1,5 +1,5 @@
-import { PLATFORMS } from '../platforms/index.ts';
-import { load } from '../storage.ts';
+import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
+import { load, waiting } from '../storage.ts';
 import type { Message } from '../types.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -17,17 +17,14 @@ function row(title: string, note: string, url?: string) {
 }
 
 async function render() {
-  const [auth, repos, queue, history] = await Promise.all([load('auth'), load('repos'), load('queue'), load('history')]);
-  const targets = PLATFORMS.filter(p => repos[p.id]).map(p => `${p.name} syncs to ${repos[p.id]}.`);
-  $('state').textContent = !auth ? 'Sign in with GitHub to start saving your accepted solutions.'
-    : targets.join('\n') || 'Choose a repository in settings to start syncing.';
-  $('settings').textContent = auth ? 'Settings' : 'Get started';
-  $('settings').className = auth ? 'quiet' : '';
+  const [auth, repos, solved, queue] = await Promise.all([load('auth'), load('repos'), load('solved'), waiting()]);
+  const targets = PLATFORMS.filter(p => auth && repos[p.id]).map(p => `${p.name} also syncs to ${repos[p.id]}.`);
+  $('state').textContent = [solved.length ? solvedSummary(solved) : 'Solve a problem and it will show up here.', ...targets].join('\n');
   $('waiting').hidden = !queue.length;
-  $('queue').replaceChildren(...queue.map(job => row(job.submission.title, job.error ?? 'Syncing now')));
-  $('recent').hidden = !history.length;
-  $('history').replaceChildren(...history.slice(0, 5).map(h =>
-    row(h.title, `${h.status === 'synced' ? 'Synced' : 'Already there'}, ${new Date(h.at).toLocaleString()}`, h.url)));
+  $('queue').replaceChildren(...queue.slice(0, 5).map(s => row(s.submission.title, s.error ?? 'Syncing now')));
+  $('recent').hidden = !solved.length;
+  $('history').replaceChildren(...solved.slice(-5).reverse().map(s =>
+    row(s.submission.title, `${s.url ? 'On GitHub' : 'Saved in this browser'}, ${new Date(s.at).toLocaleString()}`, s.url ?? s.submission.url)));
 }
 
 $('settings').addEventListener('click', () => void chrome.runtime.openOptionsPage());

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
@@ -54,13 +55,26 @@ const open = (url: string) => browser.open(url);
 const submit = (page: Page, body: { code: string; accepted: boolean }, path = '/problems/two-sum/submit/', v2 = false) =>
   page.evaluate(([p, b, v]) => (window as any).submit(p, b, v), [path, body, v2] as const);
 
-test('solve before setup, connect, choose a repository, and the solution syncs', async () => {
+test('solutions are saved without GitHub, and sync once it is connected', async () => {
   const problem = await open('https://leetcode.com/problems/two-sum/');
   assert.equal(await submit(problem, { code: CODE, accepted: true }), 'Accepted');
-  await synced(problem, 'Saved. Connect GitHub');
+  await synced(problem, 'Saved in study-ops');
+  await shot(problem, 'toast-local');
   assert.equal(hub.log.length, 1);
 
+  const local = await open(`${browser.extension}/popup.html`);
+  await local.getByText('1 problem solved: LeetCode 1.').waitFor();
+  assert.equal(await local.locator('#waiting').isVisible(), false);
+  await local.setViewportSize({ width: 340, height: 300 });
+  await shot(local, 'popup-local');
+  await local.close();
+
   const settings = await open(`${browser.extension}/options.html`);
+  await settings.getByText('1 problem solved: LeetCode 1.').waitFor();
+  await shot(settings, 'settings-local');
+  const download = settings.waitForEvent('download');
+  await settings.click('#download');
+  assert.equal(JSON.parse(readFileSync(await (await download).path(), 'utf8'))[0].submission.code, CODE);
   await settings.click('#manual summary');
   await settings.fill('#token', 'wrong');
   await settings.click('#token-form button');
@@ -69,7 +83,7 @@ test('solve before setup, connect, choose a repository, and the solution syncs',
   await shot(settings, 'settings');
 
   const popup = await open(`${browser.extension}/popup.html`);
-  await popup.getByText('Two Sum').waitFor();
+  await popup.getByText('On GitHub').waitFor({ timeout: 90_000 });
   await popup.setViewportSize({ width: 340, height: 300 });
   await shot(popup, 'popup');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_2.py'], CODE);

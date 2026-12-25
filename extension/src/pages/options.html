@@ -4,17 +4,24 @@
 <body>
 <main>
   <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
-  <ol id="steps" aria-label="Setup"><li>Sign in</li><li>Choose repositories</li><li>Start solving</li></ol>
 
   <section id="access" hidden>
     <h2>Allow access to your coding sites</h2>
-    <p>The browser is blocking study-ops on <span id="blocked"></span>, so it can't see your accepted submissions there.</p>
+    <p>The browser is blocking study-ops on <span id="blocked"></span>, so it can't see your accepted solutions there.</p>
     <button id="allow" type="button">Allow access</button>
   </section>
 
+  <section id="progress">
+    <h2 id="progress-title"></h2>
+    <p id="progress-text"></p>
+    <p id="sites" class="links"></p>
+    <p class="mute">Your solutions are saved in this browser, with no account needed. Removing the extension deletes them, so download a copy first.</p>
+    <button id="download" class="quiet" type="button" hidden>Download my solutions</button>
+  </section>
+
   <section id="signin" hidden>
-    <h2>Keep every accepted solution on GitHub</h2>
-    <p>Solve problems as usual. study-ops saves each accepted solution to your own GitHub repository.</p>
+    <h2>Save to GitHub too (optional)</h2>
+    <p>If you want your solutions in your own GitHub repository, connect it now or any time later. Everything you've already solved is added too.</p>
     <div id="app-signin">
       <div class="row">
         <button id="sign-in" type="button">Continue with GitHub</button>
@@ -64,13 +71,6 @@
         <p class="mute" role="status"></p>
       </div>
     </template>
-  </section>
-
-  <section id="ready" hidden>
-    <h2>You're ready</h2>
-    <p>Solve a problem and submit it. When it's accepted, a message on the page confirms it was saved. Refresh any problem pages you already had open.</p>
-    <p id="sites" class="links"></p>
-    <p class="mute">Tip: pin study-ops from your browser's extensions menu to see recent and waiting solutions.</p>
   </section>
 
   <section id="account" hidden>

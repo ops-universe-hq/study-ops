@@ -21,6 +21,7 @@ export function useFakeStorage(data: Record<string, unknown> = {}) {
     storage: { local: {
       get: async (key: string) => (key in data ? { [key]: structuredClone(data[key]) } : {}),
       set: async (items: object) => void Object.assign(data, structuredClone(items)),
+      remove: async (key: string) => { delete data[key]; },
     } },
     action: { setBadgeText: async () => {} },
   };

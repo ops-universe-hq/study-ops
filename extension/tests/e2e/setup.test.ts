@@ -12,11 +12,12 @@ let settings: Page;
 before(async () => { browser = await launch([], () => json({}), hub); });
 after(() => browser?.close());
 
-test('setup opens after installing, and signs in with GitHub', async () => {
+test('setup opens after installing, needs no account, and can sign in with GitHub', async () => {
   for (let i = 0; !settings && i < 100; i++) {
     settings = browser.pages().find(p => p.url().endsWith('/options.html'))!;
     if (!settings) await new Promise(r => setTimeout(r, 100));
   }
+  await settings.getByText("You're ready to solve").waitFor();
   await settings.getByRole('link', { name: 'Create a free GitHub account' }).waitFor();
   assert.equal(await settings.locator('#token').isVisible(), false);
   await shot(settings, 'setup-1-sign-in');
@@ -52,7 +53,6 @@ test('creates a repository for one site and picks it for another', async () => {
   await row.getByRole('button', { name: 'Create' }).click();
   await row.getByText('Saved. octo/codechef-ops is private.').waitFor();
   assert.equal(await row.locator('optgroup[label=Suggested] option').textContent(), 'octo/codechef-ops');
-  await settings.getByText("You're ready").waitFor();
   await shot(settings, 'setup-3-ready');
 
   const other = settings.locator('#repo-leetcode');
@@ -63,5 +63,5 @@ test('creates a repository for one site and picks it for another', async () => {
   await other.locator('select').selectOption('octo/codechef-ops');
   await other.getByText('Saved. octo/codechef-ops').waitFor();
   await other.locator('select').selectOption('');
-  await other.getByText("LeetCode won't sync.").waitFor();
+  await other.getByText("LeetCode solutions stay in this browser.").waitFor();
 });

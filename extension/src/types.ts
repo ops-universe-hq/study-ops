@@ -30,8 +30,9 @@ export interface Detector {
 export type SyncResult =
   | { status: 'synced'; repo: string; path: string; url: string }
   | { status: 'duplicate'; repo: string; path: string; url: string }
-  /** Saved in the queue, waiting for GitHub to be set up or for a retry. */
-  | { status: 'setup-needed'; message: string }
+  /** Kept in this browser. GitHub isn't connected for this platform, and doesn't have to be. */
+  | { status: 'saved'; message: string }
+  /** Kept in this browser, and waiting for another try at GitHub. */
   | { status: 'failed'; message: string };
 
 export type Message = { type: 'sync'; submission: Submission } | { type: 'retry' };

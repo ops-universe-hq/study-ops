@@ -1,7 +1,7 @@
 import { GitHubError, type Repo } from '../github/api.ts';
 import { connectWithToken, currentToken, finishDeviceFlow, startDeviceFlow } from '../github/auth.ts';
 import { createRepo, listRepos, newRepoUrl } from '../github/repos.ts';
-import { PLATFORMS } from '../platforms/index.ts';
+import { PLATFORMS, solvedSummary } from '../platforms/index.ts';
 import { load, save } from '../storage.ts';
 import { explain } from '../sync.ts';
 import type { Message } from '../types.ts';
@@ -35,7 +35,7 @@ async function blockedSites() {
   return PLATFORMS.filter((_, i) => !allowed[i]);
 }
 
-/** Sends anything that was solved before setup was finished. */
+/** Sends anything solved before GitHub was connected, and updates the count on the icon. */
 async function syncWaiting() {
   const message: Message = { type: 'retry' };
   await chrome.runtime.sendMessage(message);
@@ -47,19 +47,16 @@ let installed = true;
 async function render() {
   const auth = await load('auth');
   const chosen = await load('repos');
-  const ready = !!auth && installed && Object.keys(chosen).length > 0;
+  const solved = await load('solved');
+  $('progress-title').textContent = solved.length ? 'Your progress' : "You're ready to solve";
+  $('progress-text').textContent = solved.length ? solvedSummary(solved)
+    : "Solve a problem on any of these sites. When it's accepted, study-ops saves it by itself. Refresh any problem pages you already had open.";
+  $('download').hidden = !solved.length;
   $('signin').hidden = !!auth;
   $('account').hidden = !auth;
   $('login').textContent = auth?.login ?? '';
   $('grant').hidden = !auth || installed;
   $('choose').hidden = !auth || !installed;
-  $('ready').hidden = !ready;
-  const step = ready ? 2 : auth ? 1 : 0;
-  [...$('steps').children].forEach((item, i) => {
-    item.className = i < step ? 'done' : '';
-    if (i === step) item.setAttribute('aria-current', 'step');
-    else item.removeAttribute('aria-current');
-  });
   rows.forEach(row => row.update(chosen[row.id]));
   const blocked = await blockedSites();
   $('access').hidden = !blocked.length;
@@ -92,9 +89,25 @@ async function signedIn() {
   await syncWaiting();
 }
 
+/**
+ * The browser only lets study-ops talk to GitHub's sign-in address if the loaded version asked for it.
+ * After an update, this page can be newer than the loaded version. Reloading the extension brings them in line.
+ */
+async function allowGitHub() {
+  const origins = ['https://github.com/login/*'];
+  if (!chrome.runtime.getManifest().host_permissions?.includes(origins[0]!)) {
+    await save('reopen', true);
+    chrome.runtime.reload();
+    return new Promise<never>(() => {}); // The reload closes this page.
+  }
+  // Asks only if access was taken away. This has to stay the first thing a click does.
+  if (!(await chrome.permissions.request({ origins }))) throw new Error('Allow access to github.com to sign in.');
+}
+
 /** Google sign-in happens on GitHub's own page, so both buttons lead to the same GitHub account and permissions. */
 function signIn(button: HTMLButtonElement, google: boolean) {
   void busy(button, authStatus, async () => {
+    await allowGitHub();
     status(authStatus, '');
     const device = await startDeviceFlow(GITHUB_CLIENT_ID);
     $('user-code').textContent = device.user_code;
@@ -129,7 +142,7 @@ $('token-form').addEventListener('submit', event => {
 
 $('sign-out').addEventListener('click', () => {
   repos = [];
-  void save('auth', null).then(render);
+  void save('auth', null).then(render).then(syncWaiting);
 });
 
 function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLATFORMS)[number]) {
@@ -150,9 +163,9 @@ function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLA
     await save('repos', repo ? { ...rest, [id]: repo.full_name } : rest);
     form.hidden = true;
     if (repo) status(line, `Saved. ${repo.full_name} is ${repo.private ? 'private' : 'public, so anyone can read your solutions'}.`, 'ok');
-    else status(line, `${name} won't sync.`);
+    else status(line, `${name} solutions stay in this browser.`);
     await render();
-    if (repo) await syncWaiting();
+    await syncWaiting();
   }
 
   select.addEventListener('change', () => {
@@ -199,7 +212,7 @@ function repoRow({ id, name, example, repo: suggestion, looksLike }: (typeof PLA
     };
     const fits = (n: string) => looksLike.test(n.split('/')[1]!);
     select.replaceChildren(
-      new Option('Not syncing', ''),
+      new Option('Only in this browser', ''),
       ...group('Suggested', names.filter(fits)),
       new Option('Create a new repository…', CREATE),
       ...group('Your repositories', names.filter(n => !fits(n))),
@@ -213,6 +226,13 @@ $('repos').append(...rows.map(r => r.row));
 
 $('sites').append(...PLATFORMS.map(p =>
   Object.assign(document.createElement('a'), { href: p.start, target: '_blank', rel: 'noopener', textContent: p.name })));
+
+$('download').addEventListener('click', () => void load('solved').then(solved => {
+  const href = URL.createObjectURL(new Blob([JSON.stringify(solved, null, 2)], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href, download: 'study-ops-solutions.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(href), 10_000);
+}));
+chrome.storage.onChanged.addListener(() => void render());
 
 $('allow').addEventListener('click', () => {
   void chrome.permissions.request({ origins: PLATFORMS.map(p => p.origin) }).then(render);

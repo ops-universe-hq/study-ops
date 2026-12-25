@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import type { FakeGitHub } from '../fake-github.ts';
 
-const EXTENSION = new URL('../../.test-build/chrome', import.meta.url).pathname;
+export const EXTENSION = new URL('../../.test-build/chrome', import.meta.url).pathname;
 
 export interface Reply { status: number; type?: string; cookies?: string[]; headers?: Record<string, string>; body: string }
 export type Site = (method: string, path: string, headers: IncomingHttpHeaders, body: any) => Reply;
@@ -31,7 +31,7 @@ export async function connect(settings: Page, hub: FakeGitHub, platform: string)
   await settings.getByText(`Saved. ${hub.repo} is private`).waitFor();
 }
 
-export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
+export async function launch(hosts: string[], site: Site, hub: FakeGitHub, extension = EXTENSION) {
   const dir = mkdtempSync(join(tmpdir(), 'study-ops-e2e-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
     '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
@@ -63,7 +63,7 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub) {
   const context = await chromium.launchPersistentContext(join(dir, 'profile'), {
     channel: 'chromium',
     args: [
-      `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, '--ignore-certificate-errors',
+      `--disable-extensions-except=${extension}`, `--load-extension=${extension}`, '--ignore-certificate-errors',
       // Nothing in these tests can reach the real sites.
       `--host-resolver-rules=${[...hosts, 'github.com', 'api.github.com'].map(h => `MAP ${h}:443 127.0.0.1:${port}`)}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
     ],

@@ -47,8 +47,3 @@ select { width: 100%; margin-bottom: 8px; padding: 8px 10px; border: 1px solid v
 details { margin-top: 16px; }
 summary { cursor: pointer; color: var(--mute); margin-bottom: 10px; }
 #account .row { margin: 0; align-items: center; justify-content: space-between; }
-#steps { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; counter-reset: step; }
-#steps li { flex: 1; padding: 8px 0 0; border-top: 3px solid var(--line); color: var(--mute); font-size: 13px; counter-increment: step; }
-#steps li::before { content: counter(step) ". "; }
-#steps li.done { border-color: var(--ok); }
-#steps li[aria-current] { border-color: var(--primary); color: var(--ink); font-weight: 600; }

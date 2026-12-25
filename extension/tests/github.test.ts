@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { commitSubmission } from '../src/github/api.ts';
 import { currentToken, finishDeviceFlow } from '../src/github/auth.ts';
-import { retry, sync } from '../src/sync.ts';
+import { solvedSummary } from '../src/platforms/index.ts';
+import { waiting, type Solved } from '../src/storage.ts';
+import { migrate, retry, sync } from '../src/sync.ts';
 import { FakeGitHub } from './fake-github.ts';
 import { submission, useFakeGitHub, useFakeStorage } from './helpers.ts';
 
@@ -66,28 +68,66 @@ test('starts an empty repository', async () => {
   assert.deepEqual(Object.keys(hub.files), ['README.md', 'Solutions/0001-two-sum/0001-two-sum_1.py', 'Solutions/0001-two-sum/README.md']);
 });
 
-test('a submission made before setup waits, then syncs', async () => {
+test('solutions are kept without GitHub, and sync if it is connected later', async () => {
   const hub = new FakeGitHub({ 'README.md': 'mine' });
   useFakeGitHub(hub);
-  const data = useFakeStorage();
-  assert.equal((await sync(submission())).status, 'setup-needed');
-  assert.equal((data.queue as unknown[]).length, 1);
+  const data = useFakeStorage() as { solved?: Solved[] };
+  assert.deepEqual(await sync(submission()), { status: 'saved', message: 'Saved in study-ops' });
+  await sync(submission({ platform: 'codechef', slug: 'FLOW001' }));
+  assert.equal(data.solved!.length, 2);
+  assert.equal((await waiting()).length, 0);
+  assert.equal(hub.log.length, 1);
   Object.assign(data, ready(hub));
   await retry();
-  assert.deepEqual(data.queue, []);
   assert.ok(hub.files['Solutions/0001-two-sum/0001-two-sum_1.py']);
+  // CodeChef has no repository, so it stays in the browser without counting as unfinished.
+  assert.deepEqual(data.solved!.map(s => [!!s.url, s.error]), [[true, undefined], [false, undefined]]);
+  assert.equal(data.solved![0]!.submission.code, submission().code);
+  assert.equal((await waiting()).length, 0);
 });
 
-test('a refused commit stays queued with a reason, and is not stored twice', async () => {
+test('the same solution is kept once, and problems are counted once', async () => {
+  const data = useFakeStorage() as { solved?: Solved[] };
+  await sync(submission());
+  await sync(submission({ id: '102' }));
+  assert.equal(data.solved!.length, 1);
+  await sync(submission({ id: '103', code: 'another way' }));
+  assert.equal(data.solved!.length, 2);
+  assert.equal(solvedSummary(data.solved!), '1 problem solved: LeetCode 1.');
+});
+
+test('solutions waiting from an earlier version are kept', async () => {
+  const data = useFakeStorage({ queue: [{ submission: submission(), error: 'x' }] }) as { queue?: unknown; solved?: Solved[] };
+  await migrate();
+  await migrate();
+  assert.equal(data.queue, undefined);
+  assert.deepEqual(data.solved!.map(s => s.submission), [submission()]);
+});
+
+test('a refused commit waits with a reason, and is not stored twice', async () => {
   const hub = new FakeGitHub({ 'README.md': 'mine' });
   hub.canWrite = false;
   useFakeGitHub(hub);
-  const data = useFakeStorage(ready(hub));
+  const data = useFakeStorage(ready(hub)) as { solved?: Solved[] };
   const result = await sync(submission());
   assert.equal(result.status, 'failed');
   assert.match('message' in result ? result.message : '', /Contents: read and write/);
   await sync(submission());
-  assert.equal((data.queue as unknown[]).length, 1);
+  assert.equal(data.solved!.length, 1);
+  assert.equal((await waiting()).length, 1);
+  hub.canWrite = true;
+  await retry();
+  assert.equal(data.solved![0]!.error, undefined);
+  assert.equal((await waiting()).length, 0);
+});
+
+test('stops asking GitHub once the sign-in is refused, and keeps everything', async () => {
+  let calls = 0;
+  globalThis.fetch = (async () => { calls++; return Response.json({ message: 'Bad credentials' }, { status: 401 }); }) as typeof fetch;
+  const data = useFakeStorage({ ...ready(new FakeGitHub()), solved: ['1', '2', '3'].map(id => ({ submission: submission({ id, code: id }), at: 1 })) }) as { solved?: Solved[] };
+  await retry();
+  assert.equal(calls, 1);
+  assert.equal(data.solved!.filter(s => /no longer valid/.test(s.error ?? '')).length, 3);
 });
 
 test('two submissions at once become two commits', async () => {

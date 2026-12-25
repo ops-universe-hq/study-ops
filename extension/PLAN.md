@@ -1,13 +1,13 @@
 # Browser sync extension: plan
 
-A Chrome and Firefox extension that commits each accepted submission to the user's own GitHub repository, one folder per problem. Launch platforms: LeetCode, HackerRank, GeeksforGeeks, Codeforces and CodeChef. LeetCode comes first.
+A Chrome and Firefox extension that saves each accepted submission in the browser and, if the user wants, commits it to their own GitHub repository, one folder per problem. Launch platforms: LeetCode, HackerRank, GeeksforGeeks, Codeforces and CodeChef. LeetCode comes first.
 
 ## Architecture
 
 ```
  platform page                          background                        GitHub
 ┌────────────────────────┐   message   ┌───────────────────────────┐   ┌────────────┐
-│ detector               │────────────▶│ queue (storage.local)     │──▶│ one commit │
+│ detector               │────────────▶│ solutions (storage.local) │──▶│ one commit │
 │  1. sees verdict URL   │             │  → folder layout          │   │ per solve  │
 │  2. reads code + facts │◀────────────│  → commit, retry on race  │   └────────────┘
 │ toast                  │   result    └───────────────────────────┘
@@ -15,7 +15,8 @@ A Chrome and Firefox extension that commits each accepted submission to the user
 ```
 
 - **Detect without patching the page.** Every platform's page asks its server for the verdict. The content script watches for that request with `PerformanceObserver`, then asks the platform for the accepted submission itself. It does not override `fetch`, scrape the editor or need the `webRequest` permission.
-- **Queue before committing.** A submission is stored before GitHub is called, so being offline, signed out or restarted loses nothing. Retrying is safe because identical code is never committed twice.
+- **Local first, GitHub optional.** Every accepted solution is kept in the extension's own storage, with no account, the same approach as the desktop app. Connecting GitHub is a later choice, and adds what is already saved.
+- **Save before committing.** A solution is stored before GitHub is called, so being offline, signed out or restarted loses nothing. Retrying is safe because identical code is never committed twice.
 - **No server.** The extension talks only to the platform and to GitHub.
 - **Small stack.** TypeScript and esbuild, no UI framework and no runtime dependencies.
 
@@ -30,7 +31,7 @@ One source tree and one manifest, with a small per-browser difference applied at
 | Extra keys | none | Add-on ID and `data_collection_permissions`, both required by Firefox Add-ons |
 | Site access | Granted at install | Can be withdrawn, so the settings page checks and asks again |
 
-Permissions: `storage`, plus access to the platform's site and `api.github.com`.
+Permissions: `storage` and `unlimitedStorage` (the browser may hold the only copy), plus access to the platform's site and `api.github.com`.
 
 ## GitHub auth
 
@@ -38,7 +39,7 @@ Permissions: `storage`, plus access to the platform's site and `api.github.com`.
 2. **Google** works through GitHub, which accepts Google for both sign-up and sign-in. The Google button leads to the same flow. A separate Google login would need a server, and users would still have to connect GitHub.
 3. **Fine-grained personal access token** stays for people who prefer it.
 
-Setup opens after installing and has three steps: sign in, pick or create a repository for each site, start solving. The order follows Jobright's outline (install, set up, open a site, go), with our own code, wording and design.
+Settings opens after installing and says the user can start solving right away. Below that is the optional GitHub step: sign in, then pick or create a repository for each site. The order follows Jobright's outline (install, set up, open a site, go), with our own code, wording and design.
 
 Tokens live in `storage.local`, never in synced storage. Content scripts never receive them.
 
@@ -82,6 +83,6 @@ The same rules as `publish-solution` in leetcode-ops:
 
 1. LeetCode, HackerRank, GeeksforGeeks and CodeChef. Built.
 2. Codeforces.
-3. Make Chrome and Firefox solid: run every platform in Firefox, and try all five on real accounts in both.
+3. Make Chrome and Firefox solid: make Firefox's data consent optional, since nothing leaves the browser unless GitHub is connected, run every platform in Firefox, and try all five on real accounts in both.
 4. Register the GitHub App, then submit to the Chrome Web Store, Firefox Add-ons and Edge Add-ons.
 5. Safari.

@@ -27,11 +27,11 @@ async function sync(detector: Detector, id: string, request: URL) {
     const result = (await chrome.runtime.sendMessage(message)) as SyncResult;
     if (result.status === 'synced') toast(`Synced to ${result.repo}`, 'ok', result.url);
     else if (result.status === 'duplicate') toast(`Already in ${result.repo}`, 'ok', result.url);
-    else toast(result.message, 'warn');
+    else toast(result.message, result.status === 'saved' ? 'ok' : 'warn');
   } catch (error) {
     // The extension was updated or reloaded while this tab stayed open.
-    if (!chrome.runtime?.id) toast('study-ops was updated. Reload this page, then submit again to sync.', 'warn');
-    else toast(`Not synced: ${error instanceof Error ? error.message : String(error)}`, 'warn');
+    if (!chrome.runtime?.id) toast('study-ops was updated. Reload this page, then submit again to save it.', 'warn');
+    else toast(`Not saved: ${error instanceof Error ? error.message : String(error)}`, 'warn');
   }
 }
 

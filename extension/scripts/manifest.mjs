@@ -9,11 +9,12 @@ export function manifest(browser, { version, clientId }) {
     manifest_version: 3,
     name: 'study-ops sync',
     version,
-    description: 'Saves your accepted LeetCode, HackerRank, GeeksforGeeks and CodeChef submissions to your own GitHub repository, one folder per problem.',
+    description: 'Saves your accepted LeetCode, HackerRank, GeeksforGeeks and CodeChef solutions, with an optional copy in your GitHub repository.',
     icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
     action: { default_popup: 'popup.html', default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
     options_ui: { page: 'options.html', open_in_tab: true },
-    permissions: ['storage'],
+    // Solutions may live only here, so they shouldn't run into the 10 MB limit.
+    permissions: ['storage', 'unlimitedStorage'],
     host_permissions: [
       ...SITES,
       'https://api.github.com/*',
