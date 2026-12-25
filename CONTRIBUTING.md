@@ -17,19 +17,21 @@ Each problem has one folder, inside its platform's folder:
 
 ```text
 solutions/
+├── languages.json
 ├── leetcode/
+│   ├── platform.json
 │   └── 0003-longest-substring-without-repeating-characters/
 │       ├── README.md
 │       ├── solution.py
-│       ├── solution.js
-│       ├── Solution.java
-│       └── solution.cpp
+│       └── alternates/
+│           └── solution_2.py
 ├── geeksforgeeks/
-│   └── height-of-heap/
 ├── hackerrank/
 ├── codeforces/
 └── codechef/
 ```
+
+Each platform is its own sub-library. To add a platform, create its folder with a `platform.json` like [LeetCode's](solutions/leetcode/platform.json).
 
 If a folder doesn't exist yet, create it.
 
@@ -48,15 +50,15 @@ If a folder doesn't exist yet, create it.
 
 ## Files
 
-| File | Language | Needed? |
+| File | What it is | Needed? |
 | --- | --- | --- |
-| `README.md` | Summary and approach | Always |
-| `solution.py` | Python 3 | Any subset |
-| `solution.js` | JavaScript (Node) | Any subset |
-| `Solution.java` | Java | Any subset |
-| `solution.cpp` | C++17 | Any subset |
+| `README.md` | Details, summary and approach | Always |
+| `solution.py` | The main Python 3 solution | Unless it's Wanted |
+| `alternates/solution_2.py` | Other accepted versions | Optional |
 
-One language is enough. A folder with only a `README.md` is a [Wanted](#submit-a-problem-and-wanted-problems) problem.
+The library starts with Python. To add another language, add a line for it in [`languages.json`](solutions/languages.json) with its file name, such as `solution.cpp`, then use that name in the problem folder.
+
+A folder with only a `README.md` is a [Wanted](#submit-a-problem-and-wanted-problems) problem.
 
 ### README.md
 
@@ -73,6 +75,10 @@ pattern: Sliding window
 time: O(n)
 space: O(k)
 url: https://leetcode.com/problems/longest-substring-without-repeating-characters/
+synonyms: [longest unique substring]
+related: []
+solutions:
+  - { file: solution.py, language: python, author: your-github-name, origin: contributor }
 ---
 
 ## Summary
@@ -94,6 +100,9 @@ Record the longest window seen.
 - `platform` is the folder name: `leetcode`, `geeksforgeeks`, `hackerrank`, `codeforces` or `codechef`.
 - `difficulty` is `Easy`, `Medium` or `Hard`. Use your best judgement if the platform doesn't give one.
 - Leave out `number` if there isn't one.
+- `synonyms` are other names people search for. `related` lists the same problem on other platforms, as `platform/folder-name`.
+- `solutions` lists every code file. `origin` says where the code came from: `manual`, `automation`, `contributor`, `generated` or `unknown`. Use `contributor` for code you wrote, and `generated` if an AI tool wrote it.
+- `draft: true` marks a problem that still needs a summary or topics. Remove it once you've added them.
 
 ## Don't copy problem statements
 
@@ -125,7 +134,13 @@ Write for someone reading the solution for the first time.
 
 ## Testing
 
-There are no automated checks for solutions yet, so please test before you open a pull request:
+Check the folder format from the repository root:
+
+```bash
+node scripts/check-library.mjs
+```
+
+It doesn't run the solutions, so please test them before you open a pull request:
 
 1. **Submit it on the platform** and make sure it is accepted.
 2. **Try the edge cases** that apply: empty input, one item, duplicates, negative numbers and the largest input allowed.
@@ -178,7 +193,8 @@ Please keep each pull request to one problem, or one small group of related prob
 - [ ] `README.md` has the details at the top, a summary and, unless it's Wanted, the approach and complexity.
 - [ ] The summary is in my own words and links to the problem.
 - [ ] Each solution was accepted on the platform, or I explained how I tested it.
-- [ ] The code is my own work and has no debug output.
+- [ ] I have the right to share the code, its `origin` is correct, and it has no debug output.
+- [ ] `node scripts/check-library.mjs` passes.
 - [ ] I'm happy for it to be shared under the MIT license.
 
 ## Working on the website

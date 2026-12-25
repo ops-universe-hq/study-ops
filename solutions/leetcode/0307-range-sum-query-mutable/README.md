@@ -1,0 +1,13 @@
+---
+title: Range Sum Query - Mutable
+platform: leetcode
+number: 307
+difficulty: Medium
+topics: []
+url: https://leetcode.com/problems/range-sum-query-mutable/
+synonyms: []
+related: []
+solutions:
+  - { file: solution.py, language: python, author: ankit-parekh-io, origin: unknown }
+draft: true
+---

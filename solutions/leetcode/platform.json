@@ -1,0 +1,6 @@
+{
+  "id": "leetcode",
+  "name": "LeetCode",
+  "home": "https://leetcode.com/",
+  "problemUrl": "https://leetcode.com/problems/{slug}/"
+}
