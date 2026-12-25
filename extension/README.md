@@ -1,6 +1,6 @@
 # study-ops sync
 
-A Chrome and Firefox extension that saves accepted submissions to your own GitHub repository, one folder per problem. LeetCode, HackerRank and GeeksforGeeks work today. See [PLAN.md](PLAN.md) for the design and the other two platforms.
+A Chrome and Firefox extension that saves accepted submissions to your own GitHub repository, one folder per problem. LeetCode, HackerRank, GeeksforGeeks and CodeChef work today. See [PLAN.md](PLAN.md) for the design and Codeforces, which is next.
 
 ## Build and load it
 
@@ -18,7 +18,7 @@ npm run build
 
 1. Open the extension's settings and connect GitHub with a [fine-grained access token](https://github.com/settings/personal-access-tokens/new). Choose only your solutions repositories, and give them **Contents: read and write**.
 2. Enter a repository for each platform you use, as `owner/name`.
-3. Submit on any of the three sites. When it is accepted, the solution is committed and a message appears in the corner of the page.
+3. Submit on any of the four sites. When it is accepted, the solution is committed and a message appears in the corner of the page.
 
 Anything accepted before setup, or while offline, waits in the extension's popup and syncs later. Contest submissions are not synced.
 

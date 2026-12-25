@@ -91,3 +91,10 @@ test('GeeksforGeeks problems go under a topic the repository already has', () =>
   assert.equal(at('odd-or-even3618', ['Mathematics']), 'Mathematics/odd-or-even');
   assert.equal(at('adding-one-2', ['Arrays']), 'Arrays/adding-one');
 });
+
+test('CodeChef problems are named by code and title', () => {
+  const at = (slug: string) => problemFolder(submission({ platform: 'codechef', number: null, slug }));
+  assert.equal(at('FLOW001-add-two-numbers'), 'Solutions/FLOW001-add-two-numbers');
+  assert.equal(at('TEST'), 'Solutions/TEST');
+  for (const slug of ['../X', 'X/y', 'X-', '']) assert.throws(() => at(slug));
+});

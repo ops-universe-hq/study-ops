@@ -7,17 +7,21 @@ export type Plan = { duplicate: string } | { files: [NewFile, ...NewFile[]] };
 
 // HackerRank has slugs such as bash-tutorials---lets-echo.
 const SLUG = /^[a-z0-9][a-z0-9_-]*$/;
+/** A CodeChef problem code, then its name: FLOW001-add-two-numbers. */
+const CODECHEF_SLUG = /^[A-Z0-9][A-Z0-9_]*(-[a-z0-9]+)*$/;
 
 /** True for platforms whose folder depends on the folders the repository already has. */
 export const needsFolders = (s: Submission) => s.platform === 'hackerrank' || s.platform === 'gfg';
 
 /** The folder for a problem, following `publish-solution` in leetcode-ops. `folders` lists the repository's folders. */
 export function problemFolder(s: Submission, folders: string[] = []): string {
-  if (!SLUG.test(s.slug)) throw new Error(`Unexpected problem name: ${s.slug}`);
+  if (!(s.platform === 'codechef' ? CODECHEF_SLUG : SLUG).test(s.slug)) throw new Error(`Unexpected problem name: ${s.slug}`);
   switch (s.platform) {
     case 'leetcode':
       if (!Number.isInteger(s.number) || s.number! < 1) throw new Error(`${s.title} has no problem number`);
       return `Solutions/${String(s.number).padStart(4, '0')}-${s.slug}`;
+    case 'codechef':
+      return `Solutions/${s.slug}`;
     case 'hackerrank':
       return categoryFolder(s, folders);
     case 'gfg':

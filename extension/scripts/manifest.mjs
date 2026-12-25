@@ -1,6 +1,7 @@
-const SITES = ['https://leetcode.com/*', 'https://www.hackerrank.com/*', 'https://www.geeksforgeeks.org/*'];
+const WHOLE = ['https://leetcode.com/*', 'https://www.hackerrank.com/*', 'https://www.codechef.com/*'];
+const SITES = [...WHOLE, 'https://www.geeksforgeeks.org/*'];
 // Most of geeksforgeeks.org is articles, so the script only runs where problems are.
-const PAGES = [...SITES.slice(0, 2), 'https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'];
+const PAGES = [...WHOLE, 'https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'];
 
 /** The manifest for one browser. Everything outside the two browser blocks is shared. */
 export function manifest(browser, { version, clientId }) {
@@ -8,7 +9,7 @@ export function manifest(browser, { version, clientId }) {
     manifest_version: 3,
     name: 'study-ops sync',
     version,
-    description: 'Saves your accepted LeetCode, HackerRank and GeeksforGeeks submissions to your own GitHub repository, one folder per problem.',
+    description: 'Saves your accepted LeetCode, HackerRank, GeeksforGeeks and CodeChef submissions to your own GitHub repository, one folder per problem.',
     icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
     action: { default_popup: 'popup.html', default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
     options_ui: { page: 'options.html', open_in_tab: true },

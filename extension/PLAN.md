@@ -48,10 +48,10 @@ Each detector implements two functions: `match(request, page)` spots the verdict
 | LeetCode | `/submissions/detail/<id>/check/` or `/v2/check/`, then GraphQL `submissionDetails` | Built |
 | HackerRank | A submit, then REST polling of the challenge's `submissions/<id>` until `score_processed` is 3 | Built |
 | GeeksforGeeks | A submit, then a new accepted entry in the problem's `submissions/user/` list, since no address holds the ID | Built |
-| CodeChef | Polling of its IDE submit endpoint by solution ID | To confirm |
+| CodeChef | `/api/ide/submit?solution_id=<id>`, then `submission-details` and `submission-code` | Built |
 | Codeforces | The public `user.status` API after a submit; source has to come from the submission page | To confirm, the least direct of the five |
 
-LeetCode, HackerRank and GeeksforGeeks contest submissions are not synced, so a public repository can't leak answers during a live contest. Codeforces and CodeChef need the same rule.
+Contest submissions are not synced on any platform, so a public repository can't leak answers during a live contest. Codeforces needs the same rule.
 
 ## Repository layout
 
@@ -63,16 +63,22 @@ The same rules as `publish-solution` in leetcode-ops:
 | GeeksforGeeks | `<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
 | HackerRank | `<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
 | Codeforces | To decide, for example `<contest>/<index>-<slug>/` |
-| CodeChef | To decide, for example `<code>-<slug>/` |
+| CodeChef | `Solutions/FLOW001-add-two-numbers/` |
 
 - Files are `<folder>_1.py`, `<folder>_2.cpp` and so on. An unnumbered file counts as 1.
 - Code that is already in the folder in the same language is skipped.
 - An existing README is never changed. A new one has the title, difficulty, topics and a link. It leaves out the problem statement, following "What not to do" in the [launch plan](../docs/LAUNCH_AND_GROWTH.md).
 - Each platform has its own repository setting.
 
+## Other browsers
+
+- **Microsoft Edge:** Edge runs Chrome extensions, so the Chrome build goes on the Edge Add-ons store as well. It needs its own store listing and a test run in Edge, but no separate version.
+- **Safari:** many Mac users browse with Safari, so it gets a version once Chrome and Firefox are solid. Safari takes the same kind of extension, but it has to be wrapped in a Mac app with Xcode and published through the App Store, which needs a paid Apple Developer account. To check first: that the way we detect submissions, the background script and site permissions all work in Safari.
+
 ## Order of work
 
-1. LeetCode end to end, in both browser builds.
-2. HackerRank, then GeeksforGeeks, which already have a layout to match.
-3. CodeChef and Codeforces.
-4. Register the GitHub App, then submit to the stores.
+1. LeetCode, HackerRank, GeeksforGeeks and CodeChef. Built.
+2. Codeforces.
+3. Make Chrome and Firefox solid: run every platform in Firefox, and try all five on real accounts in both.
+4. Register the GitHub App, then submit to the Chrome Web Store, Firefox Add-ons and Edge Add-ons.
+5. Safari.

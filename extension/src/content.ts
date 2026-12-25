@@ -1,3 +1,4 @@
+import { codechef } from './platforms/codechef.ts';
 import { gfg } from './platforms/gfg.ts';
 import { hackerrank } from './platforms/hackerrank.ts';
 import { leetcode } from './platforms/leetcode.ts';
@@ -37,5 +38,6 @@ async function sync(detector: Detector, id: string, request: URL) {
 switch (location.hostname) {
   case 'leetcode.com': watch(leetcode); break;
   case 'www.hackerrank.com': watch(hackerrank()); break;
+  case 'www.codechef.com': watch(codechef()); break;
   case 'www.geeksforgeeks.org': watch(gfg()); break;
 }
