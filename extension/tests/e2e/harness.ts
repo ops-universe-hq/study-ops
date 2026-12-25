@@ -1,0 +1,70 @@
+// Runs the built Chrome extension in a real Chromium against local stand-ins for a coding site and api.github.com.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import type { IncomingHttpHeaders } from 'node:http';
+import { createServer } from 'node:https';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium, type Page } from 'playwright-core';
+import type { FakeGitHub } from '../fake-github.ts';
+
+const EXTENSION = new URL('../../dist/chrome', import.meta.url).pathname;
+
+export interface Reply { status: number; type?: string; cookies?: string[]; body: string }
+export type Site = (method: string, path: string, headers: IncomingHttpHeaders, body: any) => Reply;
+export const json = (value: unknown, status = 200): Reply => ({ status, body: JSON.stringify(value) });
+export const toast = (page: Page) => page.locator('study-ops-toast div');
+
+export async function launch(host: string, site: Site, hub: FakeGitHub) {
+  const dir = mkdtempSync(join(tmpdir(), 'study-ops-e2e-'));
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
+    '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
+  const server = createServer({ key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(dir, 'cert.pem')) }, async (request, response) => {
+    const chunks: Buffer[] = [];
+    for await (const chunk of request) chunks.push(chunk as Buffer);
+    const text = Buffer.concat(chunks).toString();
+    const body = text ? JSON.parse(text) : undefined;
+    if (request.headers.host === 'api.github.com') {
+      const { status, json } = hub.handle(request.method!, request.url!, request.headers.authorization ?? null, body);
+      response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
+      return;
+    }
+    const reply = site(request.method!, request.url!, request.headers, body);
+    response.writeHead(reply.status, {
+      'content-type': reply.type ?? 'application/json',
+      'content-security-policy': "default-src 'self'",
+      ...(reply.cookies && { 'set-cookie': reply.cookies }),
+    }).end(reply.body);
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  const context = await chromium.launchPersistentContext(join(dir, 'profile'), {
+    channel: 'chromium',
+    args: [
+      `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, '--ignore-certificate-errors',
+      // Nothing in these tests can reach the real sites.
+      `--host-resolver-rules=MAP ${host}:443 127.0.0.1:${port}, MAP api.github.com:443 127.0.0.1:${port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
+    ],
+  });
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+  context.setDefaultTimeout(8000);
+  return {
+    extension: `chrome-extension://${new URL(worker.url()).host}`,
+    async open(url: string) {
+      const page = await context.newPage();
+      await page.goto(url);
+      return page;
+    },
+    async close() {
+      await context.close();
+      server.close();
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+/** Saves a screenshot when SHOTS names a folder. */
+export const shot = async (page: Page, name: string) => {
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
+};

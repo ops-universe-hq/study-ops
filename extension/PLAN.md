@@ -46,12 +46,12 @@ Each detector implements two functions: `match(request, page)` spots the verdict
 | Platform | Verdict signal | Status |
 | --- | --- | --- |
 | LeetCode | `/submissions/detail/<id>/check/` or `/v2/check/`, then GraphQL `submissionDetails` | Built |
-| HackerRank | REST polling of the challenge's `submissions/<id>` | Next, to confirm on the live site |
+| HackerRank | A submit, then REST polling of the challenge's `submissions/<id>` until `score_processed` is 3 | Built |
 | GeeksforGeeks | Submission result polling on its practice API | To confirm |
 | CodeChef | Polling of its IDE submit endpoint by solution ID | To confirm |
 | Codeforces | The public `user.status` API after a submit; source has to come from the submission page | To confirm, the least direct of the five |
 
-Submissions made on a LeetCode contest page are not synced, so a public repository can't leak answers during a live contest. Codeforces and CodeChef need the same rule.
+LeetCode and HackerRank contest submissions are not synced, so a public repository can't leak answers during a live contest. Codeforces and CodeChef need the same rule.
 
 ## Repository layout
 
@@ -61,7 +61,7 @@ The same rules as `publish-solution` in leetcode-ops:
 | --- | --- |
 | LeetCode | `Solutions/0001-two-sum/` |
 | GeeksforGeeks | `<Topic>/<slug>/` |
-| HackerRank | `<Track>/<Domain>/<slug>/` |
+| HackerRank | `<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
 | Codeforces | To decide, for example `<contest>/<index>-<slug>/` |
 | CodeChef | To decide, for example `<code>-<slug>/` |
 
@@ -73,6 +73,6 @@ The same rules as `publish-solution` in leetcode-ops:
 ## Order of work
 
 1. LeetCode end to end, in both browser builds.
-2. HackerRank and GeeksforGeeks, which already have a layout to match.
+2. HackerRank, then GeeksforGeeks, which already have a layout to match.
 3. CodeChef and Codeforces.
 4. Register the GitHub App, then submit to the stores.

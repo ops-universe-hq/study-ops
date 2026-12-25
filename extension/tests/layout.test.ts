@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { blobSha, planFiles, problemFolder } from '../src/layout.ts';
+import { blobSha, planFiles as plan, problemFolder, readme } from '../src/layout.ts';
+import type { ExistingFile } from '../src/layout.ts';
+import type { Submission } from '../src/types.ts';
 import { submission } from './helpers.ts';
+
+const planFiles = (s: Submission, existing: ExistingFile[]) => plan(s, problemFolder(s), existing);
 
 test('names the folder with a four-digit number and the slug', () => {
   assert.equal(problemFolder(submission()), 'Solutions/0001-two-sum');
@@ -46,4 +50,24 @@ test('the same code in the same language is a duplicate, in another language it 
   const sha = await blobSha(s.code);
   assert.deepEqual(await planFiles(s, [{ name: '0001-two-sum_3.py', sha }]), { duplicate: 'Solutions/0001-two-sum/0001-two-sum_3.py' });
   assert.ok('files' in (await planFiles(s, [{ name: '0001-two-sum_3.txt', sha }])));
+});
+
+const shell = submission({ platform: 'hackerrank', number: null, slug: 'bash-tutorials---lets-echo', title: "Let's Echo", category: ['Linux Shell', 'Text Processing'] });
+
+test('HackerRank problems go in the folder the repository already uses', () => {
+  const folders = ['CPP', 'CPP/STL', 'Linux_Shell', 'Linux_Shell/Text_Processing', 'Algorithms', 'Algorithms/Search', 'Algorithms/Search/gena', 'Automation', 'Automation/even-tree'];
+  const at = (slug: string, category: [string, string]) => problemFolder({ ...shell, slug, category }, folders);
+  assert.equal(at('new', ['Linux Shell', 'Text Processing']), 'Linux_Shell/Text_Processing/new');
+  assert.equal(at('new', ['C++', 'STL']), 'CPP/STL/new');
+  // A problem already filed somewhere stays there, whatever HackerRank calls its domain now.
+  assert.equal(at('gena', ['Algorithms', 'Recursion']), 'Algorithms/Search/gena');
+  // Folders that aren't Track/Domain/problem are left alone.
+  assert.equal(at('even-tree', ['Algorithms', 'Graph Theory']), 'Algorithms/Graph Theory/even-tree');
+  assert.equal(at('new', ['C++', 'Other Concepts']), 'CPP/Other Concepts/new');
+  assert.equal(problemFolder({ ...shell, category: ['C++', 'A/../B'] }), 'CPP/AB/bash-tutorials---lets-echo');
+  assert.throws(() => at('new', ['..', 'x']));
+});
+
+test('a HackerRank README names the domain and subdomain', () => {
+  assert.equal(readme(shell), "## [Let's Echo](https://leetcode.com/problems/two-sum/)\n\n**Domain:** Linux Shell  \n**Subdomain:** Text Processing  \n**Difficulty:** Easy  \n**Topics:** Array, Hash Table\n");
 });

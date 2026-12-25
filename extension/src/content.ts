@@ -1,3 +1,4 @@
+import { hackerrank } from './platforms/hackerrank.ts';
 import { leetcode } from './platforms/leetcode.ts';
 import { toast } from './toast.ts';
 import type { Detector, Message, SyncResult } from './types.ts';
@@ -32,4 +33,4 @@ async function sync(detector: Detector, id: string, request: URL) {
   }
 }
 
-watch(leetcode);
+watch(location.hostname === 'leetcode.com' ? leetcode : hackerrank());

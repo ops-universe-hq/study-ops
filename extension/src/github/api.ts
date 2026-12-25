@@ -1,4 +1,4 @@
-import { commitMessage, planFiles, problemFolder, type ExistingFile } from '../layout.ts';
+import { commitMessage, needsFolders, planFiles, problemFolder, type ExistingFile } from '../layout.ts';
 import type { Submission, SyncResult } from '../types.ts';
 
 export class GitHubError extends Error {
@@ -30,13 +30,13 @@ export const getRepo = (token: string, repo: string) => github<Repo>(token, 'GET
 /** Adds an accepted submission to the repository as one commit. Safe to repeat. */
 export async function commitSubmission(token: string, repo: string, s: Submission): Promise<Extract<SyncResult, { url: string }>> {
   const { default_branch: branch, full_name: name } = await getRepo(token, repo);
-  const folder = problemFolder(s);
   const done = (status: 'synced' | 'duplicate', path: string) =>
-    ({ status, repo: name, path, url: `https://github.com/${name}/blob/${encodeURIComponent(branch)}/${path}` }) as const;
+    ({ status, repo: name, path, url: `https://github.com/${name}/blob/${encodeURIComponent(branch)}/${encodeURI(path)}` }) as const;
 
   for (let attempt = 1; ; attempt++) {
     const parent = await branchHead(token, name, branch);
-    const plan = await planFiles(s, await listFolder(token, name, folder, parent));
+    const folder = problemFolder(s, needsFolders(s) ? await allFolders(token, name, parent) : []);
+    const plan = await planFiles(s, folder, await listFolder(token, name, folder, parent));
     if ('duplicate' in plan) return done('duplicate', plan.duplicate);
 
     const base = await github<{ tree: { sha: string } }>(token, 'GET', `/repos/${name}/git/commits/${parent}`);
@@ -73,9 +73,14 @@ async function branchHead(token: string, repo: string, branch: string): Promise<
   }
 }
 
+async function allFolders(token: string, repo: string, commit: string): Promise<string[]> {
+  const { tree } = await github<{ tree: { path: string; type: string }[] }>(token, 'GET', `/repos/${repo}/git/trees/${commit}?recursive=1`);
+  return tree.filter(entry => entry.type === 'tree').map(entry => entry.path);
+}
+
 async function listFolder(token: string, repo: string, folder: string, ref: string): Promise<ExistingFile[]> {
   try {
-    return await github<ExistingFile[]>(token, 'GET', `/repos/${repo}/contents/${folder}?ref=${ref}`);
+    return await github<ExistingFile[]>(token, 'GET', `/repos/${repo}/contents/${encodeURI(folder)}?ref=${ref}`);
   } catch (error) {
     if (error instanceof GitHubError && error.status === 404) return [];
     throw error;

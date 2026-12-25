@@ -18,6 +18,8 @@ section { background: var(--surface); border: 1px solid var(--line); border-radi
 .popup section { padding: 12px; margin-bottom: 12px; }
 p { margin: 0 0 12px; }
 p:last-child { margin-bottom: 0; }
+#state { white-space: pre-line; }
+#repos form + form { margin-top: 18px; }
 .mute { color: var(--mute); }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }

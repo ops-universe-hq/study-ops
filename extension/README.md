@@ -1,6 +1,6 @@
 # study-ops sync
 
-A Chrome and Firefox extension that saves accepted submissions to your own GitHub repository, one folder per problem. LeetCode works today. See [PLAN.md](PLAN.md) for the design and the other four platforms.
+A Chrome and Firefox extension that saves accepted submissions to your own GitHub repository, one folder per problem. LeetCode and HackerRank work today. See [PLAN.md](PLAN.md) for the design and the other three platforms.
 
 ## Build and load it
 
@@ -16,9 +16,9 @@ npm run build
 
 ## Set it up
 
-1. Open the extension's settings and connect GitHub with a [fine-grained access token](https://github.com/settings/personal-access-tokens/new). Choose only your solutions repository, and give it **Contents: read and write**.
-2. Enter the repository as `owner/name`.
-3. Submit on LeetCode. When it is accepted, the solution is committed and a message appears in the corner of the page.
+1. Open the extension's settings and connect GitHub with a [fine-grained access token](https://github.com/settings/personal-access-tokens/new). Choose only your solutions repositories, and give them **Contents: read and write**.
+2. Enter a repository for each platform you use, as `owner/name`.
+3. Submit on LeetCode or HackerRank. When it is accepted, the solution is committed and a message appears in the corner of the page.
 
 Anything accepted before setup, or while offline, waits in the extension's popup and syncs later. Contest submissions are not synced.
 
@@ -37,7 +37,7 @@ Each user also has to install the app on their solutions repository.
 ```bash
 npm run typecheck
 npm test              # layout, GitHub and detector rules
-npm run test:e2e      # the built extension in Chromium, against local stand-ins for LeetCode and GitHub
+npm run test:e2e      # the built extension in Chromium, against local stand-ins for each site and GitHub
 npm run lint:firefox  # Mozilla's add-on checks, after a build
 ```
 
@@ -45,4 +45,4 @@ The browser test needs Chromium once: `npx playwright-core install chromium`.
 
 ## Add a platform
 
-Write a `Detector` in `src/platforms/`, add its folder rule to `src/layout.ts`, start it in `src/content.ts`, and add the site to `scripts/manifest.mjs`.
+Write a `Detector` in `src/platforms/`, add its folder rule to `src/layout.ts`, start it in `src/content.ts`, and add the site to `src/platforms/index.ts` and `scripts/manifest.mjs`.

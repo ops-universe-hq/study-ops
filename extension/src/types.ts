@@ -12,6 +12,8 @@ export interface Submission {
   url: string;
   difficulty: string;
   topics: string[];
+  /** Track and domain, on platforms whose folders are grouped that way. */
+  category?: [track: string, domain: string];
   /** File extension without the dot, such as "py". */
   extension: string;
   code: string;

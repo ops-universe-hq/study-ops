@@ -38,6 +38,16 @@ test('a push that lands in between is kept, and the solution goes on top', async
   assert.deepEqual(hub.log.map(c => c.message), ['Add accepted solution for Two Sum', 'Their commit', 'Initial commit']);
 });
 
+test('a HackerRank solution joins the existing folders, spaces included', async () => {
+  const hub = new FakeGitHub({ 'Algorithms/Graph Theory/even-tree/README.md': 'mine', 'Algorithms/Graph Theory/even-tree/even-tree_1.py': 'old' });
+  useFakeGitHub(hub);
+  const s = submission({ platform: 'hackerrank', number: null, slug: 'even-tree', title: 'Even Tree', category: ['Algorithms', 'Graph Theory'] });
+  const result = await commitSubmission(hub.token, hub.repo, s);
+  assert.equal(result.url, 'https://github.com/octo/leetcode-ops/blob/main/Algorithms/Graph%20Theory/even-tree/even-tree_2.py');
+  assert.equal(hub.files['Algorithms/Graph Theory/even-tree/even-tree_2.py'], s.code);
+  assert.equal((await commitSubmission(hub.token, hub.repo, s)).status, 'duplicate');
+});
+
 test('starts an empty repository', async () => {
   const hub = new FakeGitHub();
   useFakeGitHub(hub);

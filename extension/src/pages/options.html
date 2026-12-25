@@ -6,8 +6,8 @@
   <header><img src="icons/icon.svg" alt=""><h1>study-ops sync</h1></header>
 
   <section id="access" hidden>
-    <h2>Allow access to LeetCode</h2>
-    <p>The browser is blocking study-ops on leetcode.com, so it can't see your accepted submissions.</p>
+    <h2>Allow access to your coding sites</h2>
+    <p>The browser is blocking study-ops on <span id="blocked"></span>, so it can't see your accepted submissions there.</p>
     <button id="allow" type="button">Allow access</button>
   </section>
 
@@ -26,20 +26,23 @@
       <form id="token-form">
         <label for="token">Fine-grained access token</label>
         <div class="row"><input id="token" type="password" autocomplete="off" spellcheck="false" required><button>Connect</button></div>
-        <p class="mute"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a>. Choose only your solutions repository, and give it the Contents permission with read and write access. The token stays in this browser.</p>
+        <p class="mute"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token on GitHub</a>. Choose only your solutions repositories, and give it the Contents permission with read and write access. The token stays in this browser.</p>
       </form>
     </div>
     <p id="auth-status" role="status"></p>
   </section>
 
   <section>
-    <h2>2. Choose a repository</h2>
-    <form id="repo-form">
-      <label for="repo">LeetCode solutions</label>
-      <div class="row"><input id="repo" placeholder="owner/repository" autocomplete="off" spellcheck="false" required><button>Save</button></div>
-      <p class="mute">Each problem gets its own folder, such as Solutions/0001-two-sum. Files already in the repository are never changed.</p>
-    </form>
-    <p id="repo-status" role="status"></p>
+    <h2>2. Choose repositories</h2>
+    <p class="mute">Each problem gets its own folder. Files already in a repository are never changed. Leave a platform empty if you don't use it.</p>
+    <div id="repos"></div>
+    <template id="repo-row">
+      <form>
+        <label></label>
+        <div class="row"><input placeholder="owner/repository" autocomplete="off" spellcheck="false"><button>Save</button></div>
+        <p class="mute" role="status"></p>
+      </form>
+    </template>
   </section>
 </main>
 <script src="options.js"></script>

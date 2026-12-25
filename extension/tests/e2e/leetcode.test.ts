@@ -1,16 +1,9 @@
-// Runs the built Chrome extension in a real Chromium against local stand-ins for leetcode.com and api.github.com.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { createServer, type Server } from 'node:https';
-import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { chromium, type BrowserContext, type Page } from 'playwright-core';
+import type { Page } from 'playwright-core';
 import { FakeGitHub } from '../fake-github.ts';
+import { json, launch, shot, toast, type Site } from './harness.ts';
 
-const EXTENSION = new URL('../../dist/chrome', import.meta.url).pathname;
 const CODE = 'class Solution:\n    def twoSum(self, nums, target):\n        return [0, 1]  # café';
 
 const hub = new FakeGitHub({ 'README.md': 'mine', 'Solutions/0001-two-sum/0001-two-sum_1.cpp': 'old', 'Solutions/0001-two-sum/README.md': 'my notes' });
@@ -27,8 +20,7 @@ const APP = `window.submit = async (path, body, v2) => {
   }
 };`;
 
-function leetcode(method: string, path: string, headers: Record<string, unknown>, body: any): { status: number; type?: string; body: string } {
-  const json = (value: unknown, status = 200) => ({ status, body: JSON.stringify(value) });
+const leetcode: Site = (method, path, headers, body) => {
   if (path === '/app.js') return { status: 200, type: 'text/javascript', body: APP };
   if (method === 'POST' && (path.endsWith('/submit/') || path.endsWith('/interpret_solution/'))) {
     const id = path.endsWith('/submit/') ? String(1000 + submissions.size) : `runcode_${submissions.size}.5_x`;
@@ -51,63 +43,16 @@ function leetcode(method: string, path: string, headers: Record<string, unknown>
       question: { questionFrontendId: '1', title: 'Two Sum', titleSlug: 'two-sum', difficulty: 'Easy', topicTags: [{ name: 'Array' }] },
     } } });
   }
-  return { status: 200, type: 'text/html', body: PAGE };
-}
-
-let server: Server;
-let context: BrowserContext;
-let extension: string;
-const dir = mkdtempSync(join(tmpdir(), 'study-ops-e2e-'));
-
-before(async () => {
-  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
-    '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
-  server = createServer({ key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(dir, 'cert.pem')) }, async (request, response) => {
-    const chunks: Buffer[] = [];
-    for await (const chunk of request) chunks.push(chunk as Buffer);
-    const text = Buffer.concat(chunks).toString();
-    const body = text ? JSON.parse(text) : undefined;
-    if (request.headers.host === 'api.github.com') {
-      const { status, json } = hub.handle(request.method!, request.url!, request.headers.authorization ?? null, body);
-      response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
-      return;
-    }
-    const reply = leetcode(request.method!, request.url!, request.headers, body);
-    response.writeHead(reply.status, {
-      'content-type': reply.type ?? 'application/json',
-      'content-security-policy': "default-src 'self'",
-      ...(reply.type === 'text/html' && { 'set-cookie': ['csrftoken=csrf-1; Path=/; Secure', 'LEETCODE_SESSION=s; Path=/; Secure; HttpOnly'] }),
-    }).end(reply.body);
-  });
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
-  context = await chromium.launchPersistentContext(join(dir, 'profile'), {
-    channel: 'chromium',
-    args: [
-      `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, '--ignore-certificate-errors',
-      // Nothing in this test can reach the real sites.
-      `--host-resolver-rules=MAP leetcode.com:443 127.0.0.1:${port}, MAP api.github.com:443 127.0.0.1:${port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
-    ],
-  });
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-  extension = `chrome-extension://${new URL(worker.url()).host}`;
-  context.setDefaultTimeout(8000);
-});
-
-after(async () => {
-  await context?.close();
-  server?.close();
-  rmSync(dir, { recursive: true, force: true });
-});
-
-const open = async (url: string) => {
-  const page = await context.newPage();
-  await page.goto(url);
-  return page;
+  return { status: 200, type: 'text/html', body: PAGE, cookies: ['csrftoken=csrf-1; Path=/; Secure', 'LEETCODE_SESSION=s; Path=/; Secure; HttpOnly'] };
 };
+
+let browser: Awaited<ReturnType<typeof launch>>;
+before(async () => { browser = await launch('leetcode.com', leetcode, hub); });
+after(() => browser?.close());
+
+const open = (url: string) => browser.open(url);
 const submit = (page: Page, body: { code: string; accepted: boolean }, path = '/problems/two-sum/submit/', v2 = false) =>
   page.evaluate(([p, b, v]) => (window as any).submit(p, b, v), [path, body, v2] as const);
-const toast = (page: Page) => page.locator('study-ops-toast div');
 
 test('solve before setup, connect, choose a repository, and the solution syncs', async () => {
   const problem = await open('https://leetcode.com/problems/two-sum/');
@@ -115,21 +60,22 @@ test('solve before setup, connect, choose a repository, and the solution syncs',
   await toast(problem).getByText('Saved. Connect GitHub').waitFor();
   assert.equal(hub.log.length, 1);
 
-  const settings = await open(`${extension}/options.html`);
+  const settings = await open(`${browser.extension}/options.html`);
   await settings.fill('#token', 'wrong');
   await settings.click('#token-form button');
   await settings.getByText('GitHub sign-in is no longer valid').waitFor();
   await settings.fill('#token', hub.token);
   await settings.click('#token-form button');
   await settings.getByText('Connected as octo').waitFor();
-  await settings.fill('#repo', 'https://github.com/octo/leetcode-ops');
-  await settings.click('#repo-form button');
-  await settings.getByText('Saved. Accepted LeetCode solutions will go to octo/leetcode-ops').waitFor();
-  if (process.env.SHOTS) await settings.screenshot({ path: `${process.env.SHOTS}/settings.png` });
+  await settings.fill('#repo-leetcode input', 'https://github.com/octo/leetcode-ops');
+  await settings.click('#repo-leetcode button');
+  await settings.getByText('Saved. octo/leetcode-ops is private').waitFor();
+  await shot(settings, 'settings');
 
-  const popup = await open(`${extension}/popup.html`);
+  const popup = await open(`${browser.extension}/popup.html`);
   await popup.getByText('Two Sum').waitFor();
-  if (process.env.SHOTS) await popup.setViewportSize({ width: 340, height: 300 }).then(() => popup.screenshot({ path: `${process.env.SHOTS}/popup.png` }));
+  await popup.setViewportSize({ width: 340, height: 300 });
+  await shot(popup, 'popup');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_2.py'], CODE);
   assert.equal(hub.files['Solutions/0001-two-sum/README.md'], 'my notes');
   assert.equal(hub.log[0]!.message, 'Add accepted solution for Two Sum');
@@ -140,7 +86,7 @@ test('an accepted submission syncs by itself, and the same code again does not',
   const commits = hub.log.length;
   await submit(problem, { code: `${CODE}\n# v2`, accepted: true });
   await toast(problem).getByText('Synced to octo/leetcode-ops').waitFor();
-  if (process.env.SHOTS) await problem.screenshot({ path: `${process.env.SHOTS}/toast.png` });
+  await shot(problem, 'toast');
   assert.equal(hub.files['Solutions/0001-two-sum/0001-two-sum_3.py'], `${CODE}\n# v2`);
   await submit(problem, { code: CODE, accepted: true });
   await toast(problem).getByText('Already in octo/leetcode-ops').waitFor();

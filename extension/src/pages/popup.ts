@@ -1,3 +1,4 @@
+import { PLATFORMS } from '../platforms/index.ts';
 import { load } from '../storage.ts';
 import type { Message } from '../types.ts';
 
@@ -17,9 +18,9 @@ function row(title: string, note: string, url?: string) {
 
 async function render() {
   const [auth, repos, queue, history] = await Promise.all([load('auth'), load('repos'), load('queue'), load('history')]);
+  const targets = PLATFORMS.filter(p => repos[p.id]).map(p => `${p.name} syncs to ${repos[p.id]}.`);
   $('state').textContent = !auth ? 'Connect GitHub in settings to start syncing.'
-    : !repos.leetcode ? 'Choose a repository in settings to start syncing.'
-    : `LeetCode syncs to ${repos.leetcode}.`;
+    : targets.join('\n') || 'Choose a repository in settings to start syncing.';
   $('waiting').hidden = !queue.length;
   $('queue').replaceChildren(...queue.map(job => row(job.submission.title, job.error ?? 'Syncing now')));
   $('recent').hidden = !history.length;
