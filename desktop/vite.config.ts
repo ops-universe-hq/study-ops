@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -5,7 +6,8 @@ import react from '@vitejs/plugin-react';
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
-  plugins: [react()],
+  // The website's public API is thousands of files the app never reads, so they stay out of the installers.
+  plugins: [react(), { name: 'no-api', apply: 'build', closeBundle: () => rmSync(path('dist/api'), { recursive: true, force: true }) }],
   resolve: {
     alias: [
       { find: '@site', replacement: path('../website/src') },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROBLEMS } from '../data/problems';
 import type { Problem } from '../data/types';
 
@@ -91,6 +91,9 @@ export function useOS() {
   return { os, arch };
 }
 // Edge and Chrome both say Chrome, and all of them say Safari, so the order matters. Phones are left out.
+// Read from the device's own time zone, which older browsers call Asia/Calcutta. No location request, no network.
+export const inIndia = () => ['Asia/Kolkata', 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
 export const browserName = () => {
   const ua = navigator.userAgent;
   if (/Mobile|Android|iPhone|iPad/.test(ua)) return null;
@@ -99,4 +102,19 @@ export const browserName = () => {
 
 export function copyText(text: string, done: () => void) {
   navigator.clipboard?.writeText(text).then(done, () => {});
+}
+
+// For sections that animate: `seen` once it has first scrolled into view, `play` only while it is in view,
+// so nothing runs off screen. Add the class to the section and let the styles do the rest.
+export function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [state, setState] = useState<'wait' | 'seen' | 'seen play'>('wait');
+  useEffect(() => {
+    if (!ref.current) return;
+    if (!('IntersectionObserver' in window)) return setState('seen');
+    const io = new IntersectionObserver(([e]) => setState(s => (e.isIntersecting ? 'seen play' : s === 'wait' ? 'wait' : 'seen')), { threshold: 0.15 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return [ref, state] as const;
 }
