@@ -20,7 +20,7 @@ Each new upload needs a higher `version` in `package.json`.
 
 ## Before the first upload
 
-- [ ] **Privacy policy online.** Fill in the publisher, a private contact and the date in [PRIVACY.md](../PRIVACY.md), remove its draft note, and merge it. The link in the listing works only once it is on `main`. The website's own policy, still a draft on `website/payments`, says the extensions aren't released and will be explained there. Before that page goes live, it should link to this one.
+- [ ] **Privacy policy online.** Merge [PRIVACY.md](../PRIVACY.md), which takes effect on 1 January 2027. The link in the listing works only once it is on `main`. The website's own policy, still a draft on `website/payments`, says the extensions aren't released and will be explained there. Before that page goes live, it should link to this one.
 - [ ] **A full real run.** Sign in with the real GitHub App and check one real commit for each site.
 - [ ] **Publisher.** Decide whether the listing belongs to a person or the organisation. Use an email address that can be public.
 - [ ] **Trader or not.** Chrome asks every publisher. Selling Pro or Teams points towards trader, and a trader's legal name, address and phone number are shown publicly. This is the publisher's legal decision.

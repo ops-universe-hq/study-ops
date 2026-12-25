@@ -1,6 +1,6 @@
 # study-ops sync: privacy policy
 
-> Draft. Before the first store release, the publisher adds their name, a private contact and the date this takes effect.
+Published by Ankit Parekh. In effect from 1 January 2027.
 
 study-ops sync is a browser extension that saves the coding problems you solve. The project has no server for it: we never receive your solutions, your sign-in or anything about how you use it. There is no analytics, advertising or tracking.
 
@@ -44,4 +44,4 @@ The use of information received from the browser's APIs follows the [Chrome Web 
 
 ## Changes and questions
 
-Changes are made on this page, and its history shows each one. For questions, [open an issue](https://github.com/ops-universe-hq/study-ops/issues). Issues are public, so please don't include private details.
+Changes are made on this page, and its history shows each one. For questions, email Ankit Parekh at [ankit77parekh@gmail.com](mailto:ankit77parekh@gmail.com). You can also [open an issue](https://github.com/ops-universe-hq/study-ops/issues), but issues are public, so please don't include private details.
