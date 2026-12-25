@@ -170,6 +170,11 @@ async fn refresh(site: &str, path: &Path, current: &Stamp, running: &str) -> Res
     Ok(News { problems: Some(problems), app })
 }
 
+/// Development builds can try a copy that is not published yet.
+pub fn local_site() -> Option<String> {
+    if cfg!(debug_assertions) { std::env::var("STUDY_OPS_LIBRARY").ok() } else { None }
+}
+
 fn path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
     let folder = app.path().app_data_dir().map_err(|error| error.to_string())?;
     Ok(folder.join("library.json"))
@@ -183,9 +188,7 @@ pub async fn downloaded_library(app: AppHandle, bundled: Stamp) -> Result<Option
 
 #[tauri::command]
 pub async fn refresh_library(app: AppHandle, current: Stamp) -> Result<News, String> {
-    // Development builds can try a copy that is not published yet.
-    let local = if cfg!(debug_assertions) { std::env::var("STUDY_OPS_LIBRARY").ok() } else { None };
-    refresh(local.as_deref().unwrap_or(SITE), &path(&app)?, &current, &app.package_info().version.to_string()).await
+    refresh(local_site().as_deref().unwrap_or(SITE), &path(&app)?, &current, &app.package_info().version.to_string()).await
 }
 
 #[cfg(test)]

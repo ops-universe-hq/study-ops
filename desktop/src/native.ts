@@ -17,6 +17,13 @@ export const downloadedLibrary = (bundled: Stamp) => invoke<string | null>('down
 export interface News { problems: number | null; app: string | null }
 export const refreshLibrary = (current: Stamp) => invoke<News>('refresh_library', { current });
 
+/** Installs the newest version and restarts the app, so it only returns if that fails. */
+export function installUpdate(onPercent: (percent: number) => void) {
+  const channel = new Channel<number>();
+  channel.onmessage = onPercent;
+  return invoke<void>('install_update', { onProgress: channel });
+}
+
 export const loadSaved = () => invoke<string[]>('saved_problems');
 export const setSaved = (id: string, saved: boolean) => invoke<void>('set_saved', { id, saved });
 

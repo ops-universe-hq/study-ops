@@ -6,6 +6,7 @@ mod library;
 pub mod licence;
 mod navigation;
 mod saved;
+mod update;
 
 use serde::Serialize;
 use tauri::WebviewWindowBuilder;
@@ -34,10 +35,12 @@ fn app_info(app: tauri::AppHandle) -> AppInfo {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             app_info,
             library::downloaded_library,
             library::refresh_library,
+            update::install_update,
             saved::saved_problems,
             saved::set_saved,
             licence::licence,

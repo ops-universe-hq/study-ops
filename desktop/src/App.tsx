@@ -46,7 +46,7 @@ export default function App() {
     if (refreshing) return;
     setRefreshing(true);
     setMessage({ text: 'Checking for new solutions and updates…' });
-    setMessage(await checkForNew());
+    setMessage(await checkForNew(setMessage));
     setRefreshing(false);
   };
   const [savedIds, setSaved] = useSaved(text => setMessage({ text }));

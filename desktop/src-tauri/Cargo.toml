@@ -26,6 +26,7 @@ tokio = { version = "1.55.0", features = ["io-util", "macros", "process", "sync"
 base64 = "0.23.1"
 time = "0.3.55"
 ed25519-dalek = "3.0.0"
+tauri-plugin-updater = { version = "^2", default-features = false, features = ["native-tls", "zip"] }
 
 [profile.release]
 codegen-units = 1

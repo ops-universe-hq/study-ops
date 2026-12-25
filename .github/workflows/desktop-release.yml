@@ -52,8 +52,11 @@ jobs:
         run: |
           mkdir installers
           case "${{ matrix.target }}" in
-            aarch64-apple-darwin) cp "$BUNDLE"/dmg/*.dmg installers/study-ops-mac-apple-silicon.dmg ;;
-            x86_64-apple-darwin) cp "$BUNDLE"/dmg/*.dmg installers/study-ops-mac-intel.dmg ;;
+            *-apple-darwin)
+              name=${{ matrix.target == 'x86_64-apple-darwin' && 'study-ops-mac-intel' || 'study-ops-mac-apple-silicon' }}
+              cp "$BUNDLE"/dmg/*.dmg "installers/$name.dmg"
+              # What an installed app downloads to update itself. Windows uses its installers for that.
+              COPYFILE_DISABLE=1 tar -czf "installers/$name.app.tar.gz" -C "$BUNDLE/macos" study-ops.app ;;
             x86_64-pc-windows-msvc)
               cp "$BUNDLE"/nsis/*.exe installers/study-ops-windows.exe
               cp "$BUNDLE"/msi/*.msi installers/study-ops-windows.msi ;;
@@ -78,6 +81,21 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The only step that sees the key. No package may run its own code before it.
+      - run: npm ci --ignore-scripts
+        working-directory: desktop
+      - name: Sign the updates
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::Add the update signing key as the repository secret DESKTOP_UPDATE_KEY. See desktop/README.md."
+            exit 1
+          fi
+          node desktop/scripts/sign-updates.mjs installers "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
       - run: sha256sum -- * > SHA256SUMS.txt
         working-directory: installers
       - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "study-ops for desktop ${GITHUB_REF_NAME#desktop-v}" --notes-file desktop/RELEASE_NOTES.md installers/*

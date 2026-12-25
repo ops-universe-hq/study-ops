@@ -7,6 +7,8 @@
 
 The Mac builds need macOS 12 or later.
 
+Already have the app? Choose **Check for new solutions and updates** in it. The `.app.tar.gz` and `latest.json` files are only for that.
+
 ## Opening it the first time
 
 These builds are not signed with a paid developer certificate yet, so your computer warns you the first time. Only continue if you downloaded the file from this page. You can compare it with `SHA256SUMS.txt`.

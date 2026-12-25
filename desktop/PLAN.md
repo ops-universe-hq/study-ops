@@ -19,7 +19,7 @@ We use the stable 2.x line. Tauri 3 is still in alpha.
 | **1. Library (built)** | Browse, search, filter, save and read solutions offline. Light, dark and system theme. Outside links open in the default browser |
 | **2. Full library (built)** | Every solution and write-up from `solutions/`, and a button that fetches newer ones without an app update |
 | **3. AI assistant (built, paid)** | Bring your own key and pick a model. The key lives in macOS Keychain or Windows Credential Manager, and calls to the provider go through Rust so the key never reaches the page. It can also use AI tools already on the computer and local models. It shows solutions and **never submits** |
-| 4. Updates | The app says when a new version is out **(built)**. Installing it from inside the app comes later and needs its own signing key |
+| **4. Updates (built)** | The app says when a new version is out, and installs it when asked. Updates are signed |
 
 GitHub sync stays in the browser extensions, because that is where submissions happen.
 
@@ -58,7 +58,7 @@ The first releases are unsigned, by choice, until the project has the certificat
 
 - **macOS:** an Apple Developer Program membership, a Developer ID Application certificate, and notarization. Without them Gatekeeper blocks the app until the user allows it in System Settings.
 - **Windows:** a code-signing certificate or Microsoft's cloud signing service. Without one SmartScreen warns people. A new certificate can still trigger warnings until it builds reputation.
-- **Updates:** a separate Tauri updater key. Losing it means installed apps can no longer update, so back it up.
+- **Updates:** already signed, with a separate key that has nothing to do with Apple or Microsoft. Losing it means installed apps can no longer update, so back it up.
 
 All of these belong in GitHub Actions secrets, never in the repository.
 

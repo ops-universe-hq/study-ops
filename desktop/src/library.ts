@@ -2,7 +2,7 @@ import type { ProblemFile } from '@site/data/types';
 import { useSolution as useBundled } from '@site/lib/solution';
 import type { Message } from './Notice';
 import bundled from './generated/library.json';
-import { downloadedLibrary, refreshLibrary, type Stamp } from './native';
+import { downloadedLibrary, installUpdate, refreshLibrary, type Stamp } from './native';
 
 // The library inside the app, or the newer one the user downloaded.
 interface Library extends Stamp { problems: unknown[]; pages: Record<string, ProblemFile> }
@@ -20,7 +20,21 @@ export function useSolution(id: string | undefined): ReturnType<typeof useBundle
   return downloaded ? { file: id ? downloaded.pages[id] : undefined, failed: false, retry: () => {} } : fromApp;
 }
 
-export async function checkForNew(): Promise<Message> {
+let updating = false;
+async function update(version: string, show: (m: Message) => void) {
+  if (updating) return;
+  updating = true;
+  const progress = (percent: number) => show({ text: percent < 100 ? `Downloading version ${version}: ${percent}%` : `Installing version ${version}. The app will restart.` });
+  progress(0);
+  try {
+    await installUpdate(progress);
+  } catch (e) {
+    show({ text: String(e), acts: [{ label: 'Open the website', run: () => { location.hash = 'downloads'; } }] }); // opens the browser; see website.ts
+  }
+  updating = false;
+}
+
+export async function checkForNew(show: (m: Message) => void): Promise<Message> {
   try {
     const { format, made, hash } = downloaded ?? bundled;
     const { problems, app } = await refreshLibrary({ format, made, hash });
@@ -33,7 +47,7 @@ export async function checkForNew(): Promise<Message> {
       text: news.filter(Boolean).join(' '),
       acts: [
         ...(problems !== null ? [{ label: 'Show solutions', run: () => location.reload() }] : []),
-        ...(app ? [{ label: 'Get the app', run: () => { location.hash = 'downloads'; } }] : []), // opens the browser; see website.ts
+        ...(app ? [{ label: 'Update and restart', run: () => update(app, show) }] : []),
       ],
     };
   } catch (e) {
