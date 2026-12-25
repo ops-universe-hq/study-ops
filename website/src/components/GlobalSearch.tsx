@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useInBrowser } from '../lib/hooks';
 import type { Filters } from '../lib/filters';
 import SearchResults, { useSearchHits } from './SearchResults';
 
@@ -9,7 +10,7 @@ export default function GlobalSearch({ filters, setFilters }: { filters: Filters
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+  const isMac = useInBrowser() && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

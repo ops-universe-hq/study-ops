@@ -57,7 +57,7 @@ In development for macOS and Windows.
 | [CodeChef](https://www.codechef.com/) | – | Coming soon |
 
 > [!NOTE]
-> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://ops-universe-hq.github.io/study-ops/#p-leetcode-longest-substring-without-repeating-characters) has a full walkthrough. Adding one is a great first contribution.
+> The code for every solution is on the site. Written explanations are still thin: 51 problems have a short summary, and [one](https://ops-universe-hq.github.io/study-ops/problems/leetcode/longest-substring-without-repeating-characters/) has a full walkthrough. Adding one is a great first contribution.
 
 ## Features
 
@@ -170,7 +170,7 @@ New problems, solutions in another language, clearer explanations and site fixes
 2. A maintainer reviews it and adds it as Wanted.
 3. Someone adds a solution through a pull request.
 
-The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/#submit) form is a preview and doesn't send anything yet. For now, please use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
+The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/submit/) form is a preview and doesn't send anything yet. For now, please use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
 
 ## Not affiliated
 

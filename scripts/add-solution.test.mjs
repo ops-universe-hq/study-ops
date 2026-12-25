@@ -22,6 +22,7 @@ beforeEach(() => {
   made.push(root);
   cpSync(join(HERE, 'add-solution.mjs'), join(root, 'scripts/add-solution.mjs'));
   cpSync(join(HERE, '../website/scripts/build-data.mjs'), join(root, 'website/scripts/build-data.mjs'));
+  cpSync(join(HERE, '../website/src/data/live.json'), join(root, 'website/src/data/live.json'));
   put('solutions/hackerrank/plus-minus/README.md', '---\ntitle: Plus Minus\nplatform: hackerrank\nurl: https://www.hackerrank.com/challenges/plus-minus/problem\nsolutions:\n  - { file: solution.py, origin: unknown }\n---\n\n## Summary\n\nMine.\n');
   put('solutions/hackerrank/plus-minus/solution.py', 'print("old")\n');
   put('solutions/hackerrank/no-link/README.md', '---\ntitle: "No Link!"\nplatform: hackerrank\n---\n');

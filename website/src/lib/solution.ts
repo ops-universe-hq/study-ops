@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ProblemFile } from '../data/types';
 
 const cache = new Map<string, ProblemFile>();
+// The code that came inside the page's own HTML, so opening a problem directly needs no second request.
+export const seed = (id: string, file: ProblemFile) => { cache.set(id, file); };
 
 // Loads a problem's code when its page opens. `failed` covers being offline or a missing file.
 export function useSolution(id: string | undefined) {

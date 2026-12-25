@@ -161,7 +161,7 @@ You can add a problem without solving it:
 2. **It gets reviewed.** A maintainer checks the details.
 3. **It's added.** With a solution, it's ready to study. Without one, it's listed as **Wanted**.
 
-The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/#submit) form will do this for you by opening a pull request, but it's a preview and **doesn't send anything yet**. Until it does, use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
+The site's [Submit your problem](https://ops-universe-hq.github.io/study-ops/submit/) form will do this for you by opening a pull request, but it's a preview and **doesn't send anything yet**. Until it does, use the [new problem issue form](https://github.com/ops-universe-hq/study-ops/issues/new?template=new-problem.yml).
 
 **A Wanted problem** is a folder with only a `README.md`, marked `wanted: true` at the top. Leave out the approach and complexity.
 
