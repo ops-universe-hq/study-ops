@@ -1,0 +1,18 @@
+/* Window shell only. Colours, type and components come from the website's styles.css. */
+:root { --header-h: 52px; }
+html { scroll-padding-top: 68px; }
+
+.titlebar {
+  position: sticky; top: 0; z-index: 20; height: var(--header-h);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  user-select: none; -webkit-user-select: none; cursor: default;
+}
+.titlebar[data-os='macos'] { padding-left: 88px; } /* room for the close, minimise and zoom buttons */
+.titlebar-home { display: flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.titlebar .mark { width: 24px; height: 24px; }
+
+main.band { padding-top: calc(var(--header-h) + 28px); padding-bottom: 32px; }
+.library h1, main.band h1 { font-size: 32px; }
+.sidebar { top: calc(var(--header-h) + 16px); max-height: calc(100vh - var(--header-h) - 32px); }
+.about { padding-block: 0 24px; color: var(--mute); font-size: 13px; }

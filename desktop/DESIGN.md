@@ -1,0 +1,75 @@
+# Desktop design direction
+
+**Status: proposed.** The current window is a plain wrapper around the website's components, there to prove the app runs. The screens below are not built yet.
+
+## What the research showed
+
+Looked at in December 2026: Dribbble searches for desktop developer tools, coding dashboards, study trackers and command palettes, with four shots studied closely, plus Linear's write-up of its 2026 refresh and Raycast's manual.
+
+| Source | Pattern worth using |
+| --- | --- |
+| [Portroom](https://dribbble.com/shots/27940953-Portroom-Dev-Server-Manager-for-Mac), a dev server manager | Sidebar runs up behind the window buttons, search sits in the title bar with its shortcut, one highlighted tile among quiet ones |
+| [SchemaDock](https://dribbble.com/shots/27461058-SchemaDock-API-Migration-Review), an API review tool | Sidebar, dense list and code pane side by side, so choosing a row never loses your place |
+| [Command Menu](https://dribbble.com/shots/26712295-Command-Menu-Dark-Mode) by Dmitry Sergushkin | Palette over a dimmed app, scope tabs, and a footer that teaches the shortcuts |
+| [Margin](https://dribbble.com/shots/27987901-Margin-AI-Code-Editor-Developer-Tool-UI), an AI code editor | Explanations sit beside the lines they describe |
+| [Linear's 2026 refresh](https://linear.app/now/behind-the-latest-design-refresh) | Navigation is dimmer than content; fewer, softer borders; fewer icons |
+| [Raycast's action panel](https://manual.raycast.com/action-panel) | One key finds every action, each action shows its shortcut, Enter runs the main one |
+
+**Left out on purpose:** glowing gradients behind content, glass panels, oversized statistics and decorative charts. They look good in a still image and get in the way of reading code.
+
+## Direction: a quiet workbench
+
+The solution is the brightest thing on screen. Everything else steps back.
+
+```
+┌───────────────┬──────────────────────┬────────────────────────────────┐
+│ ● ● ●         │  Search or jump  ⌘K  │                                │
+│ Library       │ 49 problems   Filter │ LeetCode #3 · Medium           │
+│ Saved         │                      │ Longest Substring Without…     │
+│ Assistant     │ ▌#3 Longest Substr…  │ [Approach] [Walkthrough]       │
+│               │   Medium      O(n)   │                                │
+│ PLATFORMS     │  #7 Reverse Integer  │ C++  Python  JS  Java    Copy  │
+│ LeetCode   18 │   Medium  O(log n)   │  1  class Solution {           │
+│ Geeks…     17 │  #9 Palindrome Num…  │  2  public:                    │
+│ HackerRank 14 │   Easy    O(log n)   │  3    int lengthOf…            │
+├───────────────┴──────────────────────┴────────────────────────────────┤
+│ ↑↓ Move   ↵ Read   / Search   C Copy code   ? All shortcuts           │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+- **Hierarchy:** where am I (sidebar), what can I pick (list), what am I reading (reader). Below 1,000 px the sidebar collapses; below 800 px the list and reader take turns.
+- **List rows, not cards:** many more problems per screen than the website grid, and easy to walk with arrow keys.
+- **Reader:** approach first, code beside it when there is room.
+
+## Keyboard
+
+| Key (Ctrl replaces ⌘ on Windows) | Action |
+| --- | --- |
+| ⌘K | Palette: problems, filters, themes and actions |
+| ↑ ↓ or J K | Move through the list, with the reader following |
+| Enter, Esc | Move into the reader, back to the list |
+| / | Search the list |
+| 1 to 4 | Switch solution language |
+| C | Copy the code |
+| ⌘B | Show or hide the sidebar |
+| ? | All shortcuts |
+
+Single-letter keys are off while typing. Everything also works with a mouse and a screen reader, with a visible focus ring.
+
+## Colour, type and motion
+
+- **Colour:** the website's tokens for both themes, with no desktop-only colours. The violet to cyan gradient is kept for the logo and one primary action per screen. Violet marks selection, cyan marks focus, and green, amber and red only ever mean difficulty.
+- **Type:** Geist at 13 px for lists and 15 px for reading. Geist Mono for code, numbers and complexity.
+- **Motion:** 120 to 200 ms, only fades and small moves. Moving with the keyboard is instant, with no animation to wait for. The system's reduced-motion setting turns it all off.
+
+## Build order
+
+1. Three-pane layout, keyboard list and reader
+2. Command palette and shortcut sheet
+3. Saved problems, stored on the computer
+4. Assistant screen, after the plan questions in [PLAN.md](PLAN.md) are answered
+
+## Limits to design around
+
+- The library holds 49 sample problems, and only one has a full write-up and code. The reader needs a good "write-up coming" state until the importer exists.
+- The Pricing page puts the progress dashboard, streaks and stats in **Pro**, so they are not in this first design.

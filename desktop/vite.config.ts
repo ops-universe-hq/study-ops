@@ -1,0 +1,22 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: { '@site': path('../website/src') },
+    // Shared website files must use this app's packages, not website/node_modules (a second React would break hooks).
+    dedupe: ['react', 'react-dom', 'highlight.js', 'simple-icons'],
+  },
+  clearScreen: false,
+  server: {
+    port: 1430, // matches devUrl in tauri.conf.json
+    strictPort: true,
+    fs: { allow: [path('.'), path('../website/src')] },
+    watch: { ignored: ['**/src-tauri/**'] },
+  },
+  build: { target: ['safari15', 'chrome105'] }, // WKWebView on macOS 12+, WebView2 on Windows
+});
