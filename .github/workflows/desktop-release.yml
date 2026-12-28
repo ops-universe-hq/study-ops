@@ -15,13 +15,12 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - { name: macOS 26 for Apple silicon, runner: macos-26, target: aarch64-apple-darwin, test: true }
-          - { name: macOS 26 for Intel, runner: macos-26, target: x86_64-apple-darwin }
-          - { name: macOS 14 for Apple silicon, runner: macos-14, target: aarch64-apple-darwin, test: true }
-          - { name: macOS 26 Intel machine, runner: macos-26-intel, target: x86_64-apple-darwin, test: true }
+          # GitHub never had a free Apple silicon machine for this repository, so an Intel one builds both.
+          - { name: macOS Apple silicon, runner: macos-26-intel, target: aarch64-apple-darwin }
+          - { name: macOS Intel, runner: macos-26-intel, target: x86_64-apple-darwin, test: true }
+          - { name: Windows, runner: windows-2025, target: x86_64-pc-windows-msvc, test: true }
     defaults:
       run:
         shell: bash
@@ -47,6 +46,22 @@ jobs:
       - if: matrix.test
         run: npm run build && npm test -- --locked
       - run: npx tauri build --target ${{ matrix.target }} -- --locked
+      # Only where the machine can run what it built, so not for Apple silicon.
+      - name: Check that the app opens and stays open
+        if: matrix.test
+        run: |
+          app=src-tauri/target/${{ matrix.target }}/release/study-ops-desktop
+          if [ "$RUNNER_OS" = macOS ]; then app=src-tauri/target/${{ matrix.target }}/release/bundle/macos/study-ops.app/Contents/MacOS/study-ops-desktop; fi
+          "$app" & pid=$!
+          sleep 20
+          kill -0 $pid
+          kill $pid
+      - name: Check the Mac app's processor and signature
+        if: runner.os == 'macOS'
+        run: |
+          app=src-tauri/target/${{ matrix.target }}/release/bundle/macos/study-ops.app
+          lipo "$app/Contents/MacOS/study-ops-desktop" -verify_arch ${{ matrix.target == 'x86_64-apple-darwin' && 'x86_64' || 'arm64' }}
+          codesign --verify --deep --strict "$app"
       # The same names every time, so the Downloads page can link to them.
       - name: Collect the installers
         env:
@@ -65,7 +80,7 @@ jobs:
           esac
       - uses: actions/upload-artifact@v7
         with:
-          name: study-ops-${{ matrix.target }}-${{ matrix.runner }}
+          name: study-ops-${{ matrix.target }}
           path: desktop/installers/*
           if-no-files-found: error
           retention-days: 5
