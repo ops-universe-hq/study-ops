@@ -16,6 +16,7 @@ const CSS = `
   .saving { --state: var(--link); }
   .leetcode { --brand: light-dark(#c77400, #ffa116); } .hackerrank { --brand: light-dark(#00994a, #00ea64); }
   .gfg { --brand: light-dark(#2f8d46, #45b862); } .codechef { --brand: light-dark(#5b4638, #b99378); }
+  .codeforces { --brand: light-dark(#1f8acb, #3aa5e6); } .hackerearth { --brand: light-dark(#323754, #8b93f8); }
   header { display: flex; align-items: center; gap: 8px; padding: 12px 10px 0 16px; font-weight: 600; color: var(--state); }
   header svg { flex: none; width: 20px; height: 20px; }
   .spin { transform-origin: center; animation: spin .9s linear infinite; }

@@ -1,4 +1,4 @@
-export type PlatformId = 'leetcode' | 'hackerrank' | 'gfg' | 'codeforces' | 'codechef';
+export type PlatformId = 'leetcode' | 'hackerrank' | 'gfg' | 'codeforces' | 'codechef' | 'hackerearth';
 
 /** An accepted submission, in the shape every platform detector produces. */
 export interface Submission {

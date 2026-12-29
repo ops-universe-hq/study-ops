@@ -6,7 +6,7 @@ study-ops sync is a browser extension that saves the coding problems you solve. 
 
 ## What it reads
 
-On LeetCode, HackerRank, GeeksforGeeks and CodeChef, the extension watches for the page asking for the verdict on a solution you submitted. If it was accepted, the extension asks that same site for:
+On LeetCode, HackerRank, GeeksforGeeks, CodeChef and HackerEarth, the extension watches for the page asking for the verdict on a solution you submitted. On Codeforces, it notices that you sent the submit form, and then asks Codeforces' public API for the verdict. If it was accepted, the extension asks that same site for:
 
 - your code and its language
 - the problem's title, link, number, difficulty and topics

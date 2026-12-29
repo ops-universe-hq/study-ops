@@ -139,7 +139,7 @@ async function run(id: PlatformId, origin: string, limit?: number) {
       const later = all.length - have - skipped;
       const notes = [skipped && `${skipped} left out. ${reason}`, later && `Daily limit reached, ${later} left. Refresh to add them now.`];
       await update(id, { state: 'done', note: notes.filter(Boolean).join(' ') || undefined });
-    });
+    }, IMPORTERS[id]!.slower);
   } catch (error) {
     await update(id, stopping.has(id) ? { state: 'stopped', note: undefined } : { state: 'failed', note: error instanceof Error ? error.message : String(error) });
   }

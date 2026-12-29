@@ -78,7 +78,7 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
     gfg: { state: 'done', total: 78, have: 78 }, codechef: { state: 'failed', have: 0, note: 'Sign in to CodeChef, then refresh.' } };
   await popup.evaluate(imports => chrome.storage.local.set({ imports }), imports);
   await popup.getByText('490 of 1,110 (44%)').waitFor();
-  assert.equal(await popup.locator('progress').count(), 5);
+  assert.equal(await popup.locator('progress').count(), 7);
   await popup.waitForTimeout(400); // The bars slide into place.
   await shot(popup, 'popup-running');
   await shot(settings, 'settings-running');

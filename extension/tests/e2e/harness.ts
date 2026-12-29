@@ -52,7 +52,8 @@ export async function launch(hosts: string[], site: Site, hub: FakeGitHub, exten
       else response.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>GitHub</title>');
       return;
     }
-    const body = text ? JSON.parse(text) : undefined;
+    // Codeforces submits an ordinary form, which stays as text.
+    const body = /^[[{]/.test(text) ? JSON.parse(text) : text || undefined;
     if (request.headers.host === 'api.github.com') {
       const { status, json } = hub.handle(request.method!, request.url!, request.headers.authorization ?? null, body);
       response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));

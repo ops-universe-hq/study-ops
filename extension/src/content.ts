@@ -1,7 +1,10 @@
 import { codechef } from './platforms/codechef.ts';
+import { codeforces, follow, followed } from './platforms/codeforces.ts';
 import { gfg } from './platforms/gfg.ts';
+import { hackerearth } from './platforms/hackerearth.ts';
 import { hackerrank } from './platforms/hackerrank.ts';
 import { leetcode } from './platforms/leetcode.ts';
+import { headersFor } from './platforms/read.ts';
 import { toast } from './toast.ts';
 import type { Detector, Message, PageReply, PageRequest, Submission, SyncReply } from './types.ts';
 
@@ -30,6 +33,7 @@ async function sync(detector: Detector, id: string, request: URL) {
   try {
     note('Waiting for the verdict.');
     const verdict = await detector.resolve(id, request);
+    if (detector.id === 'codeforces') followed();
     if (!verdict || typeof verdict === 'string') return note(verdict || 'Not accepted, so not saved.');
     submission = verdict;
     // GitHub can take a few seconds, so say right away that it was noticed.
@@ -62,7 +66,7 @@ async function answer(request: PageRequest): Promise<PageReply> {
   const response = await fetch(request.url, {
     credentials: 'include',
     cache: 'no-store',
-    headers: { accept: 'application/json', ...(request.body && { 'content-type': 'application/json' }), ...(request.body && csrf && { 'x-csrftoken': csrf }) },
+    headers: { accept: 'application/json', ...headersFor(request.url), ...(request.body && { 'content-type': 'application/json' }), ...(request.body && csrf && { 'x-csrftoken': csrf }) },
     ...(request.body && { method: 'POST', body: request.body }),
   });
   return { status: response.status, text: await response.text() };
@@ -80,6 +84,8 @@ function start() {
     case 'www.hackerrank.com': watch(hackerrank()); break;
     case 'www.codechef.com': watch(codechef()); break;
     case 'www.geeksforgeeks.org': watch(gfg()); break;
+    case 'www.hackerearth.com': watch(hackerearth()); break;
+    case 'codeforces.com': follow((id, request) => void sync(codeforces(), id, request)); break;
   }
 }
 

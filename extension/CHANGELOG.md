@@ -2,6 +2,15 @@
 
 What changed in each version of the browser extension. A release on GitHub and the website show its version's part, so every release needs one: an opening sentence, then a list.
 
+## 0.1.7
+
+Adds Codeforces and HackerEarth.
+
+- **Saves accepted Codeforces solutions**, after a contest or in a virtual one. Gyms and groups are left out.
+- **Saves accepted HackerEarth practice solutions.** Partial scores and challenges are left out.
+- **Brings in past solutions from both**, as on the other sites.
+- **Asks for access to the two new sites.** Your browser may turn the extension off until you accept that.
+
 ## 0.1.6
 
 Safer and faster saving to GitHub.

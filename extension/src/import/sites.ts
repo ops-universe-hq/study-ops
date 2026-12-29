@@ -1,5 +1,7 @@
 import { read, type Details as ChefDetails, type Get } from '../platforms/codechef.ts';
+import { codeOf, isPractice, isPublic, read as readForces, signedInAs, statusUrl, type Entry, type Status } from '../platforms/codeforces.ts';
 import { isAccepted as isAcceptedGfg, toSubmission as fromGfg, type Detail, type Listed, type Problem } from '../platforms/gfg.ts';
+import { read as readEarth, rowsOf, type Row } from '../platforms/hackerearth.ts';
 import { isAccepted, toSubmission as fromHackerRank, type Challenge, type Result } from '../platforms/hackerrank.ts';
 import { ACCEPTED, QUERY, toSubmission as fromLeetCode, type Details } from '../platforms/leetcode.ts';
 import { load, save } from '../storage.ts';
@@ -12,10 +14,14 @@ export interface Past {
   problem: string;
   /** The newest accepted submission, on sites whose list has it. */
   id?: string;
+  /** What else the list says about it, for the site's own `read`. */
+  entry?: unknown;
 }
 export interface Found { submission: Submission; at: number }
 
 export interface Importer {
+  /** How many times longer to wait between requests, for sites that allow fewer. */
+  slower?: number;
   /** Whose account the site is signed in to, or nothing if it doesn't say. */
   account(site: Site): Promise<string | null | undefined>;
   /** Every solved problem, newest first where the site allows it. `limit` is how many extra requests a daily run may make for names. */
@@ -198,4 +204,68 @@ const codechef: Importer = {
   },
 };
 
-export const IMPORTERS: Partial<Record<PlatformId, Importer>> = { leetcode, hackerrank, gfg, codechef };
+/** A light page. Every page shows who is signed in, and the API can't tell. */
+const forcesUser = async (site: Site) => signedInAs(await site.text('https://codeforces.com/help', page => page.includes('/logout"') || page.includes('/enter')));
+
+const codeforces: Importer = {
+  slower: 4, // Its API allows one request every two seconds.
+  problem: s => s.slug.split('-')[0]!,
+
+  account: forcesUser,
+
+  async list(site) {
+    const user = await forcesUser(site);
+    const reply = user && await site.json<Status>(statusUrl(decodeURIComponent(user)));
+    if (!reply) throw signIn('Codeforces');
+    if (!reply.result) throw new Error(`Codeforces said: ${reply.comment}`);
+    const newest = new Map<string, Entry>();
+    // Newest first, so the first one of each problem stays.
+    for (const entry of reply.result) if (entry.verdict === 'OK' && isPublic(entry) && !newest.has(codeOf(entry))) newest.set(codeOf(entry), entry);
+    return [...newest].map(([problem, entry]) => ({ problem, id: String(entry.id), entry }));
+  },
+
+  async read(site, past) {
+    const entry = past.entry as Entry;
+    const at = entry.creationTimeSeconds * 1000;
+    // The longest contests here run for about two weeks.
+    if (!isPractice(entry) && Date.now() - at < 14 * 24 * HOUR) return null;
+    return { submission: await readForces(site, entry), at };
+  },
+};
+
+const EARTH = 'https://www.hackerearth.com';
+
+/** The site's own header asks for this. It links to the user's profile, such as /@octo. */
+async function earthUser(site: Site): Promise<string | null> {
+  const header = await site.json<{ is_logged_in?: boolean }>(`${EARTH}/community-header/api/header/`);
+  if (!header?.is_logged_in) return null;
+  const name = /"(?:https:\/\/www\.hackerearth\.com)?\/@([\w.-]+)\/?"/.exec(JSON.stringify(header))?.[1];
+  if (!name) throw new Halt('HackerEarth did not say which account is signed in.');
+  return name;
+}
+
+const hackerearth: Importer = {
+  slower: 2,
+  problem: s => s.slug,
+
+  account: earthUser,
+
+  async list(site) {
+    const user = await earthUser(site);
+    if (!user) throw signIn('HackerEarth');
+    const newest = new Map<string, Row>();
+    for (let page = 1; ; page++) {
+      const { data = '' } = (await site.json<{ data?: string }>(`${EARTH}/AJAX/feed/newsfeed/submission/user/${encodeURIComponent(user)}/?result=AC&page=${page}`)) ?? {};
+      for (const row of rowsOf(data)) if (row.accepted && !newest.has(row.slug.toLowerCase())) newest.set(row.slug.toLowerCase(), row);
+      if (!data.includes(`data-gotopage="${page + 1}"`)) break;
+    }
+    return [...newest].map(([problem, entry]) => ({ problem, id: entry.id, entry }));
+  },
+
+  async read(site, past) {
+    const row = past.entry as Row;
+    return { submission: await readEarth(site, row.id, row, row.language), at: row.at };
+  },
+};
+
+export const IMPORTERS: Partial<Record<PlatformId, Importer>> = { leetcode, hackerrank, gfg, codechef, codeforces, hackerearth };
