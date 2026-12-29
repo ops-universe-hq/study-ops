@@ -109,7 +109,7 @@ export function pastSolutions(box: HTMLElement) {
       const busy = isBusy(s.id);
       s.amount.textContent = amount(one?.have ?? 0, one?.total);
       setBar(s.bar, one?.have ?? 0, one?.total, busy);
-      s.note.textContent = describe(one);
+      s.note.textContent = (one?.account && one.state !== 'failed' ? `Account: ${one.account}. ` : '') + describe(one);
       s.button.textContent = busy ? 'Stop' : 'Refresh';
       s.button.setAttribute('aria-label', `${busy ? 'Stop' : 'Refresh'} ${s.name}`);
     }

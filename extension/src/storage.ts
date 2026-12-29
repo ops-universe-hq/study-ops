@@ -32,6 +32,10 @@ export interface Import {
   from?: { at: number; have: number };
   /** What went wrong, or what was left out. */
   note?: string;
+  /** The account on the site it reads from. */
+  account?: string;
+  /** A different account that turned up, until the user refreshes again to use it. */
+  other?: string;
   /** How many were skipped because the GitHub repository has them. */
   there?: number;
   /** How many more problems a daily run may read. A run the user starts has no limit. */

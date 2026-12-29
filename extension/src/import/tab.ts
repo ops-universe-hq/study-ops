@@ -3,10 +3,14 @@ import type { PageReply, PageRequest, PlatformId } from '../types.ts';
 
 /** Something the user has to act on, such as signing in. */
 export class Halt extends Error {}
+/** People often have several browser profiles, and the extension only sees the sign-ins of its own. */
+export const signIn = (name: string) => new Halt(`Sign in to ${name} in this browser profile, then refresh.`);
 
 export interface Site {
   /** Reads JSON, or null for an address the site says is missing. */
   json<T>(url: string, body?: unknown): Promise<T | null>;
+  /** The same for something the import can do without: one try, and null if anything is wrong. */
+  maybe<T>(url: string, body?: unknown): Promise<T | null>;
 }
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -19,7 +23,11 @@ async function rest(ms: number, stopped: () => boolean) {
   }
 }
 
-const giveUp = <T>(work: Promise<T>, ms: number) => Promise.race([work, wait(ms).then(() => { throw new Error('No answer'); })]);
+function giveUp<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('No answer')), ms); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
 const ask = (tab: number, request: PageRequest, ms: number) => giveUp(chrome.tabs.sendMessage(tab, request) as Promise<PageReply>, ms);
 
 /** Waits until the content script in a tab answers, adding it to a page that was open before the extension was. */
@@ -78,12 +86,21 @@ export async function withSite<T>(id: PlatformId, pause: number, stopped: () => 
   }
 
   const site: Site = {
+    async maybe(url, body) {
+      await rest(pause, stopped);
+      const { status, text } = await send({ type: 'fetch', url, ...(body !== undefined && { body: JSON.stringify(body) }) });
+      try {
+        return status === 200 ? JSON.parse(text) : null;
+      } catch {
+        return null;
+      }
+    },
     async json(url, body) {
       for (let attempt = 0; attempt < 6; attempt++) {
         await rest(attempt ? pause * 10 * 2 ** attempt : pause, stopped);
         const { status, text } = await send({ type: 'fetch', url, ...(body !== undefined && { body: JSON.stringify(body) }) });
         if (status === 404) return null;
-        if (status === 401 || (status === 403 && id !== 'leetcode')) throw new Halt(`Sign in to ${name}, then refresh.`);
+        if (status === 401 || (status === 403 && id !== 'leetcode')) throw signIn(name);
         // LeetCode also answers 403 when asked too often.
         if (status === 0 || status === 403 || status === 429 || status >= 500) continue;
         if (status >= 400) throw new Error(`${name} returned ${status}`);

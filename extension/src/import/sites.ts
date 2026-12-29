@@ -4,7 +4,7 @@ import { isAccepted, toSubmission as fromHackerRank, type Challenge, type Result
 import { ACCEPTED, QUERY, toSubmission as fromLeetCode, type Details } from '../platforms/leetcode.ts';
 import { load, save } from '../storage.ts';
 import type { PlatformId, Submission } from '../types.ts';
-import { Halt, type Site } from './tab.ts';
+import { Halt, signIn, type Site } from './tab.ts';
 
 /** A problem the user has solved, before its code is read. */
 export interface Past {
@@ -16,6 +16,8 @@ export interface Past {
 export interface Found { submission: Submission; at: number }
 
 export interface Importer {
+  /** Whose account the site is signed in to, or nothing if it doesn't say. */
+  account(site: Site): Promise<string | null | undefined>;
   /** Every solved problem, newest first where the site allows it. `limit` is how many extra requests a daily run may make for names. */
   list(site: Site, limit?: number): Promise<Past[]>;
   /** The newest accepted solution. Null if there is none to save, such as one that may belong to a running contest. */
@@ -25,7 +27,6 @@ export interface Importer {
 }
 
 const HOUR = 3_600_000;
-const signIn = (name: string) => new Halt(`Sign in to ${name}, then refresh.`);
 
 async function graphql<T>(site: Site, query: string, variables: object): Promise<T | undefined> {
   return (await site.json<{ data?: T }>('https://leetcode.com/graphql/', { query, variables }))?.data;
@@ -33,6 +34,8 @@ async function graphql<T>(site: Site, query: string, variables: object): Promise
 
 const leetcode: Importer = {
   problem: s => s.slug,
+
+  account: async site => (await site.maybe<{ data?: { userStatus?: { username?: string } } }>('https://leetcode.com/graphql/', { query: 'query studyOpsUser { userStatus { username } }' }))?.data?.userStatus?.username,
 
   async list(site) {
     const found = new Set<string>();
@@ -67,6 +70,8 @@ interface RankRow { id: number; status?: string; challenge?: { slug?: string } }
 const hackerrank: Importer = {
   problem: s => s.slug,
 
+  account: async site => (await site.maybe<{ model?: { username?: string } | null }>(`${RANK}/hackers/me`))?.model?.username,
+
   // "master" is the practice area, so contest answers never show up here.
   async list(site) {
     const newest = new Map<string, number>();
@@ -100,17 +105,23 @@ const GFG = 'https://practiceapi.geeksforgeeks.org/api/latest/problems';
 const gfg: Importer = {
   problem: s => s.slug,
 
+  // The address its own pages ask for the name in the corner.
+  account: async site => (await site.maybe<{ payload?: { handle?: string } }>('https://utilapi.geeksforgeeks.org/api/user/profile/', { domain: 'practice' }))?.payload?.handle,
+
+  // GeeksforGeeks' delivery network repeats its last answer to these for up to a day, even a signed-out one after signing in.
+  // Something new at the end of the address gets a current answer.
   async list(site, limit = Infinity) {
+    const now = `&_=${Date.now()}`;
     const slugs = new Map<number, string>();
     for (let page: number | null = 1; page; ) {
       const list: { next: number | null; is_logged_in?: boolean; results: { id: number; slug: string; solved_status?: number }[] } | null =
-        await site.json(`${GFG}/?pageMode=explore&status=solved&page=${page}`);
+        await site.json(`${GFG}/?pageMode=explore&status=solved&page=${page}${now}`);
       if (!list?.is_logged_in) throw signIn('GeeksforGeeks');
       for (const p of list.results) if (Number(p.solved_status) === 1) slugs.set(p.id, p.slug);
       page = list.next;
     }
     // That list leaves out some older problems. This one has every ID, but no names.
-    const all = (await site.json<{ solved_problem_ids?: (number | string)[] | null }>(`${GFG}/user/solved/?pageMode=explore`))?.solved_problem_ids ?? [];
+    const all = (await site.json<{ solved_problem_ids?: (number | string)[] | null }>(`${GFG}/user/solved/?pageMode=explore${now}`))?.solved_problem_ids ?? [];
     const names = await load('gfgNames');
     try {
       for (const id of all.map(Number)) {
@@ -148,11 +159,17 @@ export function chefRows(html: string): { problem: string; id?: string; accepted
   });
 }
 
+/** The page about a problem anyone can open also says who is asking. */
+const CHEF_USER = `${CHEF}/api/contests/PRACTICE/problems/TEST`;
+type ChefUser = { user?: { username?: string | null } };
+
 const codechef: Importer = {
   problem: s => s.slug.split('-')[0]!,
 
+  account: async site => (await site.maybe<ChefUser>(CHEF_USER))?.user?.username,
+
   async list(site) {
-    const user = (await site.json<{ user?: { username?: string | null } }>(`${CHEF}/api/contests/PRACTICE/problems/TEST`))?.user?.username;
+    const user = (await site.json<ChefUser>(CHEF_USER))?.user?.username;
     if (!user) throw signIn('CodeChef');
     const newest = new Map<string, string>();
     for (let page = 0, pages = 1; page < pages; page++) {

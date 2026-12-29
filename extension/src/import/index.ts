@@ -83,7 +83,15 @@ async function run(id: PlatformId, origin: string, limit?: number) {
     await update(id, { state: 'running', total: undefined, have: 0, from: undefined, note: undefined, there: undefined, limit });
     if (!(await chrome.permissions.contains({ origins: [origin] }))) throw new Halt('The browser is blocking this site. Allow access in Settings.');
     await withSite(id, IMPORT_PAUSE, () => stopping.has(id), async site => {
-      const { list, read, problem } = IMPORTERS[id]!;
+      const { account, list, read, problem } = IMPORTERS[id]!;
+      const name = await account(site);
+      const { account: before, other } = imports[id]!;
+      // Someone else's solutions could end up in the user's repository, so they decide. A daily run never does.
+      if (name && before && name !== before && (name !== other || limit !== undefined)) {
+        await update(id, { other: name });
+        throw new Halt(`You're signed in as ${name}, but it was ${before} last time. To use ${name}, refresh again.`);
+      }
+      if (name) await update(id, { account: name, other: undefined });
       const all = await list(site, limit);
       const mine = (await load('solved')).filter(s => s.submission.platform === id).map(s => s.submission);
       const problems = new Set(mine.map(problem));

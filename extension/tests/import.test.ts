@@ -19,13 +19,16 @@ const DAY = 86_400_000;
 
 /** A site that answers from a list of address endings, and with null for anything else. */
 const site = (replies: Record<string, unknown>): Site => ({
-  json: async (url: string) => (Object.entries(replies).find(([end]) => url.endsWith(end))?.[1] ?? null) as any,
+  json: async (url: string) => find(replies, url),
+  maybe: async (url: string) => find(replies, url),
 });
+/** Without the part that changes each time. */
+const find = (replies: Record<string, unknown>, url: string) => (Object.entries(replies).find(([end]) => url.replace(/&_=\d+$/, '').endsWith(end))?.[1] ?? null) as any;
 
 test('LeetCode: lists every page of solved problems, and leaves out one from the last two hours', async () => {
   const slugs = Array.from({ length: 70 }, (_, i) => `p-${i}`);
   let timestamp = String((Date.now() - DAY) / 1000);
-  const leetcode: Site = { json: async (_, body: any) => {
+  const leetcode: Site = { maybe: async () => null, json: async (_, body: any) => {
     const v = body.variables;
     if (v.filters) return { data: { userProgressQuestionList: { totalNum: 70, questions: slugs.slice(v.filters.skip, v.filters.skip + 50).map(titleSlug => ({ titleSlug })) } } } as any;
     if (v.slug) return { data: { questionSubmissionList: { submissions: [{ id: '9', timestamp }] } } };
@@ -35,7 +38,7 @@ test('LeetCode: lists every page of solved problems, and leaves out one from the
   assert.equal((await IMPORTERS.leetcode!.read(leetcode, { problem: 'p-1' }))!.submission.id, '9');
   timestamp = String(Date.now() / 1000);
   assert.equal(await IMPORTERS.leetcode!.read(leetcode, { problem: 'p-1' }), null);
-  await assert.rejects(IMPORTERS.leetcode!.list({ json: async () => ({ data: { userProgressQuestionList: null } }) as any }), /Sign in to LeetCode/);
+  await assert.rejects(IMPORTERS.leetcode!.list({ maybe: async () => null, json: async () => ({ data: { userProgressQuestionList: null } }) as any }), /Sign in to LeetCode/);
 });
 
 test('HackerRank: keeps the newest accepted submission of each problem', async () => {
@@ -161,14 +164,15 @@ test('finds what a repository already has, whichever way its folders are laid ou
 });
 
 /** LeetCode as the extension sees it through a tab. Says which problems were read. */
-function leetcodeTab(slugs: string[]) {
+function leetcodeTab(slugs: string[], who = { username: 'octo' }) {
   const read: string[] = [];
   Object.assign((globalThis as any).chrome, {
     permissions: { contains: async () => true },
     runtime: { getPlatformInfo: async () => ({}) },
     tabs: { query: async () => [{ id: 1 }], sendMessage: async (_: number, { type, body }: any) => {
       if (type === 'ping') return true;
-      const v = JSON.parse(body).variables;
+      const { query, variables: v } = JSON.parse(body);
+      if (query.includes('studyOpsUser')) return { status: 200, text: JSON.stringify({ data: { userStatus: who } }) };
       const n = slugs.indexOf(v.slug) + 1;
       if (v.slug) read.push(v.slug);
       const data = v.filters ? { userProgressQuestionList: { totalNum: slugs.length, questions: slugs.slice(v.filters.skip, v.filters.skip + 50).map(titleSlug => ({ titleSlug })) } }
@@ -225,4 +229,30 @@ test('the daily import is off by default, runs once a day, and stops at its limi
   assert.equal(read.length, 50);
   await importPast(['leetcode']); // Refresh has no limit.
   assert.equal(read.length, 69);
+});
+
+test('GeeksforGeeks is asked for a current list every time, not a stored one', async () => {
+  useFakeStorage();
+  const asked: string[] = [];
+  const json = async (url: string) => { asked.push(url); return (url.includes('status=solved') ? { is_logged_in: true, next: null, results: [] } : null) as any; };
+  await IMPORTERS.gfg!.list({ json, maybe: json });
+  assert.equal(asked.length, 2);
+  for (const url of asked) assert.match(url, /&_=\d{13}$/);
+});
+
+test('another account on a site is only used once the user agrees', async () => {
+  const data = useFakeStorage() as any;
+  const who = { username: 'octo' };
+  const read = leetcodeTab(problems(2), who);
+  await importPast(['leetcode']);
+  assert.equal(data.imports.leetcode.account, 'octo');
+  data.solved = [];
+  who.username = 'someone';
+  await importPast(['leetcode'], { leetcode: 50 }); // As a daily run does.
+  await importPast(['leetcode'], { leetcode: 50 });
+  assert.equal(read.length, 2);
+  assert.match(data.imports.leetcode.note, /signed in as someone, but it was octo last time/);
+  await importPast(['leetcode']);
+  assert.equal(read.length, 4);
+  assert.equal(data.imports.leetcode.account, 'someone');
 });
