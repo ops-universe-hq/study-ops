@@ -3,7 +3,9 @@ name: Import new solutions
 # Once a day, adds the solutions the browser extension saved to the private repository that aren't in the library yet.
 # The push to main makes Cloudflare build the website, which counts the problems again.
 #
-# Needs the secret SOLUTIONS_READ_TOKEN: a fine-grained token for only study-ops-test-repo, with Contents set to read-only.
+# Needs two secrets:
+# - SOLUTIONS_READ_TOKEN: a fine-grained token for only study-ops-test-repo, with Contents set to read-only.
+# - MAIN_DEPLOY_KEY: the private half of a deploy key with write access. The rules for main let deploy keys skip the pull request.
 on:
   schedule:
     - cron: '30 21 * * *' # 3:00 in India
@@ -15,8 +17,7 @@ on:
         default: false
 
 permissions:
-  actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: import-solutions
@@ -25,16 +26,19 @@ jobs:
   import:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.dry_run && github.ref || 'main' }}
-      - name: Check that the token is there
+          ssh-key: ${{ !inputs.dry_run && secrets.MAIN_DEPLOY_KEY || '' }}
+      - name: Check that the secrets are there
         env:
           TOKEN: ${{ secrets.SOLUTIONS_READ_TOKEN }}
-        run: test -n "$TOKEN" || { echo "::error::Add the repository secret SOLUTIONS_READ_TOKEN first."; exit 1; }
+          KEY: ${{ secrets.MAIN_DEPLOY_KEY }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::Add the repository secret SOLUTIONS_READ_TOKEN first."; exit 1; }
+          test -n "$DRY_RUN$KEY" || { echo "::error::Add the repository secret MAIN_DEPLOY_KEY first."; exit 1; }
       - uses: actions/checkout@v7
         with:
           repository: ops-universe-hq/study-ops-test-repo
@@ -57,6 +61,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add newly solved problems"
           git pull --rebase origin main
+          # A push with a deploy key also starts pages.yml, where the desktop app reads the library from.
           git push origin main
-          # A push made with this token starts no other workflow, and the desktop app reads the library from there.
-          gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

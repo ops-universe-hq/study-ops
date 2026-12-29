@@ -8,8 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: downloads-page
@@ -24,6 +23,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          # The rules for main let deploy keys skip the pull request.
+          ssh-key: ${{ secrets.MAIN_DEPLOY_KEY }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -34,6 +35,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Link the newest releases from the Downloads page"
+          # A push with a deploy key also starts pages.yml, where the desktop app reads its updates from.
           git push origin main
-      # A push made with this token starts no other workflow, and the desktop app reads its updates from there.
-      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
