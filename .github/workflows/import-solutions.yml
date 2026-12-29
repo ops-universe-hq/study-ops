@@ -1,0 +1,62 @@
+name: Import new solutions
+
+# Once a day, adds the solutions the browser extension saved to the private repository that aren't in the library yet.
+# The push to main makes Cloudflare build the website, which counts the problems again.
+#
+# Needs the secret SOLUTIONS_READ_TOKEN: a fine-grained token for only study-ops-test-repo, with Contents set to read-only.
+on:
+  schedule:
+    - cron: '30 21 * * *' # 3:00 in India
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only show what would be added
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: import-solutions
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.dry_run && github.ref || 'main' }}
+      - name: Check that the token is there
+        env:
+          TOKEN: ${{ secrets.SOLUTIONS_READ_TOKEN }}
+        run: test -n "$TOKEN" || { echo "::error::Add the repository secret SOLUTIONS_READ_TOKEN first."; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          repository: ops-universe-hq/study-ops-test-repo
+          token: ${{ secrets.SOLUTIONS_READ_TOKEN }}
+          path: incoming
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Out of the way, so nothing from it can be committed by accident.
+      - run: mv incoming "$RUNNER_TEMP/incoming"
+      - run: node scripts/import-repo.mjs "$RUNNER_TEMP/incoming" $DRY_RUN
+      - run: node website/scripts/build-data.mjs
+      - name: Commit the new solutions to main
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git add solutions README.md
+          if git diff --cached --quiet; then echo "Nothing new today."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add newly solved problems"
+          git pull --rebase origin main
+          git push origin main
+          # A push made with this token starts no other workflow, and the desktop app reads the library from there.
+          gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
