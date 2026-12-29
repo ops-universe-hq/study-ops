@@ -1,4 +1,4 @@
-const WHOLE = ['https://leetcode.com/*', 'https://www.hackerrank.com/*', 'https://www.codechef.com/*'];
+const WHOLE = ['https://leetcode.com/*', 'https://www.hackerrank.com/*', 'https://www.codechef.com/*', 'https://codeforces.com/*', 'https://www.hackerearth.com/*'];
 const SITES = [...WHOLE, 'https://www.geeksforgeeks.org/*'];
 // Most of geeksforgeeks.org is articles, so the script only runs where problems are.
 export const PAGES = [...WHOLE, 'https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'];
@@ -12,7 +12,7 @@ export function manifest(browser, { version, clientId }) {
     manifest_version: 3,
     name: 'study-ops sync',
     version,
-    description: 'Saves your accepted LeetCode, HackerRank, GeeksforGeeks and CodeChef solutions, with an optional copy in your GitHub repository.',
+    description: 'Saves your accepted solutions from LeetCode, GeeksforGeeks, Codeforces and other sites, with an optional copy in your GitHub.',
     icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
     action: { default_popup: 'popup.html', default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
     options_ui: { page: 'options.html', open_in_tab: true },

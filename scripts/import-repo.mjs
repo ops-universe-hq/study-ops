@@ -11,12 +11,14 @@ import { findSecret } from '../extension/src/secrets.ts';
 import { add, FILE, library } from './add-solution.mjs';
 import { TOPIC } from './topics.mjs';
 
-const SITES = { leetcode: 'LeetCode', geeksforgeeks: 'GeeksforGeeks', hackerrank: 'HackerRank', codechef: 'CodeChef' };
+const SITES = { leetcode: 'LeetCode', geeksforgeeks: 'GeeksforGeeks', hackerrank: 'HackerRank', codechef: 'CodeChef', codeforces: 'Codeforces', hackerearth: 'HackerEarth' };
+// Desktop app 0.1.0 refuses a library with a HackerEarth problem in it. Empty this once a newer desktop app is released.
+export const HELD = new Map([['hackerearth', 'waits for a desktop app that can show HackerEarth problems']]);
 const LEVEL = { school: 'Easy', basic: 'Easy', easy: 'Easy', medium: 'Medium', hard: 'Hard', advanced: 'Hard', expert: 'Hard' };
 const plain = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\\([[\]*_])/g, '$1').trim();
 
 /** Every solution in the repository, by site, and what was left out and why. */
-export function read(root) {
+export function read(root, held = HELD) {
   const rows = Object.fromEntries(Object.keys(SITES).map(id => [id, []]));
   const skipped = [];
   const pages = readdirSync(root, { recursive: true, withFileTypes: true }).filter(e => e.isFile() && e.name === 'README.md' && e.parentPath !== root).map(e => e.parentPath).sort();
@@ -25,6 +27,7 @@ export function read(root) {
     const [, heading, link] = text.match(/^#+ \[(.+?)\]\((https:\/\/[^)\s]+)\)/m) ?? [];
     const site = link && new URL(link).hostname.match(/^(?:www\.|practice\.)?(\w+)\.(?:com|org)$/)?.[1];
     if (!rows[site]) { skipped.push([relative(root, folder), 'its page has no link to a site the library covers']); continue; }
+    if (held.has(site)) { skipped.push([relative(root, folder), held.get(site)]); continue; }
     const list = name => text.match(new RegExp(`^\\*\\*${name}:\\*\\* *(.+)$`, 'm'))?.[1].split(',').map(t => TOPIC[t.trim().toLowerCase()]).filter(Boolean) ?? [];
     const number = site === 'leetcode' ? Number(heading.match(/^(\d+)\. /)?.[1]) || null : null;
     for (const file of readdirSync(folder, { withFileTypes: true }).filter(f => f.isFile() && f.name !== 'README.md').map(f => f.name).sort()) {
@@ -53,7 +56,9 @@ export function onlyNew(site, rows) {
 export function count(readme, totals) {
   const number = n => n.toLocaleString('en-US');
   let text = readme.replace(/(the library now holds )[\d,]+( problems)/, `$1${number(Object.values(totals).reduce((a, b) => a + b, 0))}$2`);
-  for (const [id, name] of Object.entries(SITES)) text = text.replace(new RegExp(`^(\\| \\[${name}\\]\\([^)]+\\) \\| )[\\d,]+( \\|)`, 'm'), `$1${number(totals[id])}$2`);
+  for (const [id, name] of Object.entries(SITES)) {
+    if (totals[id]) text = text.replace(new RegExp(`^(\\| \\[${name}\\]\\([^)]+\\) \\| )(?:[\\d,]+|–)( \\| )(?:Coming soon|On the site)`, 'm'), `$1${number(totals[id])}$2On the site`);
+  }
   return text;
 }
 

@@ -99,6 +99,14 @@ test('CodeChef problems are named by code and title', () => {
   for (const slug of ['../X', 'X/y', 'X-', '']) assert.throws(() => at(slug));
 });
 
+test('Codeforces and HackerEarth problems sit directly in their site folder', () => {
+  const at = (platform: 'codeforces' | 'hackerearth', slug: string) => problemFolder(submission({ platform, number: null, slug }));
+  assert.equal(at('codeforces', '2242A-bigrams'), '2242A-bigrams');
+  assert.equal(at('codeforces', '1234F2'), '1234F2');
+  assert.equal(at('hackerearth', 'jumpingjack-488ce744'), 'jumpingjack-488ce744');
+  for (const slug of ['A-x', '4A/x', '../4A', '']) assert.throws(() => at('codeforces', slug));
+});
+
 test('each site gets its own folder, except in an archive kept for that site alone', () => {
   const at = (over: Partial<Submission>, folders: string[], repo: string, shared = false) => {
     const s = submission(over);

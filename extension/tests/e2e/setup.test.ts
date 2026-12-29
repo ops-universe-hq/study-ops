@@ -21,8 +21,8 @@ test('setup opens after installing, needs no account, and can sign in with GitHu
   await settings.getByText('Where do you want to save your solutions?').waitFor();
   assert.equal(await settings.getByLabel('Only in this browser').isChecked(), true);
   await shot(settings, 'wizard-1');
-  assert.deepEqual(await settings.locator('#platforms li').allTextContents(), ['LeetCode', 'HackerRank', 'GeeksforGeeks', 'CodeChef']);
-  assert.equal(await settings.locator('#platforms path:not([d=""])').count(), 4);
+  assert.deepEqual(await settings.locator('#platforms li').allTextContents(), ['LeetCode', 'HackerRank', 'GeeksforGeeks', 'CodeChef', 'Codeforces', 'HackerEarth']);
+  assert.equal(await settings.locator('#platforms path:not([d=""])').count(), 6);
   const [first, second] = await Promise.all([0, 1].map(async i => (await settings.locator('.option').nth(i).boundingBox())!));
   assert.ok(first!.y === second!.y && first!.x < second!.x, 'the two choices sit side by side');
   await settings.getByLabel('In this browser and on GitHub').check();
@@ -86,7 +86,7 @@ test('creates a repository for one site and picks it for another', async () => {
   assert.equal(await route('codechef').getByRole('link', { name: 'octo/codechef-ops' }).getAttribute('href'), 'https://github.com/octo/codechef-ops');
   await route('leetcode').getByText('Only this browser').waitFor();
   await shot(settings, 'wizard-3');
-  assert.equal(await settings.locator('#sites a svg path:not([d=""])').count(), 4);
+  assert.equal(await settings.locator('#sites a svg path:not([d=""])').count(), 6);
   assert.equal(await settings.getByRole('link', { name: 'LeetCode', exact: true }).getAttribute('href'), 'https://leetcode.com/problemset/');
 });
 

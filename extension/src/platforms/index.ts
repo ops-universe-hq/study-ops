@@ -22,6 +22,10 @@ export const PLATFORMS: Platform[] = [
     pages: ['https://www.geeksforgeeks.org/problems/*', 'https://www.geeksforgeeks.org/explore*'] },
   { id: 'codechef', name: 'CodeChef', origin: 'https://www.codechef.com/*', example: 'CodeChef/FLOW001-add-two-numbers',
     repo: 'codechef-ops', looksLike: /code-?chef/i, start: 'https://www.codechef.com/practice', pages: ['https://www.codechef.com/*'] },
+  { id: 'codeforces', name: 'Codeforces', origin: 'https://codeforces.com/*', example: 'Codeforces/4A-watermelon',
+    repo: 'codeforces-ops', looksLike: /code-?forces/i, start: 'https://codeforces.com/problemset', pages: ['https://codeforces.com/*'] },
+  { id: 'hackerearth', name: 'HackerEarth', origin: 'https://www.hackerearth.com/*', example: 'HackerEarth/toggle-string',
+    repo: 'hackerearth-ops', looksLike: /hacker-?earth/i, start: 'https://www.hackerearth.com/practice/', pages: ['https://www.hackerearth.com/*'] },
 ];
 
 /** How many different problems are solved on each site, leaving out sites with none. */

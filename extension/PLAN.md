@@ -1,6 +1,6 @@
 # Browser sync extension: plan
 
-A Chrome and Firefox extension that saves each accepted submission in the browser and, if the user wants, commits it to their own GitHub repository, one folder per problem. Launch platforms: LeetCode, HackerRank, GeeksforGeeks, Codeforces and CodeChef. LeetCode comes first.
+A Chrome and Firefox extension that saves each accepted submission in the browser and, if the user wants, commits it to their own GitHub repository, one folder per problem. Launch platforms: LeetCode, HackerRank, GeeksforGeeks, CodeChef, Codeforces and HackerEarth.
 
 ## Architecture
 
@@ -53,7 +53,8 @@ Each detector implements two functions: `match(request, page)` spots the verdict
 | HackerRank | A submit, then REST polling of the challenge's `submissions/<id>` until `score_processed` is 3 | Built |
 | GeeksforGeeks | A submit, then a new accepted entry in the problem's `submissions/user/` list, since no address holds the ID | Built |
 | CodeChef | `/api/ide/submit?solution_id=<id>`, then `submission-details` and `submission-code` | Built |
-| Codeforces | The public `user.status` API after a submit; source has to come from the submission page | To confirm, the least direct of the five |
+| Codeforces | The submit form, then the newest row of the user's own list, the public `user.status` API for the verdict, and the submission page for the code | Built, to try on a real account |
+| HackerEarth | `/AJAX/tracelog/submission/<id>/state/120/`, which its page sends once the verdict is in, then `submission-json`, the problem's API and the submission page for the code | Built, to try on a real account |
 
 ## Past solutions
 
@@ -65,10 +66,12 @@ The background asks each site which problems are solved, and reads the newest ac
 | HackerRank | `/rest/contests/master/submissions/` | Contests, including ProjectEuler+ |
 | GeeksforGeeks | `problems/?status=solved`, plus the IDs in `problems/user/solved/` | Contests |
 | CodeChef | The `recent/user` table, by username | Contest answers from the last 14 days, and submissions CodeChef gives no link to |
+| Codeforces | The public `user.status` API, by username | Gyms and groups, and contest answers from the last 14 days |
+| HackerEarth | The accepted rows of the user's submissions table, by username | Challenges and partial scores |
 
 Past solutions go to GitHub up to 40 to a commit, because one commit each would run into GitHub's hourly limit. New ones always go first.
 
-Contest submissions are not synced as they are made on any platform, so a public repository can't leak answers during a live contest. Codeforces needs the same rule.
+Contest submissions are not synced as they are made on any platform, so a public repository can't leak answers during a live contest.
 
 ## Repository layout
 
@@ -79,7 +82,8 @@ Each site has its own folder, so several can share a repository:
 | LeetCode | `LeetCode/0001-two-sum/` |
 | GeeksforGeeks | `GeeksforGeeks/<Topic>/<slug>/`, without the ID that ends most slugs, under the first of the problem's topics that already has a folder |
 | HackerRank | `HackerRank/<Track>/<Domain>/<slug>/`, reusing the repository's own spelling, such as `Linux_Shell` or `CPP` |
-| Codeforces | To decide, for example `<contest>/<index>-<slug>/` |
+| Codeforces | `Codeforces/2242A-bigrams/` |
+| HackerEarth | `HackerEarth/<slug>/`, with the site's own slug |
 | CodeChef | `CodeChef/FLOW001-add-two-numbers/` |
 
 - A repository named after one site that already has solutions at the top, such as leetcode-ops, keeps that layout as long as no other site uses it. There, LeetCode and CodeChef problems go in `Solutions/` and the others at the top, as `publish-solution` does.
@@ -97,7 +101,7 @@ Each site has its own folder, so several can share a repository:
 ## Order of work
 
 1. LeetCode, HackerRank, GeeksforGeeks and CodeChef. Built.
-2. Codeforces.
-3. Make Chrome and Firefox solid: run every platform in Firefox, and try all five on real accounts in both.
+2. Codeforces and HackerEarth. Built, to try on real accounts.
+3. Make Chrome and Firefox solid: run every platform in Firefox, and try all six on real accounts in both.
 4. Register the GitHub App, then submit to the Chrome Web Store and Firefox Add-ons.
 5. Safari.

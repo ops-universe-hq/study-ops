@@ -12,6 +12,9 @@ const SLUG = /^[a-z0-9][a-z0-9_-]*$/;
 /** A CodeChef problem code, then its name: FLOW001-add-two-numbers. */
 const CODECHEF_SLUG = /^[A-Z0-9][A-Z0-9_]*(-[a-z0-9]+)*$/;
 
+/** The same on Codeforces: 2242A-bigrams. */
+const CODEFORCES_SLUG = /^\d+[A-Z][A-Z0-9]*(-[a-z0-9]+)*$/;
+
 /** What a repository kept for one site looked like before each site got its own folder. */
 const ARCHIVE: Partial<Record<Submission['platform'], (path: string) => boolean>> = {
   leetcode: path => /^Solutions\/\d{4,}-/.test(path),
@@ -44,7 +47,7 @@ export function placeFor(s: Submission, folders: string[], site: string): string
 
 /** A problem's folder within its site's, following `publish-solution` in leetcode-ops. `folders` lists the repository's folders. */
 export function problemFolder(s: Submission, folders: string[] = []): string {
-  if (!(s.platform === 'codechef' ? CODECHEF_SLUG : SLUG).test(s.slug)) throw new Error(`Unexpected problem name: ${s.slug}`);
+  if (!(s.platform === 'codechef' ? CODECHEF_SLUG : s.platform === 'codeforces' ? CODEFORCES_SLUG : SLUG).test(s.slug)) throw new Error(`Unexpected problem name: ${s.slug}`);
   switch (s.platform) {
     case 'leetcode':
       if (!Number.isInteger(s.number) || s.number! < 1) throw new Error(`${s.title} has no problem number`);
@@ -55,8 +58,9 @@ export function problemFolder(s: Submission, folders: string[] = []): string {
       return categoryFolder(s, folders);
     case 'gfg':
       return topicFolder(s, folders);
-    default:
-      throw new Error(`Syncing from ${s.platform} is not supported yet`);
+    case 'codeforces':
+    case 'hackerearth':
+      return s.slug;
   }
 }
 
@@ -128,7 +132,7 @@ export function alreadyThere(platform: PlatformId, list: string[], paths: string
     const [file, folder] = path.split('/').reverse();
     // A folder with only notes in it has no solution yet.
     if (!folder || !file!.startsWith(folder) || !/^(?:_\d+)?\.[^.]+$/.test(file!.slice(folder.length))) continue;
-    names.add(platform === 'leetcode' ? folder.replace(/^\d{4,}-/, '') : platform === 'codechef' ? folder.split('-')[0]! : folder);
+    names.add(platform === 'leetcode' ? folder.replace(/^\d{4,}-/, '') : platform === 'codechef' || platform === 'codeforces' ? folder.split('-')[0]! : folder);
   }
   if (platform !== 'gfg') return new Set(list.filter(p => names.has(p)));
   // Folders leave out the ID that tells GeeksforGeeks problems with one name apart. Those are read again, to be safe.

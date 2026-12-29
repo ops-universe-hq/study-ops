@@ -1,6 +1,6 @@
 # study-ops sync
 
-A Chrome and Firefox extension that saves the problems you solve. Solutions are kept in your browser with no account needed, and can also go to your own GitHub repository, one folder per problem. LeetCode, HackerRank, GeeksforGeeks and CodeChef work today. See [PLAN.md](PLAN.md) for the design and Codeforces, which is next.
+A Chrome and Firefox extension that saves the problems you solve. Solutions are kept in your browser with no account needed, and can also go to your own GitHub repository, one folder per problem. It works on LeetCode, HackerRank, GeeksforGeeks, CodeChef, Codeforces and HackerEarth. See [PLAN.md](PLAN.md) for the design.
 
 ## Build and load it
 
@@ -16,7 +16,7 @@ npm run build
 
 ## Set it up
 
-Setup opens after installing and asks where to save. **Only in this browser** is already chosen, so choose **Continue** and start solving. Submit on any of the four sites, and when it is accepted, the solution is saved in the browser and a message appears in the corner of the page. The extension's popup shows your progress. Contest submissions are not saved.
+Setup opens after installing and asks where to save. **Only in this browser** is already chosen, so choose **Continue** and start solving. Submit on any of the six sites, and when it is accepted, the solution is saved in the browser and a message appears in the corner of the page. The extension's popup shows your progress. Contest submissions are not saved.
 
 Finishing setup also brings in what you solved before: your newest accepted solution to each problem, from every site you're signed in to in this browser. **Refresh**, in the popup or Settings, does the same again and only reads what is missing. Both show a progress bar for each site, and let you stop one site or all of them. What was read so far is kept. LeetCode needs two requests per problem at a gentle pace, so 1,000 problems take about half an hour or more. If the browser closes, it carries on next time.
 
@@ -27,7 +27,7 @@ Removing the extension deletes what it saved, so use **Download my solutions** i
 Choose **In this browser and on GitHub** during setup, or **Connect GitHub** in Settings any time later:
 
 1. Choose **Continue with GitHub** or **Continue with Google**, and enter the code on GitHub. Google sign-in happens on GitHub's own page. A build without a registered GitHub App asks for a [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with **Contents: read and write** instead.
-2. Pick or create a repository for each site you use. Sites can share one, and each gets its own folder: `LeetCode/`, `HackerRank/`, `GeeksforGeeks/` and `CodeChef/`.
+2. Pick or create a repository for each site you use. Sites can share one, and each gets its own folder: `LeetCode/`, `HackerRank/`, `GeeksforGeeks/`, `CodeChef/`, `Codeforces/` and `HackerEarth/`.
 
 To start over, choose **Run setup again** in Settings. Your saved solutions are kept.
 

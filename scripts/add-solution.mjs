@@ -95,7 +95,9 @@ export function add(platform, input, { dry = false, check = true } = {}) {
       const number = row.number != null ? `${String(row.number).padStart(4, '0')}-` : '';
       // A numbered problem is named after its link, like the rest of its library.
       // A CodeChef problem has a code in its link: FLOW001 goes in flow001-add-two-numbers.
-      const names = platform === 'codechef' && linkSlug(row.url) ? [`${slugify(linkSlug(row.url))}-${slugify(row.title)}`] : (number ? [linkSlug(row.url), slugify(row.title)] : [slugify(row.title), linkSlug(row.url)]).filter(Boolean).map(n => number + slugify(n));
+      // A Codeforces one has its contest and letter: /problem/2242/A goes in 2242a-bigrams.
+      const forces = platform === 'codeforces' && row.url && address(row.url).match(/\/(\d+)\/([a-z0-9]+)$/);
+      const names = forces ? [`${forces[1]}${forces[2]}-${slugify(row.title)}`] : platform === 'codechef' && linkSlug(row.url) ? [`${slugify(linkSlug(row.url))}-${slugify(row.title)}`] : (number ? [linkSlug(row.url), slugify(row.title)] : [slugify(row.title), linkSlug(row.url)]).filter(Boolean).map(n => number + slugify(n));
       const folder = names.find(n => !known.some(k => k.folder === n) && !existsSync(join(base, n)));
       if (!folder) throw new Error(`"${row.title}": the folder name ${names[0]} is taken by a different problem`);
       p = { folder, title: row.title, url: row.url ?? null, number: row.number, wanted: false };

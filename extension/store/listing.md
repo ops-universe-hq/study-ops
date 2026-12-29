@@ -18,7 +18,7 @@ Copy these into each store. The text is the same everywhere unless a store is na
 
 This is also the manifest's description, and Chrome reads it from there. It is 128 characters; Chrome allows 132 and Firefox 250.
 
-> Saves your accepted LeetCode, HackerRank, GeeksforGeeks and CodeChef solutions, with an optional copy in your GitHub repository.
+> Saves your accepted solutions from LeetCode, GeeksforGeeks, Codeforces and other sites, with an optional copy in your GitHub.
 
 ## Description
 
@@ -30,6 +30,8 @@ WORKS ON
 • HackerRank
 • GeeksforGeeks
 • CodeChef
+• Codeforces
+• HackerEarth
 
 WHAT YOU SOLVED BEFORE, TOO
 Setup also brings in your past accepted solutions from each site you're signed in to. Choose Refresh whenever you like to update your counts and pick up anything missing, and watch the progress for each site.
@@ -48,7 +50,7 @@ GOOD TO KNOW
 • For problems you solved before, it saves your newest accepted solution to each. With hundreds of them this takes a while.
 • Removing the extension deletes what it saved in your browser, so download a copy first.
 
-study-ops is an independent project. It is not affiliated with or endorsed by LeetCode, HackerRank, GeeksforGeeks, CodeChef or GitHub.
+study-ops is an independent project. It is not affiliated with or endorsed by LeetCode, HackerRank, GeeksforGeeks, CodeChef, Codeforces, HackerEarth or GitHub.
 ```
 
 ## Images
@@ -72,9 +74,9 @@ All are in [images](images). `npm run store:images` draws them again from the cu
 | --- | --- |
 | `storage` | Keeps the user's saved solutions, their settings and, if they connect GitHub, their sign-in, in the browser. |
 | `unlimitedStorage` | Saved solutions may exist only in the browser, and accumulate over years of practice. Without this, saving would fail at the 10 MB limit and the user would lose work. |
-| `scripting` | Adds the extension's own content script to coding site tabs that were already open when it was installed or updated. Without this, a problem the user had open would not be saved. It only runs the packaged script, and only on the four coding sites. |
+| `scripting` | Adds the extension's own content script to coding site tabs that were already open when it was installed or updated. Without this, a problem the user had open would not be saved. It only runs the packaged script, and only on the six coding sites. |
 | `alarms` | Wakes the extension to look for past solutions once a day, only after the user turns that on in settings. It is off by default. |
-| `https://leetcode.com/*`, `https://www.hackerrank.com/*`, `https://www.codechef.com/*` | The content script notices when the page receives the verdict on the user's submission, and reads that submission from the site if it was accepted. Problems appear at many addresses on these sites, and the sites change pages without reloading, so the script has to be there from the start. After setup, or when the user chooses Refresh, it also reads their past accepted solutions from the site. Settings also uses this access to tell the user when the browser is blocking a site. |
+| `https://leetcode.com/*`, `https://www.hackerrank.com/*`, `https://www.codechef.com/*`, `https://codeforces.com/*`, `https://www.hackerearth.com/*` | The content script notices when the page receives the verdict on the user's submission, and reads that submission from the site if it was accepted. Problems appear at many addresses on these sites, and the sites change pages without reloading, so the script has to be there from the start. After setup, or when the user chooses Refresh, it also reads their past accepted solutions from the site. Settings also uses this access to tell the user when the browser is blocking a site. |
 | `https://www.geeksforgeeks.org/*` | The same purpose. The content script runs only on `/problems/` and `/explore` pages, not on articles. |
 | `https://api.github.com/*` | After the user connects GitHub: lists their repositories, creates one if they ask, and commits their solutions. A copy loaded from a ZIP file also checks here for a newer version. A copy from the store doesn't. |
 | `https://github.com/login/*` | Used only when the user chooses to sign in: gets the sign-in code and exchanges it for a token, through GitHub's device flow. |

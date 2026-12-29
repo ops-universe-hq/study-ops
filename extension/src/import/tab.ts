@@ -1,4 +1,5 @@
 import { PLATFORMS } from '../platforms/index.ts';
+import type { Reader } from '../platforms/read.ts';
 import type { PageReply, PageRequest, PlatformId } from '../types.ts';
 
 /** Something the user has to act on, such as signing in. */
@@ -6,7 +7,7 @@ export class Halt extends Error {}
 /** People often have several browser profiles, and the extension only sees the sign-ins of its own. */
 export const signIn = (name: string) => new Halt(`Sign in to ${name} in this browser profile, then refresh.`);
 
-export interface Site {
+export interface Site extends Reader {
   /** Reads JSON, or null for an address the site says is missing. */
   json<T>(url: string, body?: unknown): Promise<T | null>;
   /** The same for something the import can do without: one try, and null if anything is wrong. */
@@ -52,9 +53,9 @@ export const inject = (tab: number) => chrome.scripting.executeScript({ target: 
 
 /**
  * Requests to one site, made from one of its tabs. Uses a tab the user has open, or opens one in the background and closes it after.
- * `pause` is the time left between requests, to stay well under the sites' limits.
+ * `pause` is the time left between requests, to stay well under the sites' limits. `slower` multiplies it.
  */
-export async function withSite<T>(id: PlatformId, pause: number, stopped: () => boolean, work: (site: Site) => Promise<T>): Promise<T> {
+export async function withSite<T>(id: PlatformId, pause: number, stopped: () => boolean, work: (site: Site) => Promise<T>, slower = 1): Promise<T> {
   const { name, start, pages } = PLATFORMS.find(p => p.id === id)!;
   let tab: number | undefined;
   let ours: number | undefined;
@@ -87,7 +88,7 @@ export async function withSite<T>(id: PlatformId, pause: number, stopped: () => 
 
   const site: Site = {
     async maybe(url, body) {
-      await rest(pause, stopped);
+      await rest(pause * slower, stopped);
       const { status, text } = await send({ type: 'fetch', url, ...(body !== undefined && { body: JSON.stringify(body) }) });
       try {
         return status === 200 ? JSON.parse(text) : null;
@@ -95,24 +96,32 @@ export async function withSite<T>(id: PlatformId, pause: number, stopped: () => 
         return null;
       }
     },
-    async json(url, body) {
-      for (let attempt = 0; attempt < 6; attempt++) {
-        await rest(attempt ? pause * 10 * 2 ** attempt : pause, stopped);
-        const { status, text } = await send({ type: 'fetch', url, ...(body !== undefined && { body: JSON.stringify(body) }) });
-        if (status === 404) return null;
-        if (status === 401 || (status === 403 && id !== 'leetcode')) throw signIn(name);
-        // LeetCode also answers 403 when asked too often.
-        if (status === 0 || status === 403 || status === 429 || status >= 500) continue;
-        if (status >= 400) throw new Error(`${name} returned ${status}`);
-        try {
-          return JSON.parse(text);
-        } catch {
-          continue; // A page instead of data, which is how some of these sites say "slow down".
-        }
-      }
-      throw new Halt(`${name} is limiting requests. Refresh later to carry on.`);
+    json: (url, body) => read(url, text => JSON.parse(text), body),
+    async text(url, ok) {
+      const html = await read(url, text => { if (ok(text)) return text; throw new Error('Another page'); });
+      if (html === null) throw new Error(`${name} did not return the page`);
+      return html;
     },
   };
+
+  /** Asks again, more slowly, until `use` accepts the answer. Null for an address the site says is missing. */
+  async function read<T>(url: string, use: (text: string) => T, body?: unknown): Promise<T | null> {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await rest(attempt ? pause * 10 * 2 ** attempt : pause * slower, stopped);
+      const { status, text } = await send({ type: 'fetch', url, ...(body !== undefined && { body: JSON.stringify(body) }) });
+      if (status === 404) return null;
+      if (status === 401 || (status === 403 && id !== 'leetcode' && id !== 'codeforces')) throw signIn(name);
+      // LeetCode and Codeforces also answer 403 when asked too often.
+      if (status === 0 || status === 403 || status === 429 || status >= 500) continue;
+      if (status >= 400) throw new Error(`${name} returned ${status}`);
+      try {
+        return use(text);
+      } catch {
+        continue; // A page instead of data, which is how some of these sites say "slow down".
+      }
+    }
+    throw new Halt(`${name} is limiting requests. Refresh later to carry on.`);
+  }
 
   try {
     return await work(site);

@@ -21,14 +21,16 @@ const DAY = 86_400_000;
 const site = (replies: Record<string, unknown>): Site => ({
   json: async (url: string) => find(replies, url),
   maybe: async (url: string) => find(replies, url),
+  text: async (url: string, ok) => { const html = find(replies, url) ?? ''; assert.ok(ok(html), url); return html; },
 });
+const text = async () => '';
 /** Without the part that changes each time. */
 const find = (replies: Record<string, unknown>, url: string) => (Object.entries(replies).find(([end]) => url.replace(/&_=\d+$/, '').endsWith(end))?.[1] ?? null) as any;
 
 test('LeetCode: lists every page of solved problems, and leaves out one from the last two hours', async () => {
   const slugs = Array.from({ length: 70 }, (_, i) => `p-${i}`);
   let timestamp = String((Date.now() - DAY) / 1000);
-  const leetcode: Site = { maybe: async () => null, json: async (_, body: any) => {
+  const leetcode: Site = { text, maybe: async () => null, json: async (_, body: any) => {
     const v = body.variables;
     if (v.filters) return { data: { userProgressQuestionList: { totalNum: 70, questions: slugs.slice(v.filters.skip, v.filters.skip + 50).map(titleSlug => ({ titleSlug })) } } } as any;
     if (v.slug) return { data: { questionSubmissionList: { submissions: [{ id: '9', timestamp }] } } };
@@ -38,7 +40,7 @@ test('LeetCode: lists every page of solved problems, and leaves out one from the
   assert.equal((await IMPORTERS.leetcode!.read(leetcode, { problem: 'p-1' }))!.submission.id, '9');
   timestamp = String(Date.now() / 1000);
   assert.equal(await IMPORTERS.leetcode!.read(leetcode, { problem: 'p-1' }), null);
-  await assert.rejects(IMPORTERS.leetcode!.list({ maybe: async () => null, json: async () => ({ data: { userProgressQuestionList: null } }) as any }), /Sign in to LeetCode/);
+  await assert.rejects(IMPORTERS.leetcode!.list({ text, maybe: async () => null, json: async () => ({ data: { userProgressQuestionList: null } }) as any }), /Sign in to LeetCode/);
 });
 
 test('HackerRank: keeps the newest accepted submission of each problem', async () => {
@@ -95,6 +97,44 @@ test('CodeChef: reads the activity table, and leaves out answers to recent conte
   assert.equal(IMPORTERS.codechef!.problem(found), 'A1');
   assert.equal(await IMPORTERS.codechef!.read(chef, { problem: 'A1', id: '8' }), null);
   assert.ok(await IMPORTERS.codechef!.read(chef, { problem: 'A1', id: '9' }));
+});
+
+test('Codeforces: keeps the newest accepted submission of each public problem, and leaves out recent contests', async () => {
+  const entry = (id: number, contestId: number, index: string, over = {}) => ({ id, creationTimeSeconds: 5, programmingLanguage: 'Python 3', verdict: 'OK', author: { participantType: 'PRACTICE' }, problem: { contestId, index, name: 'A Name' }, ...over });
+  const header = '<a href="/profile/octo">octo</a>\n | \n<a href="/0a1b/logout">Logout</a>';
+  const now = Date.now() / 1000;
+  const forces = site({
+    '/help': header,
+    'user.status?handle=octo': { status: 'OK', result: [entry(9, 4, 'A'), entry(8, 4, 'A'), entry(7, 5, 'B', { verdict: 'WRONG_ANSWER' }), entry(6, 100500, 'A')] },
+    '/contest/4/submission/9': '<pre id="program-source-text" class="x">print(1 &lt; 2)</pre>',
+  });
+  const [only, ...rest] = await IMPORTERS.codeforces!.list(forces);
+  assert.deepEqual([only!.problem, only!.id, rest], ['4A', '9', []]);
+  const found = (await IMPORTERS.codeforces!.read(forces, only!))!;
+  assert.deepEqual([found.at, found.submission.code, IMPORTERS.codeforces!.problem(found.submission)], [5000, 'print(1 < 2)', '4A']);
+  const contest = { author: { participantType: 'CONTESTANT' } };
+  assert.equal(await IMPORTERS.codeforces!.read(forces, { problem: '4A', entry: entry(9, 4, 'A', { ...contest, creationTimeSeconds: now }) }), null);
+  assert.ok(await IMPORTERS.codeforces!.read(forces, { problem: '4A', entry: entry(9, 4, 'A', contest) }));
+  await assert.rejects(IMPORTERS.codeforces!.list(site({ '/help': '<a href="/enter?back=%2F">Enter</a>' })), /Sign in to Codeforces/);
+});
+
+const earthRow = (id: number, slug: string, title: string, where = 'practice/a/b/c/practice-problems') => `<tr id="submission-row-${id}"><td class="x"><a href="/@octo">Octo</a></td><td><a href="/${where}/algorithm/${slug}/">T</a></td>
+  <td class="medium-col"> <i title="${title} - 0.4 seconds"></i> </td><td class="medium-col tool-tip">0.4</td><td class="medium-col">C++17</td><td><a href="/submission/${id}/" data-livestamp="5">1 day ago</a></td></tr>`;
+
+test('HackerEarth: reads every page of accepted practice submissions, and leaves out partial scores and challenges', async () => {
+  const earth = site({
+    '/community-header/api/header/': { is_logged_in: true, profile: { url: '/@octo' } },
+    'user/octo/?result=AC&page=1': { data: `${earthRow(9, 'one-1a', 'Solution Accepted')}${earthRow(8, 'two', 'Partially Solved')}${earthRow(7, 'three', 'Solution Accepted', 'challenges/hiring/x')}<a data-gotopage="2">` },
+    'user/octo/?result=AC&page=2': { data: `${earthRow(6, 'one-1a', 'Solution Accepted')}${earthRow(5, 'four', 'Solution Accepted')}` },
+    '/problems/algorithm/one-1a/': { title: 'One', problem_data: { level: 'E', tags: 'Approved,Easy,Sorting' } },
+    '/submission/9/': '<div class="submission-container x"><pre>int main() {}</pre></div> <!-- submission-container -->',
+  });
+  const list = await IMPORTERS.hackerearth!.list(earth);
+  assert.deepEqual(list.map(p => [p.problem, p.id]), [['one-1a', '9'], ['four', '5']]);
+  const { submission: found, at } = (await IMPORTERS.hackerearth!.read(earth, list[0]!))!;
+  assert.deepEqual([at, found.slug, found.extension, found.difficulty, found.topics, found.code], [5000, 'one-1a', 'cpp', 'Easy', ['Sorting'], 'int main() {}']);
+  await assert.rejects(IMPORTERS.hackerearth!.list(site({ '/header/': { is_logged_in: false } })), /Sign in to HackerEarth/);
+  await assert.rejects(IMPORTERS.hackerearth!.list(site({ '/header/': { is_logged_in: true } })), /did not say which account/);
 });
 
 test('CodeChef: a verdict code it does not know means keep waiting, as on its own page', async () => {
@@ -157,6 +197,8 @@ test('finds what a repository already has, whichever way its folders are laid ou
   assert.deepEqual(has('leetcode', ['two-sum', 'add', 'notes'], ['LeetCode/0001-two-sum/0001-two-sum_1.py', 'LeetCode/0003-notes/README.md', 'Other/0002-add/0002-add_1.py']), ['two-sum']);
   assert.deepEqual(has('leetcode', ['two-sum'], ['Solutions/0001-two-sum/0001-two-sum.py'], 'octo/leetcode-ops', false), ['two-sum']);
   assert.deepEqual(has('codechef', ['FLOW001', 'FLOW002'], ['CodeChef/FLOW001-add-two/FLOW001-add-two_2.cpp']), ['FLOW001']);
+  assert.deepEqual(has('codeforces', ['4A', '4B'], ['Codeforces/4A-watermelon/4A-watermelon_1.py']), ['4A']);
+  assert.deepEqual(has('hackerearth', ['one-1a', 'one'], ['HackerEarth/one-1a/one-1a_1.py']), ['one-1a']);
   assert.deepEqual(has('hackerrank', ['a-b', 'c'], ['HackerRank/Algorithms/Warmup/a-b/a-b_1.py']), ['a-b']);
   // One of two problems with the same name is there, and the folder doesn't say which.
   const arrays = ['GeeksforGeeks/Arrays/pair-sum/pair-sum_1.py', 'GeeksforGeeks/Arrays/adding-one/adding-one_1.py', 'GeeksforGeeks/Arrays/key3333/key3333_1.py'];
@@ -235,7 +277,7 @@ test('GeeksforGeeks is asked for a current list every time, not a stored one', a
   useFakeStorage();
   const asked: string[] = [];
   const json = async (url: string) => { asked.push(url); return (url.includes('status=solved') ? { is_logged_in: true, next: null, results: [] } : null) as any; };
-  await IMPORTERS.gfg!.list({ json, maybe: json });
+  await IMPORTERS.gfg!.list({ text, json, maybe: json });
   assert.equal(asked.length, 2);
   for (const url of asked) assert.match(url, /&_=\d{13}$/);
 });
