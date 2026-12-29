@@ -50,7 +50,7 @@ desktop/src-tauri/    Rust core, the same source for all three targets
 
 - **Separate macOS builds** are the default: they match the two cards on the Downloads page and are smaller. `npm run build:mac-universal` makes one binary for both, a good fallback because Safari does not tell the page which chip a Mac has.
 - **NSIS is the main Windows download**: it installs per user, without administrator rights. The MSI is for managed computers.
-- **Releases:** `.github/workflows/desktop-build.yml` builds each row on every push, and tests all but Apple silicon. `desktop-release.yml` reuses it for a tag and attaches the installers to a draft release. See [README.md](README.md#releases).
+- **Releases:** `.github/workflows/desktop-build.yml` builds each row on every push that changes the app, the website or the workflow, and tests all but Apple silicon. `desktop-release.yml` reuses it for a tag and attaches the installers to a draft release. See [README.md](README.md#releases).
 
 ## Signing
 

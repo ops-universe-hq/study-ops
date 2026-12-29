@@ -94,7 +94,7 @@ cargo run --example licence -- issue ~/study-ops-keys/licence-signing.key 1001 2
 3. GitHub Actions builds the macOS Apple silicon, macOS Intel and Windows installers, signs the updates, and attaches everything to a **draft** release with that section and [INSTALL.md](INSTALL.md) as its notes. `scripts/release-notes.mjs`, at the top of the repository, puts them together in one format for the app and the browser extension.
 4. Try the installers, then publish the draft. The Downloads page updates itself to link to it, and installed apps offer it as an update.
 
-On every push, the "Desktop app" workflow builds all three versions and tests the Windows and Intel ones. The Apple silicon version is only built, because GitHub has no such Mac free for this repository. To try a build, open its run on GitHub and download the installer under **Artifacts** (kept for two weeks, and you need to be signed in). The builds are not signed yet; see [PLAN.md](PLAN.md#signing).
+On every push that changes `desktop/`, `website/` or the workflow itself, the "Desktop app" workflow builds all three versions and tests the Windows and Intel ones. The Apple silicon version is only built, because GitHub has no such Mac free for this repository. To try a build, open its run on GitHub and download the installer under **Artifacts** (kept for two weeks, and you need to be signed in). The builds are not signed yet; see [PLAN.md](PLAN.md#signing).
 
 ## Check and build
 
