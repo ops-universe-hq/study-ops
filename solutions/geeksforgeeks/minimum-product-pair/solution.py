@@ -1,4 +1,4 @@
-lass Solution:
+class Solution:
     def printMinimumProduct(self, a, n):
         #Code here
         a.sort()
