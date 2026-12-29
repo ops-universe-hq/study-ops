@@ -1,0 +1,5 @@
+input()
+values = input().split()
+a = set(input().split())
+b = set(input().split())
+print(sum((v in a)-(v in b) for v in values))

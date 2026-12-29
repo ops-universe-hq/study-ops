@@ -1,0 +1,11 @@
+---
+title: No Idea!
+platform: hackerrank
+difficulty: Medium
+topics: [Language basics]
+url: https://www.hackerrank.com/challenges/no-idea/problem
+solutions:
+  - { file: solution.py, origin: automation }
+---
+
+<!-- Saved without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->
