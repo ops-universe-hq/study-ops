@@ -12,7 +12,8 @@ let read = 0;
 // LeetCode's lists of solved problems and accepted submissions, for someone who solved 60 before installing.
 const site: Site = (_, path, headers, body) => {
   if (path === '/graphql/') {
-    const v = body.variables;
+    const v = body.variables ?? {};
+    if (body.query.includes('studyOpsUser')) return json({ data: { userStatus: { username: signedIn ? 'octo-codes' : '' } } });
     if (v.filters) {
       const questions = slugs.slice(v.filters.skip, v.filters.skip + 50).map(titleSlug => ({ titleSlug }));
       return json({ data: { userProgressQuestionList: signedIn ? { totalNum: slugs.length, questions } : null } });
@@ -39,6 +40,7 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
   await settings.locator('[data-platform=leetcode]').getByText('60 of 60 (100%)').waitFor({ timeout: 90_000 });
   assert.equal(read, TOTAL);
   await settings.getByText('60 problems saved: LeetCode 60.').waitFor();
+  await settings.getByText('Account: octo-codes. All saved').waitFor();
   for (let i = 0; Object.keys(hub.files).length < 1 + 2 * TOTAL && i < 300; i++) await settings.waitForTimeout(100);
   assert.equal(hub.files['LeetCode/0060-problem-60/0060-problem-60_1.py'], 'code 60');
   assert.ok(hub.log.length < 10, `${hub.log.length} commits`);
@@ -88,7 +90,7 @@ test('finishing setup brings in past solutions, and Refresh adds only what is ne
 
   signedIn = false;
   await popup.getByRole('button', { name: 'Refresh LeetCode' }).click();
-  await popup.getByText('Sign in to LeetCode, then refresh.').waitFor();
+  await popup.getByText('Sign in to LeetCode in this browser profile, then refresh.').waitFor();
 });
 
 test('a page that was open before the extension started is covered too', async () => {

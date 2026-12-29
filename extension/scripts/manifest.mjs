@@ -18,7 +18,8 @@ export function manifest(browser, { version, clientId }) {
     options_ui: { page: 'options.html', open_in_tab: true },
     // Solutions may live only here, so they shouldn't run into the 10 MB limit.
     // Scripting puts the content script into tabs that were open before the extension was.
-    permissions: ['storage', 'unlimitedStorage', 'scripting'],
+    // Alarms are for the daily import, which is off until someone turns it on.
+    permissions: ['storage', 'unlimitedStorage', 'scripting', 'alarms'],
     host_permissions: [
       ...SITES,
       'https://api.github.com/*',

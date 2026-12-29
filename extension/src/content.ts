@@ -41,7 +41,8 @@ async function sync(detector: Detector, id: string, request: URL) {
     if ('url' in result) {
       const [heading, text] = result.status === 'synced' ? ['Solved and saved', `Synced to ${result.repo}`] : ['Solved again', `Already in ${result.repo}`];
       toast({ kind: 'ok', heading, submission, text, detail: result.path.slice(0, result.path.lastIndexOf('/')), link: result.url, update });
-    } else if (result.status === 'saved') toast({ kind: 'ok', heading: 'Solved and saved', submission, text: result.message, detail: 'Only in this browser', update });
+    } else if (result.status === 'held') toast({ kind: 'warn', heading: 'Kept off GitHub', submission, text: result.message, detail: 'Saved only in this browser. To send it, remove that part and submit again.', update });
+    else if (result.status === 'saved') toast({ kind: 'ok', heading: 'Solved and saved', submission, text: result.message, detail: 'Only in this browser', update });
     else toast({ kind: 'warn', heading: result.message.startsWith('Not saved') ? 'Not saved' : 'Not on GitHub yet', submission, text: result.message, update });
   } catch (error) {
     note(`Not saved: ${error instanceof Error ? error.message : String(error)}`);
@@ -55,12 +56,13 @@ async function sync(detector: Detector, id: string, request: URL) {
 async function answer(request: PageRequest): Promise<PageReply> {
   if (request.type === 'ping') return { status: 200, text: '' };
   const { origin } = new URL(request.url);
-  if (origin !== location.origin && origin !== 'https://practiceapi.geeksforgeeks.org') throw new Error(`Unexpected address: ${origin}`);
-  const csrf = /(?:^|;\s*)csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? '';
+  if (![location.origin, 'https://practiceapi.geeksforgeeks.org', 'https://utilapi.geeksforgeeks.org'].includes(origin)) throw new Error(`Unexpected address: ${origin}`);
+  // Only LeetCode asks for this, and another site may refuse a header it doesn't know.
+  const csrf = location.hostname === 'leetcode.com' && /(?:^|;\s*)csrftoken=([^;]+)/.exec(document.cookie)?.[1];
   const response = await fetch(request.url, {
     credentials: 'include',
     cache: 'no-store',
-    headers: { accept: 'application/json', ...(request.body && { 'content-type': 'application/json', 'x-csrftoken': csrf }) },
+    headers: { accept: 'application/json', ...(request.body && { 'content-type': 'application/json' }), ...(request.body && csrf && { 'x-csrftoken': csrf }) },
     ...(request.body && { method: 'POST', body: request.body }),
   });
   return { status: response.status, text: await response.text() };

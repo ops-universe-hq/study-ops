@@ -1,5 +1,6 @@
 import { PLATFORMS } from './platforms/index.ts';
-import type { Submission } from './types.ts';
+import { findSecret, Held } from './secrets.ts';
+import type { PlatformId, Submission } from './types.ts';
 
 /** A file already in the problem's folder. `sha` is its Git blob hash. */
 export interface ExistingFile { name: string; sha: string }
@@ -26,7 +27,7 @@ export interface Target { repo: string; shared: boolean }
  * Picks the folder that holds everything from the solution's site, such as LeetCode.
  * Empty for a repository named after one site that already has solutions at the top, so that archive isn't split in two.
  */
-export function siteFolder({ platform }: Submission, folders: string[], { repo, shared }: Target): string {
+export function siteFolder({ platform }: Pick<Submission, 'platform'>, folders: string[], { repo, shared }: Target): string {
   const { name, looksLike } = PLATFORMS.find(p => p.id === platform) ?? { name: platform, looksLike: /$^/ };
   const existing = pick(folders.filter(f => !f.includes('/')), name);
   if (existing) return existing;
@@ -117,7 +118,26 @@ export async function blobSha(content: string): Promise<string> {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Decides which files to add. Existing files are never changed. */
+/** Which of a site's solved problems already have a solution in the repository. `list` has all of them, by the names the site uses, `paths` every file. */
+export function alreadyThere(platform: PlatformId, list: string[], paths: string[], target: Target): Set<string> {
+  const folders = new Set(paths.flatMap(p => p.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))));
+  const site = siteFolder({ platform }, [...folders], target);
+  const names = new Set<string>();
+  for (const path of paths) {
+    if (site && !path.startsWith(`${site}/`)) continue;
+    const [file, folder] = path.split('/').reverse();
+    // A folder with only notes in it has no solution yet.
+    if (!folder || !file!.startsWith(folder) || !/^(?:_\d+)?\.[^.]+$/.test(file!.slice(folder.length))) continue;
+    names.add(platform === 'leetcode' ? folder.replace(/^\d{4,}-/, '') : platform === 'codechef' ? folder.split('-')[0]! : folder);
+  }
+  if (platform !== 'gfg') return new Set(list.filter(p => names.has(p)));
+  // Folders leave out the ID that tells GeeksforGeeks problems with one name apart. Those are read again, to be safe.
+  const sharing = new Map<string, number>();
+  for (const p of list) sharing.set(withoutId(p), (sharing.get(withoutId(p)) ?? 0) + 1);
+  return new Set(list.filter(p => names.has(sharing.get(withoutId(p)) === 1 ? withoutId(p) : p) || (p !== withoutId(p) && names.has(p))));
+}
+
+/** Decides which files to add. Existing files are never changed. Every file on its way to GitHub passes through here, so this is where secrets are stopped. */
 export async function planFiles(s: Submission, folder: string, existing: ExistingFile[]): Promise<Plan> {
   if (!/^[a-z0-9]+$/.test(s.extension)) throw new Error(`Unexpected file type: ${s.extension}`);
   const base = folder.slice(folder.lastIndexOf('/') + 1);
@@ -132,6 +152,10 @@ export async function planFiles(s: Submission, folder: string, existing: Existin
   }
   const files: [NewFile, ...NewFile[]] = [{ path: `${folder}/${base}_${last + 1}.${s.extension}`, content: s.code }];
   if (!existing.some(f => f.name.toLowerCase() === 'readme.md')) files.push({ path: `${folder}/README.md`, content: readme(s) });
+  for (const { path, content } of files) {
+    const secret = findSecret(content) ?? findSecret(path);
+    if (secret) throw new Held(`It looks like it has ${secret}.`);
+  }
   return { files };
 }
 

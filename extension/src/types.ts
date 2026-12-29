@@ -32,6 +32,8 @@ export type SyncResult =
   | { status: 'duplicate'; repo: string; path: string; url: string }
   /** Kept in this browser. GitHub isn't connected for this platform, and doesn't have to be. */
   | { status: 'saved'; message: string }
+  /** Kept in this browser and never sent, because it seems to contain something private. */
+  | { status: 'held'; message: string }
   /** Kept in this browser, and waiting for another try at GitHub. */
   | { status: 'failed'; message: string };
 

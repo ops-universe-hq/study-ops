@@ -1,4 +1,4 @@
-import { importPast, resumeImport, stopImport } from './import/index.ts';
+import { importDaily, importPast, resumeImport, stopImport } from './import/index.ts';
 import { inject } from './import/tab.ts';
 import { PLATFORMS } from './platforms/index.ts';
 import { load, save } from './storage.ts';
@@ -37,6 +37,13 @@ void load('reopen').then(async reopen => {
 });
 
 void resumeImport();
+
+// Wakes the extension to see whether a daily import is due. Without the user's choice in settings there is no alarm.
+const HOURLY = 'daily-import';
+const setAlarm = async () => void ((await load('daily')).on ? (await chrome.alarms.get(HOURLY)) ?? await chrome.alarms.create(HOURLY, { delayInMinutes: 1, periodInMinutes: 60 }) : await chrome.alarms.clear(HOURLY));
+chrome.alarms.onAlarm.addListener(({ name }) => { if (name === HOURLY) void importDaily(); });
+chrome.storage.onChanged.addListener(changes => { if (changes.daily) void setAlarm(); });
+void setAlarm();
 
 /** Marks the toolbar icon while a newer version is waiting. */
 const markIcon = async () => chrome.action.setBadgeText({ text: (await pendingUpdate()) ? 'New' : '' });

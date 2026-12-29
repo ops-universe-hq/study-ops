@@ -17,6 +17,8 @@ export interface Solved {
   repo?: string;
   /** Why the last try at GitHub failed. */
   error?: string;
+  /** What looks private in it. It stays in this browser. */
+  held?: string;
 }
 
 /** Bringing in past solutions from one site. */
@@ -30,7 +32,18 @@ export interface Import {
   from?: { at: number; have: number };
   /** What went wrong, or what was left out. */
   note?: string;
+  /** The account on the site it reads from. */
+  account?: string;
+  /** A different account that turned up, until the user refreshes again to use it. */
+  other?: string;
+  /** How many were skipped because the GitHub repository has them. */
+  there?: number;
+  /** How many more problems a daily run may read. A run the user starts has no limit. */
+  limit?: number;
 }
+
+/** The most problems a daily import reads from one site. */
+export const DAILY_LIMIT = 50;
 
 interface Schema {
   auth: Auth | null;
@@ -41,6 +54,10 @@ interface Schema {
   /** The last submission seen on a page and what came of it, so a missing one can be explained. */
   noticed: { platform: PlatformId; note: string; at: number } | null;
   imports: Partial<Record<PlatformId, Import>>;
+  /** Whether to look for past solutions once a day, and when that last happened. Off unless the user turns it on. */
+  daily: { on: boolean; last: number };
+  /** The names of GeeksforGeeks problems its list leaves out, by ID, so each is looked up once. */
+  gfgNames: Record<string, string>;
   /** Where the user is in setup. Saving works from the start, whatever this says. */
   setup: 'where' | 'github' | 'done';
   /** When GitHub was last asked for a newer version, and the newest one it had. */
@@ -49,10 +66,18 @@ interface Schema {
   reopen: boolean;
 }
 
-const DEFAULTS: Schema = { auth: null, repos: {}, solved: [], imports: {}, noticed: null, setup: 'where', reopen: false, update: { checked: 0, version: null } };
+const DEFAULTS: Schema = { auth: null, repos: {}, solved: [], imports: {}, daily: { on: false, last: 0 }, gfgNames: {}, noticed: null, setup: 'where', reopen: false, update: { checked: 0, version: null } };
 
 export async function load<K extends keyof Schema>(key: K): Promise<Schema[K]> {
-  return ((await chrome.storage.local.get(key)) as Partial<Schema>)[key] ?? DEFAULTS[key];
+  return ((await chrome.storage.local.get(key)) as Partial<Schema>)[key] ?? structuredClone(DEFAULTS[key]); // A copy, because callers add to what they get.
+}
+
+/** Solutions kept off GitHub because they look private. One stops being listed once the problem has a newer solution without that. */
+export async function heldBack(): Promise<Solved[]> {
+  const solved = await load('solved');
+  const name = ({ submission: { platform, slug } }: Solved) => `${platform}:${slug}`;
+  const newest = new Map(solved.map(s => [name(s), s]));
+  return solved.filter(s => s.held && newest.get(name(s))!.held);
 }
 
 export async function save<K extends keyof Schema>(key: K, value: Schema[K]): Promise<void> {
@@ -65,5 +90,5 @@ const sentTo = (s: Solved) => s.repo ?? /^https:\/\/github\.com\/([^/]+\/[^/]+)\
 /** Solutions that aren't in their site's chosen repository yet, even if they are in another. Empty when GitHub isn't connected. */
 export async function waiting(): Promise<Solved[]> {
   const [auth, repos, solved] = await Promise.all([load('auth'), load('repos'), load('solved')]);
-  return auth ? solved.filter(s => repos[s.submission.platform] && sentTo(s) !== repos[s.submission.platform]) : [];
+  return auth ? solved.filter(s => !s.held && repos[s.submission.platform] && sentTo(s) !== repos[s.submission.platform]) : [];
 }

@@ -1,5 +1,6 @@
 import { commitMany, commitSubmission, GitHubError } from './github/api.ts';
 import { currentToken } from './github/auth.ts';
+import { Held } from './secrets.ts';
 import { load, save, waiting, type Solved } from './storage.ts';
 import type { Submission, SyncResult } from './types.ts';
 
@@ -58,7 +59,7 @@ export const migrate = () => inOrder(async () => {
 });
 
 /** How many past solutions go into one commit. */
-const PER_COMMIT = 40;
+export const PER_COMMIT = 100;
 
 async function drain() {
   const tried = new Set<string>();
@@ -111,13 +112,14 @@ async function commit(batch: Solved[]): Promise<{ results: Map<string, SyncResul
   return { results, blocked };
 }
 
-const failure = (error: unknown): SyncResult => ({ status: 'failed', message: `Saved in study-ops, but not on GitHub yet: ${explain(error)}` });
+const failure = (error: unknown): SyncResult => error instanceof Held ? { status: 'held', message: error.message } : ({ status: 'failed', message: `Saved in study-ops, but not on GitHub yet: ${explain(error)}` });
 
 async function record(results: Map<string, SyncResult>) {
   const repos = await load('repos');
-  await save('solved', (await load('solved')).map(({ url, repo, error, ...s }) => {
+  await save('solved', (await load('solved')).map(({ url, repo, error, held, ...s }) => {
     const done = results.get(key(s.submission));
-    if (!done) return { ...s, ...(url && { url }), ...(repo && { repo }), ...(error && { error }) };
+    if (!done) return { ...s, ...(url && { url }), ...(repo && { repo }), ...(error && { error }), ...(held && { held }) };
+    if (done.status === 'held') return { ...s, ...(url && { url }), ...(repo && { repo }), held: done.message };
     return { ...s, ...('url' in done ? { url: done.url, repo: repos[s.submission.platform] } : { error: done.message }) };
   }));
 }

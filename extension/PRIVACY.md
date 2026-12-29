@@ -12,7 +12,9 @@ On LeetCode, HackerRank, GeeksforGeeks and CodeChef, the extension watches for t
 - the problem's title, link, number, difficulty and topics
 - the submission's ID and when it was made
 
-When you finish setup or choose **Refresh**, it also asks each site which problems you have solved, and reads your newest accepted solution to each one that isn't saved yet. On CodeChef this uses your username there, which the extension doesn't keep. It may open a tab for the site in the background, and closes it when done.
+When you finish setup or choose **Refresh**, it also asks each site which problems you have solved, and reads your newest accepted solution to each one that isn't saved yet. It first asks the site for your username there, and shows it, so you can see which account it reads from. It may open a tab for the site in the background, and closes it when done.
+
+If you tick **Do this every day**, it does the same once a day while your browser is open, for up to 50 problems on each site you've brought solutions in from. This is off unless you turn it on.
 
 It makes these requests while you are signed in to the site, so your browser sends that site its own cookies. The extension doesn't read or keep your cookies or password. On LeetCode it passes the site's own security code (its CSRF token) back to LeetCode, which requires it. It doesn't save wrong answers. It ignores submissions made in a contest, except that past solutions can include ones from contests that have ended. It runs on no other sites.
 
@@ -21,7 +23,9 @@ It makes these requests while you are signed in to the site, so your browser sen
 - the solutions above and when they were saved
 - your settings, such as which repository each site uses
 - when it last checked for a newer version, and what that version was
-- how many problems each site says you have solved
+- how many problems each site says you have solved, and the names of some of those on GeeksforGeeks
+- your username on each site, to tell you if a different account is signed in later
+- whether you turned on the daily import, and when it last ran
 - which site your last submission was on, when, and whether it was saved
 - if you connect GitHub: your GitHub username and an access token, which lets the extension work without asking you to sign in each time
 
@@ -33,7 +37,10 @@ This stays in the extension's own storage in this browser. It is not separately 
 
 - signing in happens on GitHub's own page, even with Google, so the extension never sees a password
 - your code and the problem details go straight to GitHub, into the repository you picked for that site
+- before bringing in past solutions, the extension asks GitHub for the list of files in that repository, to skip what is already there
 - the token goes to GitHub with each request, to prove it's you
+
+Before sending a solution, the extension looks for passwords, tokens and keys in it. It does this in your browser. If it finds one, it doesn't send that solution, and tells you. It can't recognise every secret, so please don't put any in your code.
 
 If the repository is public, anyone can read what is saved there. GitHub handles this data under [its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Nothing is sent to anyone else.
 

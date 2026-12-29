@@ -26,6 +26,13 @@ export interface Repo { full_name: string; default_branch: string; private: bool
 
 export const getRepo = (token: string, repo: string) => github<Repo>(token, 'GET', `/repos/${repo}`);
 
+/** Every file in the repository, or as many as GitHub puts in one answer. */
+export async function listFiles(token: string, repo: string): Promise<string[]> {
+  const { default_branch: branch, full_name: name } = await getRepo(token, repo);
+  const { tree } = await github<Tree>(token, 'GET', `/repos/${name}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+  return tree.filter(e => e.type === 'blob').map(e => e.path);
+}
+
 /** Adds an accepted submission to the repository as one commit. Safe to repeat. */
 export async function commitSubmission(token: string, repo: string, s: Submission, shared = false): Promise<Extract<SyncResult, { url: string }>> {
   const { default_branch: branch, full_name: name } = await getRepo(token, repo);
