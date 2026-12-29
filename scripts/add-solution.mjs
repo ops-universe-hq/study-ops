@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FILE = { '.py': 'solution.py', '.js': 'solution.js', '.java': 'Solution.java', '.cpp': 'solution.cpp', '.sql': 'solution.sql', '.sh': 'solution.sh' };
+export const FILE = { '.py': 'solution.py', '.js': 'solution.js', '.java': 'Solution.java', '.cpp': 'solution.cpp', '.sql': 'solution.sql', '.sh': 'solution.sh' };
 const FIELDS = ['title', 'platform', 'number', 'difficulty', 'topics', 'pattern', 'time', 'space', 'url', 'wanted', 'solutions'];
 const FRONT = /^---\n([\s\S]*?)\n---\n/;
 
