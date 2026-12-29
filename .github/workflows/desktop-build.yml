@@ -1,10 +1,11 @@
 name: Desktop app
 
-# Builds the app for Windows, Apple silicon and Intel on every push, and tests all but Apple silicon, which
+# Builds the app for Windows, Apple silicon and Intel on every push that changes the app, the website or this file, and tests all but Apple silicon, which
 # the Intel machine cannot run. The installers are kept with the run for two weeks, under "Artifacts". desktop-release.yml uses the same job for releases.
 on:
   push:
     branches: ['**']
+    paths: ['desktop/**', 'website/**', '.github/workflows/desktop-build.yml']
   workflow_dispatch:
   workflow_call:
 
