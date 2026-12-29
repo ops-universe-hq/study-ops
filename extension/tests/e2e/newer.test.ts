@@ -14,6 +14,7 @@ const release = (tag_name: string) => ({ tag_name, draft: false, prerelease: fal
 const leetcode: Site = (_method, path, _headers, body) => {
   if (path === '/submissions/detail/1/check/') return json({ state: 'SUCCESS', status_code: 10, status_msg: 'Accepted' });
   if (path !== '/graphql/') return { status: 200, type: 'text/html', body: '<!doctype html><title>Two Sum</title><h1>Two Sum</h1>', cookies: ['csrftoken=c; Path=/; Secure'] };
+  if (body.query.includes('studyOpsUser')) return json({ data: { userStatus: { username: 'octo' } } });
   if (body.variables.filters) return json({ data: { userProgressQuestionList: { totalNum: 0, questions: [] } } });
   return json({ data: { submissionDetails: {
     code: 'pass', statusCode: 10, lang: { name: 'python3' },

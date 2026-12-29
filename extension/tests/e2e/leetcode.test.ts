@@ -36,7 +36,8 @@ const leetcode: Site = (method, path, headers, body) => {
     return json({ state: 'SUCCESS', status_code: s.accepted ? 10 : 11, status_msg: s.accepted ? 'Accepted' : 'Wrong Answer' });
   }
   if (path === '/graphql/') {
-    if (body.variables?.filters) return json({ data: { userProgressQuestionList: { totalNum: 0, questions: [] } } });
+    if (body.query.includes('studyOpsUser')) return json({ data: { userStatus: { username: 'octo' } } });
+    if (body.variables.filters) return json({ data: { userProgressQuestionList: { totalNum: 0, questions: [] } } });
     // LeetCode only shows a submission's code to its signed-in owner.
     if (headers['x-csrftoken'] !== 'csrf-1' || !String(headers.cookie).includes('LEETCODE_SESSION=s')) return json({}, 403);
     const s = submissions.get(String(body.variables.id))!;
