@@ -262,12 +262,11 @@ main > .hero.band { padding-top: calc(var(--header-h) + clamp(12px, 2vw, 28px));
 .pieces li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 60%, transparent); font-size: 14px; line-height: 1.4; color: var(--mute); }
 .pieces b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
 .pieces .ichip { flex: none; }
-.scatter { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
-.scatter span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border-radius: 13px; font-weight: 500; font-size: 14px;
-  background: color-mix(in srgb, var(--surface-2) 80%, transparent); border: 1px solid var(--line); box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
-  transform: rotate(calc((var(--i) - 2) * 3deg)) translateY(calc((var(--i) - 2) * (var(--i) - 2) * 2px)); animation: drift 7s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); }
-.scatter .picon { width: 16px; height: 16px; }
-@keyframes drift { 50% { translate: 0 -6px; } }
+/* Six equal tiles: three across, two across on phones, so both rows are always full. */
+.scatter { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.scatter span { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px; border-radius: 14px; font-weight: 500; font-size: 14px; white-space: nowrap;
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent); border: 1px solid var(--line); color: var(--ink); }
+.scatter .picon { flex: none; width: 16px; height: 16px; }
 .turn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; margin-top: clamp(20px, 4vw, 48px); padding: clamp(24px, 4vw, 44px);
   border-radius: 26px; background: var(--grad); color: #fff; box-shadow: 0 24px 60px var(--glow); position: relative; overflow: hidden; }
 .turn::after { content: ''; position: absolute; inset: -40% -10% auto auto; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 65%); }
@@ -316,7 +315,8 @@ main > .hero.band { padding-top: calc(var(--header-h) + clamp(12px, 2vw, 28px));
 .reveal-on .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
 .reveal-on .reveal.shown { opacity: 1; transform: none; }
 @media (max-width: 900px) { .founder { grid-template-columns: minmax(0, 1fr); } .founder-head { position: static; } .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scatter-card { grid-row: auto; } .proof { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) { .bento { grid-template-columns: minmax(0, 1fr); } .bcard.wide { grid-column: auto; } .turn { grid-template-columns: minmax(0, 1fr); } .pieces { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .bento { grid-template-columns: minmax(0, 1fr); } .bcard.wide { grid-column: auto; } .turn { grid-template-columns: minmax(0, 1fr); } .pieces { grid-template-columns: minmax(0, 1fr); } .scatter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+@media (max-width: 360px) { .scatter span { flex-direction: column; gap: 4px; } }
 
 /* explorer: shop-style layout, facets left, results right */
 .shop { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }

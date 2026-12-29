@@ -79,7 +79,7 @@ export default function Story() {
               {PIECES.map(x => <li key={x.t}><Icon d={x.icon} /><span><b>{x.t}</b> {x.d}</span></li>)}
             </ul>
             <div className="scatter" aria-hidden="true">
-              {PLATFORMS.map((p, i) => <span key={p.id} style={{ '--i': i } as React.CSSProperties}><PlatformIcon id={p.id} />{p.name}</span>)}
+              {PLATFORMS.map(p => <span key={p.id}><PlatformIcon id={p.id} />{p.name}</span>)}
             </div>
           </article>
           {PAINS.map((x, i) => (
