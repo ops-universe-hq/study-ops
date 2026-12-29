@@ -136,7 +136,7 @@ export default function Downloads() {
         </div>
         <dl>{AI_POINTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
       </div></section>
-      <p className="wrap fine dl-marks">macOS, Windows, Chrome, Firefox, Safari and Edge are trademarks of their owners. study-ops isn't affiliated with them.</p>
+      <p className="wrap fine dl-marks">macOS, Windows, Chrome, Firefox and Safari are trademarks of their owners. study-ops isn't affiliated with them.</p>
     </main>
   );
 }

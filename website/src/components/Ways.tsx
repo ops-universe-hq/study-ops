@@ -61,7 +61,7 @@ const Extension = () => (
 const WAYS: { id: string; title: string; text: string; state: string; live?: boolean; icons?: AppIconId[]; link: [string, string]; scene: ReactNode }[] = [
   { id: 'web', title: 'Website', text: 'Search and study every solution, with the code ready to copy.', state: 'You’re looking at it', live: true, link: ['Browse solutions', to('#solutions')], scene: <Website /> },
   { id: 'app', title: 'Desktop app', text: 'The same library offline on macOS and Windows.', state: APP_VERSION ? 'Free beta' : 'Coming soon', live: !!APP_VERSION, icons: ['mac', 'windows'], link: ['See the desktop app', to('downloads/')], scene: <Desktop /> },
-  { id: 'ext', title: 'Sync extensions', text: 'Commits your accepted submissions to your own GitHub repository.', state: EXT_VERSION ? 'Free for Chrome and Edge' : 'Coming soon', live: !!EXT_VERSION, icons: ['chrome', 'firefox', 'edge', 'safari'], link: ['See the extensions', to('downloads/')], scene: <Extension /> },
+  { id: 'ext', title: 'Sync extensions', text: 'Commits your accepted submissions to your own GitHub repository.', state: EXT_VERSION ? 'Free for Chrome' : 'Coming soon', live: !!EXT_VERSION, icons: ['chrome', 'firefox', 'safari'], link: ['See the extensions', to('downloads/')], scene: <Extension /> },
 ];
 
 // Three looping scenes, drawn in code so they stay sharp, follow the theme and weigh almost nothing.

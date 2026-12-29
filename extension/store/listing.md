@@ -6,7 +6,7 @@ Copy these into each store. The text is the same everywhere unless a store is na
 | --- | --- |
 | Name | study-ops sync |
 | Language | English |
-| Category | Chrome: Education. Firefox: Other. Edge: Developer tools. Pick the closest if a store's list differs |
+| Category | Chrome: Education. Firefox: Other. Pick the closest if a store's list differs |
 | Website | https://study-ops.ankit-parekh.dev/ |
 | Support | https://github.com/ops-universe-hq/study-ops/issues |
 | Privacy policy | https://github.com/ops-universe-hq/study-ops/blob/main/extension/PRIVACY.md |
@@ -16,7 +16,7 @@ Copy these into each store. The text is the same everywhere unless a store is na
 
 ## Summary
 
-This is also the manifest's description, and Chrome and Edge read it from there. It is 128 characters; Chrome allows 132 and Firefox 250.
+This is also the manifest's description, and Chrome reads it from there. It is 128 characters; Chrome allows 132 and Firefox 250.
 
 > Saves your accepted LeetCode, HackerRank, GeeksforGeeks and CodeChef solutions, with an optional copy in your GitHub repository.
 
@@ -51,18 +51,16 @@ GOOD TO KNOW
 study-ops is an independent project. It is not affiliated with or endorsed by LeetCode, HackerRank, GeeksforGeeks, CodeChef or GitHub.
 ```
 
-**Edge search terms:** leetcode, hackerrank, geeksforgeeks, codechef, github sync, coding practice, solutions
-
 ## Images
 
 All are in [images](images). `npm run store:images` draws them again from the current build. They show the real extension with example data. The problem page in the first one is a plain stand-in, not a copy of a coding site.
 
-| Image | Chrome | Firefox | Edge |
-| --- | --- | --- | --- |
-| Icon | `icon-chrome-128.png` | `../public/icons/128.png` | `icon-edge-300.png` |
-| `screenshot-1` to `screenshot-5` (1280×800) | All five | All five | All five |
-| `promo-small-440x280.png` | Yes | – | Yes |
-| `promo-large-1400x560.png` | Marquee | – | Large tile |
+| Image | Chrome | Firefox |
+| --- | --- | --- |
+| Icon | `icon-chrome-128.png` | `../public/icons/128.png` |
+| `screenshot-1` to `screenshot-5` (1280×800) | All five | All five |
+| `promo-small-440x280.png` | Yes | – |
+| `promo-large-1400x560.png` | Marquee | – |
 
 ## Single purpose
 
@@ -89,7 +87,6 @@ All are in [images](images). `npm run store:images` draws them again from the cu
 | --- | --- |
 | Chrome: data collected | Tick **Authentication information** (GitHub token) and **Website content** (the user's code and the problem's details). Leave the rest unticked |
 | Chrome: the three certifications | All true: data is not sold, not used for unrelated purposes, and not used for credit decisions |
-| Edge: personal information | Yes, with the privacy policy link. A GitHub username and token are kept if the user connects |
 | Firefox | Read from the manifest: none required, `authenticationInfo` and `websiteContent` optional. Firefox asks when the user connects GitHub |
 
 ## Notes for reviewers

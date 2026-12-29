@@ -92,7 +92,6 @@ Each site has its own folder, so several can share a repository:
 
 ## Other browsers
 
-- **Microsoft Edge:** Edge runs Chrome extensions, so the Chrome build goes on the Edge Add-ons store as well. It needs its own store listing and a test run in Edge, but no separate version.
 - **Safari:** many Mac users browse with Safari, so it gets a version once Chrome and Firefox are solid. Safari takes the same kind of extension, but it has to be wrapped in a Mac app with Xcode and published through the App Store, which needs a paid Apple Developer account. To check first: that the way we detect submissions, the background script and site permissions all work in Safari.
 
 ## Order of work
@@ -100,5 +99,5 @@ Each site has its own folder, so several can share a repository:
 1. LeetCode, HackerRank, GeeksforGeeks and CodeChef. Built.
 2. Codeforces.
 3. Make Chrome and Firefox solid: run every platform in Firefox, and try all five on real accounts in both.
-4. Register the GitHub App, then submit to the Chrome Web Store, Firefox Add-ons and Edge Add-ons.
+4. Register the GitHub App, then submit to the Chrome Web Store and Firefox Add-ons.
 5. Safari.
