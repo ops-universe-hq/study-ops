@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { commitMany } from '../src/github/api.ts';
 import { chefRows, IMPORTERS } from '../src/import/sites.ts';
 import type { Site } from '../src/import/tab.ts';
+import { alreadyThere } from '../src/layout.ts';
+import { importDaily, importPast } from '../src/import/index.ts';
 import { codechef } from '../src/platforms/codechef.ts';
 import { timeLeft } from '../src/pages/past.ts';
 import { waiting, type Solved } from '../src/storage.ts';
@@ -12,6 +14,7 @@ import { submission, useFakeGitHub, useFakeStorage } from './helpers.ts';
 
 (globalThis as any).GITHUB_CLIENT_ID = 'client';
 (globalThis as any).CONSENT = [];
+(globalThis as any).IMPORT_PAUSE = 0;
 const DAY = 86_400_000;
 
 /** A site that answers from a list of address endings, and with null for anything else. */
@@ -49,6 +52,7 @@ test('HackerRank: keeps the newest accepted submission of each problem', async (
 });
 
 test('GeeksforGeeks: only solved problems count, and ones missing from the list are looked up', async () => {
+  const data = useFakeStorage();
   const gfg = site({
     'status=solved&page=1': { is_logged_in: true, next: 2, results: [{ id: 1, slug: 'one', solved_status: 1 }, { id: 2, slug: 'two', solved_status: 0 }] },
     'status=solved&page=2': { is_logged_in: true, next: null, results: [{ id: 3, slug: 'three', solved_status: 1 }] },
@@ -58,7 +62,11 @@ test('GeeksforGeeks: only solved problems count, and ones missing from the list 
     'submissions/ok/': { user_code: 'x', language: 'cpp' },
     '/problems/one/': { results: { slug: 'one', problem_name: 'One' } },
   });
+  // A daily run may only look up so many names, and a name is only looked up once.
+  assert.deepEqual((await IMPORTERS.gfg!.list(gfg, 0)).map(p => p.problem), ['one', 'three']);
   assert.deepEqual((await IMPORTERS.gfg!.list(gfg)).map(p => p.problem), ['one', 'three', 'four']);
+  assert.deepEqual(data.gfgNames, { 4: 'four' });
+  assert.deepEqual((await IMPORTERS.gfg!.list(gfg, 0)).map(p => p.problem), ['one', 'three', 'four']);
   assert.equal((await IMPORTERS.gfg!.read(gfg, { problem: 'one' }))!.submission.id, 'ok');
   await assert.rejects(IMPORTERS.gfg!.list(site({ 'page=1': { is_logged_in: false, next: 2, results: [] } })), /Sign in/);
 });
@@ -138,4 +146,83 @@ test('the time left follows the pace so far', () => {
   assert.equal(at(526, 20), 'About 20 min left');
   assert.equal(at(126, 20), 'About 3 hours left');
   assert.equal(at(1020, 30), 'Less than a minute left');
+});
+
+test('finds what a repository already has, whichever way its folders are laid out', () => {
+  const has = (platform: Parameters<typeof alreadyThere>[0], list: string[], paths: string[], repo = 'octo/solutions', shared = true) =>
+    [...alreadyThere(platform, list, paths, { repo, shared })];
+  assert.deepEqual(has('leetcode', ['two-sum', 'add', 'notes'], ['LeetCode/0001-two-sum/0001-two-sum_1.py', 'LeetCode/0003-notes/README.md', 'Other/0002-add/0002-add_1.py']), ['two-sum']);
+  assert.deepEqual(has('leetcode', ['two-sum'], ['Solutions/0001-two-sum/0001-two-sum.py'], 'octo/leetcode-ops', false), ['two-sum']);
+  assert.deepEqual(has('codechef', ['FLOW001', 'FLOW002'], ['CodeChef/FLOW001-add-two/FLOW001-add-two_2.cpp']), ['FLOW001']);
+  assert.deepEqual(has('hackerrank', ['a-b', 'c'], ['HackerRank/Algorithms/Warmup/a-b/a-b_1.py']), ['a-b']);
+  // One of two problems with the same name is there, and the folder doesn't say which.
+  const arrays = ['GeeksforGeeks/Arrays/pair-sum/pair-sum_1.py', 'GeeksforGeeks/Arrays/adding-one/adding-one_1.py', 'GeeksforGeeks/Arrays/key3333/key3333_1.py'];
+  assert.deepEqual(has('gfg', ['pair-sum1111', 'pair-sum2222', 'adding-one2529', 'key3333', 'key4444'], arrays), ['adding-one2529', 'key3333']);
+});
+
+/** LeetCode as the extension sees it through a tab. Says which problems were read. */
+function leetcodeTab(slugs: string[]) {
+  const read: string[] = [];
+  Object.assign((globalThis as any).chrome, {
+    permissions: { contains: async () => true },
+    runtime: { getPlatformInfo: async () => ({}) },
+    tabs: { query: async () => [{ id: 1 }], sendMessage: async (_: number, { type, body }: any) => {
+      if (type === 'ping') return true;
+      const v = JSON.parse(body).variables;
+      const n = slugs.indexOf(v.slug) + 1;
+      if (v.slug) read.push(v.slug);
+      const data = v.filters ? { userProgressQuestionList: { totalNum: slugs.length, questions: slugs.slice(v.filters.skip, v.filters.skip + 50).map(titleSlug => ({ titleSlug })) } }
+        : v.slug ? { questionSubmissionList: { submissions: [{ id: String(n), timestamp: '1700000000' }] } }
+          : { submissionDetails: { code: `code ${v.id}`, statusCode: 10, lang: { name: 'python3' }, question: { questionFrontendId: String(v.id), title: 'P', titleSlug: slugs[v.id - 1], difficulty: 'Easy', topicTags: [] } } };
+      return { status: 200, text: JSON.stringify({ data }) };
+    } },
+  });
+  return read;
+}
+const problems = (n: number) => Array.from({ length: n }, (_, i) => `p-${i + 1}`);
+
+test('a new browser reads only what the repository lacks, and sends it in few commits', async () => {
+  const slugs = problems(130);
+  const there = Object.fromEntries(slugs.slice(0, 10).map((s, i) => [`LeetCode/${String(i + 1).padStart(4, '0')}-${s}/${String(i + 1).padStart(4, '0')}-${s}_1.py`, 'old']));
+  const hub = new FakeGitHub(there);
+  useFakeGitHub(hub);
+  const data = useFakeStorage({ auth: { kind: 'token', login: 'octo', token: hub.token }, repos: { leetcode: hub.repo } }) as any;
+  const read = leetcodeTab(slugs);
+  await importPast(['leetcode']);
+  await retry();
+  assert.deepEqual(read, slugs.slice(10));
+  assert.deepEqual([data.imports.leetcode.have, data.imports.leetcode.total, data.imports.leetcode.there], [130, 130, 10]);
+  assert.equal(data.solved.length, 120);
+  assert.equal(Object.keys(hub.files).filter(f => f.endsWith('.py')).length, 130);
+  assert.ok(hub.log.length <= 3, `${hub.log.length - 1} commits`);
+  await importPast(['leetcode']);
+  assert.equal(read.length, 120);
+});
+
+test('if GitHub cannot say what is there, everything is read', async () => {
+  globalThis.fetch = (async () => { throw new TypeError('offline'); }) as typeof fetch;
+  useFakeStorage({ auth: { kind: 'token', login: 'octo', token: 'x' }, repos: { leetcode: 'octo/x' } });
+  const read = leetcodeTab(problems(3));
+  await importPast(['leetcode']);
+  await retry(); // Nothing is left running when the next test starts.
+  assert.equal(read.length, 3);
+});
+
+test('the daily import is off by default, runs once a day, and stops at its limit', async () => {
+  const slugs = problems(70);
+  const data = useFakeStorage({ solved: [{ submission: submission({ slug: 'p-1', id: '1' }), at: 1 }] }) as any;
+  const read = leetcodeTab(slugs);
+  await importDaily();
+  assert.equal(read.length, 0);
+  data.daily = { on: true, last: Date.now() };
+  await importDaily();
+  assert.equal(read.length, 0);
+  await importDaily(Date.now() + DAY);
+  assert.equal(read.length, 50);
+  assert.deepEqual(Object.keys(data.imports), ['leetcode']); // The other sites were never used.
+  assert.match(data.imports.leetcode.note, /Daily limit reached, 19 left/);
+  await importDaily(Date.now() + DAY);
+  assert.equal(read.length, 50);
+  await importPast(['leetcode']); // Refresh has no limit.
+  assert.equal(read.length, 69);
 });

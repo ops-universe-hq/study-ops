@@ -1,5 +1,5 @@
 import { PLATFORMS } from '../platforms/index.ts';
-import { load, type Import } from '../storage.ts';
+import { DAILY_LIMIT, heldBack, load, save, type Import } from '../storage.ts';
 import type { Message, PlatformId } from '../types.ts';
 import { logo } from './logo.ts';
 
@@ -17,11 +17,11 @@ export function timeLeft({ total, have, from }: Import, now = Date.now()): strin
 /** The line under a site's bar. */
 export function describe(one: Import | undefined): string {
   if (!one) return 'Not checked yet';
-  const { state, total, have, note } = one;
+  const { state, total, have, note, there } = one;
   if (state === 'running') return total === undefined ? 'Counting what you solved…' : timeLeft(one) || 'Importing…';
   if (state === 'stopped') return 'Stopped. Refresh to carry on.';
   if (note) return note;
-  return total === 0 ? 'No solved problems yet' : have === total ? 'All saved' : `${number(total! - have)} not saved`;
+  return total === 0 ? 'No solved problems yet' : have === total ? there ? `All saved, ${number(there)} of them already on GitHub` : 'All saved' : `${number(total! - have)} not saved`;
 }
 
 const send = (message: Message) => chrome.runtime.sendMessage(message);
@@ -67,10 +67,42 @@ export function pastSolutions(box: HTMLElement) {
     one.element.dataset.platform = p.id;
     return { id: p.id, name: p.name, ...one };
   });
-  box.replaceChildren(all.element, ...sites.map(s => s.element));
+  const daily = make('input');
+  daily.type = 'checkbox';
+  daily.addEventListener('change', () => void save('daily', { on: daily.checked, last: Date.now() }));
+  const choice = make('label', 'daily');
+  const about = make('small', 'mute');
+  about.textContent = `Off unless you tick this. While your browser is open, it reads up to ${DAILY_LIMIT} problems from each site once a day, starting tomorrow.`;
+  const words = make('span');
+  words.append('Do this every day', about);
+  choice.append(daily, words);
+
+  const held = make('div', 'held');
+  held.setAttribute('role', 'status');
+  box.replaceChildren(held, all.element, ...sites.map(s => s.element), choice);
+
+  async function showHeld() {
+    const list = await heldBack();
+    held.hidden = !list.length;
+    if (!list.length) return held.replaceChildren();
+    const title = make('b');
+    title.textContent = `Kept off GitHub: ${number(list.length)}`;
+    const why = make('p');
+    why.textContent = 'These look like they contain something private, so they are saved only in this browser. To send one, remove that part and submit it again.';
+    const items = make('ul');
+    items.append(...list.map(({ submission: s, held }) => {
+      const item = make('li');
+      const link = Object.assign(make('a'), { href: s.url, target: '_blank', rel: 'noopener', textContent: s.title });
+      item.append(link, ` (${PLATFORMS.find(p => p.id === s.platform)?.name}). ${held}`);
+      return item;
+    }));
+    held.replaceChildren(title, why, items);
+  }
 
   return async () => {
     imports = await load('imports');
+    daily.checked = (await load('daily')).on;
+    await showHeld();
     const amount = (have: number, total?: number) => total ? `${number(have)} of ${number(total)} (${percent(have, total)}%)` : '';
     for (const s of sites) {
       const one = imports[s.id];

@@ -98,7 +98,7 @@ export class FakeGitHub {
     if (!this.head) return fail(409, 'Git Repository is empty.');
     if (method === 'GET' && rest === '/git/ref/heads/main') return { status: 200, json: { object: { sha: this.head } } };
     if (method === 'GET' && rest.startsWith('/git/trees/') && rest.endsWith('?recursive=1')) {
-      const files = Object.entries(this.trees.get(this.commits.get(rest.slice('/git/trees/'.length).split('?')[0]!)!.tree)!);
+      const files = Object.entries(this.trees.get(this.commits.get(rest.slice('/git/trees/'.length).split('?')[0]!.replace(/^main$/, this.head))!.tree)!);
       const folders = new Set(files.map(([f]) => f).flatMap(f => f.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))));
       return { status: 200, json: { truncated: false, tree: [
         ...[...folders].map(path => ({ path, type: 'tree' })), ...files.map(([path, content]) => ({ path, type: 'blob', sha: hash('blob', content) })),

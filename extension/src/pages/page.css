@@ -131,6 +131,12 @@ a.target:hover { border-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { progress:indeterminate { animation: none; } }
 .site button { justify-self: end; width: 76px; padding-inline: 0; }
 .site.all button { width: 100px; }
+.daily { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); cursor: pointer; }
+.daily input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; }
+.daily small { display: block; font-weight: 400; }
+.held { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; overflow-wrap: anywhere; }
+.held p { margin: 4px 0; }
+.held ul { margin: 0; padding-left: 18px; list-style: disc; }
 #update { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 .popup .nav { margin-top: 0; }
 #update-check { font-size: 13px; }

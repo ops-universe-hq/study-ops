@@ -2,6 +2,7 @@ import { read, type Details as ChefDetails, type Get } from '../platforms/codech
 import { isAccepted as isAcceptedGfg, toSubmission as fromGfg, type Detail, type Listed, type Problem } from '../platforms/gfg.ts';
 import { isAccepted, toSubmission as fromHackerRank, type Challenge, type Result } from '../platforms/hackerrank.ts';
 import { ACCEPTED, QUERY, toSubmission as fromLeetCode, type Details } from '../platforms/leetcode.ts';
+import { load, save } from '../storage.ts';
 import type { PlatformId, Submission } from '../types.ts';
 import { Halt, type Site } from './tab.ts';
 
@@ -15,8 +16,8 @@ export interface Past {
 export interface Found { submission: Submission; at: number }
 
 export interface Importer {
-  /** Every solved problem, newest first where the site allows it. */
-  list(site: Site): Promise<Past[]>;
+  /** Every solved problem, newest first where the site allows it. `limit` is how many extra requests a daily run may make for names. */
+  list(site: Site, limit?: number): Promise<Past[]>;
   /** The newest accepted solution. Null if there is none to save, such as one that may belong to a running contest. */
   read(site: Site, past: Past): Promise<Found | null>;
   /** The name `list` uses for a problem that is already saved. */
@@ -99,7 +100,7 @@ const GFG = 'https://practiceapi.geeksforgeeks.org/api/latest/problems';
 const gfg: Importer = {
   problem: s => s.slug,
 
-  async list(site) {
+  async list(site, limit = Infinity) {
     const slugs = new Map<number, string>();
     for (let page: number | null = 1; page; ) {
       const list: { next: number | null; is_logged_in?: boolean; results: { id: number; slug: string; solved_status?: number }[] } | null =
@@ -110,10 +111,18 @@ const gfg: Importer = {
     }
     // That list leaves out some older problems. This one has every ID, but no names.
     const all = (await site.json<{ solved_problem_ids?: (number | string)[] | null }>(`${GFG}/user/solved/?pageMode=explore`))?.solved_problem_ids ?? [];
-    for (const id of all.map(Number)) {
-      if (slugs.has(id)) continue;
-      const slug = (await site.json<{ results?: Problem }>(`${GFG}/${id}/`))?.results?.slug;
-      if (slug) slugs.set(id, slug);
+    const names = await load('gfgNames');
+    try {
+      for (const id of all.map(Number)) {
+        if (slugs.has(id)) continue;
+        if (!names[id] && limit-- > 0) {
+          const slug = (await site.json<{ results?: Problem }>(`${GFG}/${id}/`))?.results?.slug;
+          if (slug) names[id] = slug;
+        }
+        if (names[id]) slugs.set(id, names[id]);
+      }
+    } finally {
+      await save('gfgNames', names);
     }
     return [...new Set(slugs.values())].map(problem => ({ problem }));
   },

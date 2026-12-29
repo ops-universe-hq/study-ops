@@ -41,7 +41,8 @@ async function sync(detector: Detector, id: string, request: URL) {
     if ('url' in result) {
       const [heading, text] = result.status === 'synced' ? ['Solved and saved', `Synced to ${result.repo}`] : ['Solved again', `Already in ${result.repo}`];
       toast({ kind: 'ok', heading, submission, text, detail: result.path.slice(0, result.path.lastIndexOf('/')), link: result.url, update });
-    } else if (result.status === 'saved') toast({ kind: 'ok', heading: 'Solved and saved', submission, text: result.message, detail: 'Only in this browser', update });
+    } else if (result.status === 'held') toast({ kind: 'warn', heading: 'Kept off GitHub', submission, text: result.message, detail: 'Saved only in this browser. To send it, remove that part and submit again.', update });
+    else if (result.status === 'saved') toast({ kind: 'ok', heading: 'Solved and saved', submission, text: result.message, detail: 'Only in this browser', update });
     else toast({ kind: 'warn', heading: result.message.startsWith('Not saved') ? 'Not saved' : 'Not on GitHub yet', submission, text: result.message, update });
   } catch (error) {
     note(`Not saved: ${error instanceof Error ? error.message : String(error)}`);

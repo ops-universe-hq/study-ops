@@ -2,6 +2,15 @@
 
 What changed in each version of the browser extension. A release on GitHub and the website show its version's part, so every release needs one: an opening sentence, then a list.
 
+## 0.1.6
+
+Safer and faster saving to GitHub.
+
+- **Keeps secrets off GitHub.** Before sending a solution, it looks for passwords, tokens, API keys and private keys. If it finds one, the solution stays in your browser, and the extension tells you which problem it was and why.
+- **Skips what your repository already has.** On a new browser, or after reinstalling, it no longer reads every past solution again.
+- **Sends past solutions in larger commits**, up to 100 at a time, so there are fewer of them.
+- **Can look for past solutions once a day**, if you turn that on. It is off by default, and reads at most 50 problems from each site a day.
+
 ## 0.1.5
 
 The extension now tells you when there is a newer version.
