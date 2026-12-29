@@ -95,7 +95,6 @@ try {
     await canvas.screenshot({ path: `${out}/${name}.png`, omitBackground: !title });
   }
   await tile('icon-chrome-128', 128, 128, 96); // Chrome wants 16 px of clear space around the artwork.
-  await tile('icon-edge-300', 300, 300, 300);
   await tile('promo-small-440x280', 440, 280, 84, 36);
   await tile('promo-large-1400x560', 1400, 560, 220, 96);
 } finally {

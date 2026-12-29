@@ -39,11 +39,10 @@ export const EXT_VERSION = EXT_RELEASE?.replace('extension-v', '');
 export const EXT_RELEASE_PAGE = releasePage(EXT_RELEASE);
 export const extDownload = (file: string) => asset(EXT_RELEASE, file);
 // A browser with a `zip` can keep an extension installed from a file. Firefox and Safari only take one from their stores.
-export const BROWSERS: { id: 'chrome' | 'firefox' | 'edge' | 'safari'; name: string; text: string; zip?: string }[] = [
+export const BROWSERS: { id: 'chrome' | 'firefox' | 'safari'; name: string; text: string; zip?: string }[] = [
   { id: 'chrome', name: 'Chrome', text: 'From the Chrome Web Store. Also for other Chromium browsers.', zip: 'study-ops-sync-chrome.zip' },
   { id: 'firefox', name: 'Firefox', text: 'From Firefox Add-ons, on macOS, Windows and Linux.' },
-  { id: 'edge', name: 'Edge', text: 'From the Edge Add-ons store, on macOS and Windows.', zip: 'study-ops-sync-edge.zip' },
-  { id: 'safari', name: 'Safari', text: 'From the App Store, on a Mac. Planned after the other three.' },
+  { id: 'safari', name: 'Safari', text: 'From the App Store, on a Mac. Planned after Chrome and Firefox.' },
 ];
 export const SYNC_STEPS = [
   'Connect your GitHub account and pick the repository to sync to. Or keep everything in your browser, with no account.',

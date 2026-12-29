@@ -1,6 +1,6 @@
 # Publishing to the stores
 
-Order: Chrome Web Store, Firefox Add-ons, Edge Add-ons, then [Safari](safari.md). The text and answers for every form are in [listing.md](listing.md).
+Order: Chrome Web Store, Firefox Add-ons, then [Safari](safari.md). The text and answers for every form are in [listing.md](listing.md).
 
 ## Make the packages
 
@@ -14,7 +14,6 @@ It builds from the last commit into `dist/packages`:
 | --- | --- |
 | Chrome | `study-ops-sync-chrome.zip` |
 | Firefox | `study-ops-sync-firefox.zip`, plus `study-ops-sync-firefox-source.zip` for its reviewers |
-| Edge | `study-ops-sync-edge.zip`, the same as Chrome's |
 
 Each new upload needs a higher `version` in `package.json`.
 
@@ -35,10 +34,6 @@ Each new upload needs a higher `version` in `package.json`.
 - The add-on ID, `study-ops-sync@ops-universe-hq`, is permanent after the first upload.
 - Say yes when asked whether the code is bundled, and attach the source ZIP.
 
-**Edge.** Needs a Microsoft Partner Center account in the Edge program.
-- [ ] Try it in Edge first.
-- The certification review can take up to seven business days.
-
 ## Where the rules come from
 
-Checked on 26 December 2026: [Chrome images](https://developer.chrome.com/docs/webstore/images), [Chrome privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy), [Chrome registration](https://developer.chrome.com/docs/webstore/register), [Chrome traders](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure), [Firefox source code](https://extensionworkshop.com/documentation/publish/source-code-submission/), [Firefox data consent](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/), [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension).
+Checked on 26 December 2026: [Chrome images](https://developer.chrome.com/docs/webstore/images), [Chrome privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy), [Chrome registration](https://developer.chrome.com/docs/webstore/register), [Chrome traders](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure), [Firefox source code](https://extensionworkshop.com/documentation/publish/source-code-submission/), [Firefox data consent](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).

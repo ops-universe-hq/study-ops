@@ -51,7 +51,7 @@ export function Tabs({ label, children }: { label: string; children: ReactNode }
   const names = tabs.map(t => t.props.name).join();
   useEffect(() => {
     const agent = navigator.userAgent;
-    const mine = [/Edg\//.test(agent) && 'Edge', /Firefox\//.test(agent) && 'Firefox', /Windows/.test(agent) && 'Windows', /Macintosh/.test(agent) && 'Mac'];
+    const mine = [/Firefox\//.test(agent) && 'Firefox', /Windows/.test(agent) && 'Windows', /Macintosh/.test(agent) && 'Mac'];
     const found = names.split(',').findIndex(n => mine.includes(n));
     if (found > 0) setOn(found);
   }, [names]);

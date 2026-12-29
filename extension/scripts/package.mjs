@@ -1,6 +1,6 @@
 // Makes one ZIP per store in dist/packages, plus the source Mozilla's reviewers rebuild from.
 import { execFileSync } from 'node:child_process';
-import { copyFile, mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 
 process.chdir(new URL('..', import.meta.url).pathname);
 // Store packages must carry the real GitHub App, not a test one.
@@ -14,7 +14,5 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 run('node', 'scripts/build.mjs');
 for (const browser of ['chrome', 'firefox']) run('npx', 'web-ext', 'build', '-s', `dist/${browser}`, '-a', out, '-n', `study-ops-sync-${browser}.zip`, '-o');
-// Edge runs the Chrome build unchanged.
-await copyFile(`${out}/study-ops-sync-chrome.zip`, `${out}/study-ops-sync-edge.zip`);
 run('git', 'archive', '--format=zip', '-o', `${out}/study-ops-sync-firefox-source.zip`, 'HEAD');
 console.log(`Packages are in ${out}`);

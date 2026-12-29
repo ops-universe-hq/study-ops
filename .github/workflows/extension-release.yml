@@ -35,7 +35,7 @@ jobs:
       - name: Collect the ZIPs
         run: |
           mkdir release
-          cp dist/packages/study-ops-sync-{chrome,edge,firefox}.zip release/
+          cp dist/packages/study-ops-sync-{chrome,firefox}.zip release/
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           cp "$RUNNER_TEMP/NOTES.md" release/
       - uses: actions/upload-artifact@v7

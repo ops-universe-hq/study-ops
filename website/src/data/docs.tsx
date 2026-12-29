@@ -74,30 +74,17 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: 'install-extension', group: 'Browser extension', title: 'Install the extension', about: 'Add study-ops sync to Chrome or Edge. You only do this once.', updated: '2026-12-29',
+    slug: 'install-extension', group: 'Browser extension', title: 'Install the extension', about: 'Add study-ops sync to Chrome. You only do this once.', updated: '2026-12-29',
     sections: [
-      ['Before you start', <p>study-ops sync{EXT_VERSION && ` ${EXT_VERSION}`} works in Chrome, Edge, Brave and other Chromium browsers on a computer. It isn’t in the browser stores yet, so you add it by hand. It works on LeetCode, GeeksforGeeks, HackerRank and CodeChef.</p>],
-      ['Add it to Chrome or Edge', <>
-        <Tabs label="Your browser">
-          <Tab name="Chrome">
-            <ol>
-              <li><b>Download the ZIP file</b> for your browser from the <a href={to('downloads/#install')}>Downloads page</a>.</li>
-              <li><b>Unzip it</b> into a folder you will keep. The browser runs the extension from there, so don’t delete it.</li>
-              <li><b>Open the extensions page.</b> Copy this address into the address bar and press Enter:<Code>chrome://extensions</Code></li>
-              <li><b>Turn on Developer mode</b>, a switch on that page.</li>
-              <li><b>Choose Load unpacked</b> and pick the folder you unzipped.</li>
-            </ol>
-          </Tab>
-          <Tab name="Edge">
-            <ol>
-              <li><b>Download the ZIP file</b> for your browser from the <a href={to('downloads/#install')}>Downloads page</a>.</li>
-              <li><b>Unzip it</b> into a folder you will keep. The browser runs the extension from there, so don’t delete it.</li>
-              <li><b>Open the extensions page.</b> Copy this address into the address bar and press Enter:<Code>edge://extensions</Code></li>
-              <li><b>Turn on Developer mode</b>, a switch on that page.</li>
-              <li><b>Choose Load unpacked</b> and pick the folder you unzipped.</li>
-            </ol>
-          </Tab>
-        </Tabs>
+      ['Before you start', <p>study-ops sync{EXT_VERSION && ` ${EXT_VERSION}`} works in Chrome, Brave and other Chromium browsers on a computer. It isn’t in the browser stores yet, so you add it by hand. It works on LeetCode, GeeksforGeeks, HackerRank and CodeChef.</p>],
+      ['Add it to Chrome', <>
+        <ol>
+          <li><b>Download the ZIP file</b> from the <a href={to('downloads/#install')}>Downloads page</a>.</li>
+          <li><b>Unzip it</b> into a folder you will keep. The browser runs the extension from there, so don’t delete it.</li>
+          <li><b>Open the extensions page.</b> Copy this address into the address bar and press Enter:<Code>chrome://extensions</Code></li>
+          <li><b>Turn on Developer mode</b>, a switch on that page.</li>
+          <li><b>Choose Load unpacked</b> and pick the folder you unzipped.</li>
+        </ol>
         <p>In Brave and other Chromium browsers, follow the steps for Chrome.</p>
         <p>Setup opens by itself when it is installed.</p>
       </>],

@@ -74,7 +74,7 @@ A free beta for macOS and Windows: [download it](https://study-ops.ankit-parekh.
 | | What | Status |
 | --- | --- | --- |
 | 🌐 | **Website:** browse, filter and read solutions | [Live](https://study-ops.ankit-parekh.dev/) |
-| 🔄 | **Sync extension for Chrome and Edge:** saves your accepted submissions in your browser and, if you choose, to your own GitHub repository. Firefox and Safari are planned | [Download](https://study-ops.ankit-parekh.dev/downloads) |
+| 🔄 | **Sync extension for Chrome:** saves your accepted submissions in your browser and, if you choose, to your own GitHub repository. Firefox and Safari are planned | [Download](https://study-ops.ankit-parekh.dev/downloads) |
 | 💻 | **Desktop app:** the library offline on macOS and Windows, built with Tauri | Free beta, [download](https://study-ops.ankit-parekh.dev/downloads) |
 | 🤖 | **AI assistant:** worked solutions to learn from inside the desktop app, using your own API key (BYOK) and choice of model. It never submits answers for you | In development, part of Pro |
 
@@ -135,7 +135,7 @@ npm run app
 
 ## Try the browser extension
 
-[Download it](https://study-ops.ankit-parekh.dev/downloads) for Chrome or Edge. It isn't in any browser store yet. To build it yourself, you need Node.js 24 or later. From the `study-ops` folder:
+[Download it](https://study-ops.ankit-parekh.dev/downloads) for Chrome. It isn't in any browser store yet. To build it yourself, you need Node.js 24 or later. From the `study-ops` folder:
 
 ```bash
 cd extension
