@@ -358,6 +358,14 @@ mod tests {
         assert!(check(&library(1, "a").replace(&format!(",{end}"), "]")).is_err());
     }
 
+    #[test]
+    fn accepts_every_site_the_library_covers() {
+        for platform in PLATFORMS {
+            let id = format!("p-{platform}-two-sum");
+            assert!(check(&library(1, "a").replace("p-leetcode-two-sum", &id)).is_ok(), "{platform}");
+        }
+    }
+
     /// Fails when the website changes its data in a way installed apps could not read. Needs `npm run data`.
     #[test]
     fn can_read_what_the_website_publishes_now() {
