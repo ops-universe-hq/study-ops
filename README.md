@@ -24,7 +24,7 @@
 
 study-ops is an open-source library of worked solutions to coding problems. Pick a platform, filter to the problem you need, and read the approach, the complexity and the code in one place.
 
-It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. With CodeChef added, the library now holds 6,123 problems, in one home that anyone can read and add to.
+It began as three separate collections, one each for LeetCode, GeeksforGeeks and HackerRank. With CodeChef added, the library now holds 6,235 problems, in one home that anyone can read and add to.
 
 ## See it
 
@@ -51,10 +51,10 @@ A free beta for macOS and Windows: [download it](https://study-ops.ankit-parekh.
 | Platform | Solutions collected | Status |
 | --- | ---: | --- |
 | [LeetCode](https://leetcode.com/) | 3,298 | On the site |
-| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 1,459 | On the site |
-| [HackerRank](https://www.hackerrank.com/) | 664 | On the site |
+| [GeeksforGeeks](https://www.geeksforgeeks.org/) | 1,463 | On the site |
+| [HackerRank](https://www.hackerrank.com/) | 665 | On the site |
 | [Codeforces](https://codeforces.com/) | – | Coming soon |
-| [CodeChef](https://www.codechef.com/) | 702 | On the site |
+| [CodeChef](https://www.codechef.com/) | 809 | On the site |
 | [HackerEarth](https://www.hackerearth.com/) | – | Coming soon |
 
 > [!NOTE]

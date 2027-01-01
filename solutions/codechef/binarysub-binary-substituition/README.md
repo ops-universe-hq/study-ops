@@ -1,0 +1,10 @@
+---
+title: Binary Substituition
+platform: codechef
+topics: [Dynamic programming]
+url: https://www.codechef.com/problems/BINARYSUB
+solutions:
+  - { file: solution.cpp, origin: automation }
+---
+
+<!-- Saved without a write-up. Add Summary, Approach and Complexity sections: see CONTRIBUTING.md. -->
